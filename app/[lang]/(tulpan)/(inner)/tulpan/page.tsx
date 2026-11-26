@@ -82,7 +82,7 @@ async function TulpanBody() {
             <div className="mt-6 flex flex-wrap gap-3">
               <ButtonLink href={href("/tulpan/sorta")}>{t.tulpan.calcCta}</ButtonLink>
               <ButtonLink href={waLink(t.wa.tulips)} variant="secondary">
-                <Icon name="chat" /> {t.wa.button}
+                <Icon name="whatsapp" /> {t.wa.button}
               </ButtonLink>
             </div>
           </div>

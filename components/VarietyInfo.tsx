@@ -69,7 +69,7 @@ export async function VarietyInfo({ v, status, max, price }: { v: Variety; statu
 
       <div className="mt-6 flex flex-wrap gap-3">
         <ButtonLink href={waLink(t.wa.variety(t.product(v.color, v.type)))} variant="secondary">
-          <Icon name="chat" /> {t.variety.ask}
+          <Icon name="whatsapp" /> {t.variety.ask}
         </ButtonLink>
       </div>
     </>

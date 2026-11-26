@@ -281,7 +281,7 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
             </ul>
             {state.waText && (
               <a href={waLink(state.waText)} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold underline">
-                <Icon name="chat" /> {t.sendWa}
+                <Icon name="whatsapp" /> {t.sendWa}
               </a>
             )}
           </div>

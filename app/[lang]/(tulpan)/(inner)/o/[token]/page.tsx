@@ -177,7 +177,7 @@ async function Order({ params, searchParams }: Pick<PageProps<"/[lang]/o/[token]
 
       <div className="mt-8 flex flex-wrap gap-3">
         <ButtonLink href={waLink(t.wa.order(order.orderNumber))}>
-          <Icon name="chat" /> {t.order.write}
+          <Icon name="whatsapp" /> {t.order.write}
         </ButtonLink>
         <ShareButton label={t.order.share} copied={t.order.copied} title={t.meta.order(order.orderNumber)} />
       </div>

@@ -107,7 +107,7 @@ export default async function BotanicaPage() {
           <p className="mb-6 mt-2">{b.designersText}</p>
           <LeadForm kind="designer" t={t.forms} segments={b.objectTypes} />
           <ButtonLink href={waLink(t.wa.botanica)} variant="light" className="mt-6">
-            <Icon name="chat" /> {t.wa.button}
+            <Icon name="whatsapp" /> {t.wa.button}
           </ButtonLink>
         </div>
       </section>

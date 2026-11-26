@@ -73,17 +73,18 @@ async function HomeBody() {
               <Suspense fallback={null}>
                 <TodayPrice />
               </Suspense>
-              {/* one row on a phone too: a second row made the card cover more of the photo. With «Цены» (Artyom 27.11.2026)
-                  the buttons are narrower on a phone and under 420 px WhatsApp is the icon only */}
-              <div className="mt-5 flex flex-wrap gap-2 sm:gap-3">
-                <ButtonLink href={href("/tulpan/sorta")} className="flex-1 whitespace-nowrap max-sm:px-3 sm:flex-none">
-                  {t.home.ctaSorts}
-                </ButtonLink>
-                <ButtonLink href={href("/tulpan")} variant="soft" className="max-sm:px-3">
+              {/* «Цены» first and dark, «Выбрать сорта» exactly as wide: two equal columns (Artyom 27.11.2026). One row on a
+                  phone too: a second row made the card cover more of the photo, so on a phone the buttons are narrower, under
+                  390 px the text a pixel smaller, under 440 px WhatsApp the icon only */}
+              <div className="mt-5 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 sm:gap-3">
+                <ButtonLink href={href("/tulpan")} className="whitespace-nowrap max-sm:px-2 max-[389px]:text-[13px]">
                   {t.home.ctaPricesShort}
                 </ButtonLink>
-                <ButtonLink href={waLink(t.wa.tulips)} variant="soft" className="max-sm:px-3">
-                  <Icon name="chat" /> <span className="max-[419px]:sr-only">{t.wa.short}</span>
+                <ButtonLink href={href("/tulpan/sorta")} variant="soft" className="whitespace-nowrap max-sm:px-2 max-[389px]:text-[13px]">
+                  {t.home.ctaSorts}
+                </ButtonLink>
+                <ButtonLink href={waLink(t.wa.tulips)} variant="soft" className="max-sm:px-2.5">
+                  <Icon name="whatsapp" /> <span className="max-[439px]:sr-only">{t.wa.short}</span>
                 </ButtonLink>
               </div>
             </div>
@@ -91,25 +92,7 @@ async function HomeBody() {
         </div>
       </section>
 
-      <section className="shell py-12 md:py-16">
-        <SectionTitle title={t.home.whyTitle} />
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <WithTerms>
-            {(x) =>
-              t.home.why(x).map((w, i) => (
-            <li key={w.title} className="flex gap-4 rounded-2xl border border-line p-5 sm:block">
-              <Icon name={WHY_ICONS[i]} className="size-7 text-accent" />
-              <div>
-                <h3 className="text-lg sm:mt-3">{w.title}</h3>
-                <p className="mt-1 text-sm text-muted">{w.text}</p>
-              </div>
-            </li>
-              ))
-            }
-          </WithTerms>
-        </ul>
-      </section>
-
+      {/* the season's colors right after the hero, then why us (Artyom 27.11.2026) */}
       <section className="bg-surface py-12 md:py-16">
         <div className="shell">
           <SectionTitle title={t.home.colorsTitle} lead={t.home.colorsLead} />
@@ -141,6 +124,25 @@ async function HomeBody() {
             </li>
           </ul>
         </div>
+      </section>
+
+      <section className="shell py-12 md:py-16">
+        <SectionTitle title={t.home.whyTitle} />
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <WithTerms>
+            {(x) =>
+              t.home.why(x).map((w, i) => (
+            <li key={w.title} className="flex gap-4 rounded-2xl border border-line p-5 sm:block">
+              <Icon name={WHY_ICONS[i]} className="size-7 text-accent" />
+              <div>
+                <h3 className="text-lg sm:mt-3">{w.title}</h3>
+                <p className="mt-1 text-sm text-muted">{w.text}</p>
+              </div>
+            </li>
+              ))
+            }
+          </WithTerms>
+        </ul>
       </section>
 
       <section className="shell py-12 md:py-16">
@@ -215,7 +217,7 @@ async function HomeBody() {
             <p className="mt-2 text-muted">{t.home.contactText(CONTACTS.phone.replace(/ /g, "\u00a0"))}</p>
             <div className="mt-5 flex flex-wrap gap-3">
               <ButtonLink href={waLink(t.wa.tulips)}>
-                <Icon name="chat" /> {t.wa.button}
+                <Icon name="whatsapp" /> {t.wa.button}
               </ButtonLink>
             </div>
             <ul className="mt-4 grid gap-1 text-sm">

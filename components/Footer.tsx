@@ -33,7 +33,7 @@ export async function Footer({ botanica = false }: { botanica?: boolean }) {
         </nav>
         <div className="grid content-start gap-2 text-sm">
           <a href={waLink(botanica ? t.wa.botanica : t.wa.hello)} {...ext}>
-            <Icon name="chat" className="size-4" /> WhatsApp {CONTACTS.phone}
+            <Icon name="whatsapp" className="size-4" /> WhatsApp {CONTACTS.phone}
           </a>
           <a href={instagramUrl(instagram)} {...ext}>
             <Icon name="instagram" className="size-4" /> @{instagram}

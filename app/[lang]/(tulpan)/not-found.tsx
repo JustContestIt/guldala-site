@@ -12,7 +12,7 @@ export default async function NotFound() {
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <ButtonLink href={href("/tulpan")}>{t.notFound.tulips}</ButtonLink>
         <ButtonLink href={waLink(t.wa.hello)} variant="secondary">
-          <Icon name="chat" /> {t.wa.button}
+          <Icon name="whatsapp" /> {t.wa.button}
         </ButtonLink>
       </div>
     </section>

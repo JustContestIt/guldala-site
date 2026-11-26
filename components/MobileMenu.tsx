@@ -54,7 +54,7 @@ export function MobileMenu({
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-white"
             >
-              <Icon name="chat" /> {labels.wa}
+              <Icon name="whatsapp" /> {labels.wa}
             </a>
             <LangSwitch lang={lang} label={labels.lang} />
           </div>

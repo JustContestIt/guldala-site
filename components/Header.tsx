@@ -46,7 +46,7 @@ export async function Header({ botanica = false }: { botanica?: boolean }) {
         <div className="ml-auto flex items-center gap-3">
           <LangSwitch lang={lang} label={t.nav.lang} className="hidden lg:flex" />
           <ButtonLink href={wa} className="hidden sm:inline-flex">
-            <Icon name="chat" /> {t.wa.short}
+            <Icon name="whatsapp" /> {t.wa.short}
           </ButtonLink>
           <MobileMenu
             nav={nav}

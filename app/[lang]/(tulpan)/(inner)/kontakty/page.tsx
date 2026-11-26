@@ -22,7 +22,7 @@ export default async function ContactsPage() {
           <p className="mt-2 font-display text-2xl font-extrabold">{CONTACTS.phone}</p>
           <p className="mt-1 text-sm text-muted">{t.contacts.waText}</p>
           <ButtonLink href={waLink(t.wa.hello)} className="mt-4">
-            <Icon name="chat" /> {t.wa.button}
+            <Icon name="whatsapp" /> {t.wa.button}
           </ButtonLink>
         </section>
         <section className={box}>
