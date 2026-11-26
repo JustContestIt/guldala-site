@@ -13,7 +13,7 @@ import { almatyDay, PREPAYMENTS } from "@/lib/pricing";
 import { cachedSeason, type PrepaymentPct } from "@/lib/season";
 import { isBin, isEmail, normalizePhone, text } from "@/lib/validate";
 
-export type OrderError = "items" | "stock" | "closed" | "min" | "date" | "slot" | "company" | "name" | "phone" | "email" | "bin" | "org" | "send";
+export type OrderError = "items" | "stock" | "closed" | "min" | "negotiable" | "date" | "slot" | "company" | "name" | "phone" | "email" | "bin" | "org" | "send";
 // message: the CRM's own refusal text (Russian), shown as is
 export type OrderState = { errors: OrderError[]; overStock?: string[]; waText?: string; message?: string } | null;
 
@@ -50,6 +50,7 @@ export async function submitOrder(_: OrderState, fd: FormData): Promise<OrderSta
   if (q.closed) errors.push("closed");
   if (q.overStock.length) errors.push("stock");
   if (q.missingStems > 0) errors.push("min");
+  if (q.negotiable) errors.push("negotiable"); // from negotiableFrom on the price is agreed with Tatiana (27.11.2026)
   const slots = slotsFor(season, date, day);
   if (!slots.length) errors.push("date");
   else if (!slots.includes(slot)) errors.push("slot");

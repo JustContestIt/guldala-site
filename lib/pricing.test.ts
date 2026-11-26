@@ -1,25 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { almatyDay, pricePerStem } from "./pricing";
+import { almatyDay, bandsOn, basePrice, pricePerStem } from "./pricing";
 import { season } from "./season.fixture";
 
 const grid = season.priceGrid;
 
 describe("season prices", () => {
-  it("picks the period that contains the day, at the chosen prepayment", () => {
-    expect(pricePerStem(grid, "classic", 100, "2026-10-21")).toBe(90);
-    expect(pricePerStem(grid, "classic", 40, "2026-10-21")).toBe(105);
-    expect(pricePerStem(grid, "classic", 60, "2026-10-21")).toBe(100);
-    expect(pricePerStem(grid, "classic", 80, "2026-10-21")).toBe(95);
-    expect(pricePerStem(grid, "double", 100, "2027-02-16")).toBe(165);
+  it("takes the biggest «от N шт» the whole order reaches, the smallest one below it", () => {
+    expect(pricePerStem(grid, 120, "2026-10-21")).toBe(100);
+    expect(pricePerStem(grid, 990, "2026-10-21")).toBe(100);
+    expect(pricePerStem(grid, 1_000, "2026-10-21")).toBe(90);
+    expect(pricePerStem(grid, 60, "2026-10-21")).toBe(100);
+    expect(pricePerStem(grid, 1_020, "2027-02-16")).toBe(120);
   });
 
   it("switches period at Almaty midnight, not UTC", () => {
     expect(almatyDay(new Date("2026-11-30T20:00:00Z"))).toBe("2026-12-01");
-    expect(pricePerStem(grid, "classic", 100, "2026-11-30")).toBe(90);
-    expect(pricePerStem(grid, "classic", 100, "2026-12-01")).toBe(100);
+    expect(pricePerStem(grid, 120, "2026-11-30")).toBe(100);
+    expect(pricePerStem(grid, 120, "2026-12-01")).toBe(130);
   });
 
-  it("has no price after the last period", () => {
-    expect(pricePerStem(grid, "classic", 100, "2027-03-08")).toBeNull();
+  it("has no price after the last period, but keeps the last grid on show", () => {
+    expect(pricePerStem(grid, 120, "2027-03-08")).toBeNull();
+    expect(bandsOn(grid, "2027-03-08").map((b) => b.pricePerStem)).toEqual([130, 120]);
+    expect(basePrice(grid, "2026-10-21")).toBe(100);
+    expect(basePrice([], "2026-10-21")).toBe(0);
   });
 });

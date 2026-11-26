@@ -1,4 +1,3 @@
-import type { TulipType } from "../content/colors";
 import type { PrepayDiscount, PrepaymentPct, PriceRow } from "./season";
 
 export const PREPAYMENTS: PrepaymentPct[] = [40, 60, 80, 100];
@@ -8,16 +7,22 @@ export function almatyDay(d: Date): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Almaty" }).format(d);
 }
 
-// Price per stem for an order placed on `day`; null once the last price period is over
-export function pricePerStem(
-  grid: PriceRow[],
-  type: TulipType,
-  pct: PrepaymentPct,
-  day: string,
-): number | null {
-  const rows = grid.filter((r) => r.type === type && r.prepaymentPct === pct && day <= r.periodEnd);
-  if (!rows.length) return null;
-  return rows.reduce((a, b) => (a.periodEnd < b.periodEnd ? a : b)).pricePerStem;
+// The grid of the period `day` falls in, smallest order first; after the last period the last one stays on show (sale closed)
+export function bandsOn(grid: PriceRow[], day: string): PriceRow[] {
+  const ends = [...new Set(grid.map((r) => r.periodEnd))].sort();
+  const end = ends.find((e) => day <= e) ?? ends.at(-1);
+  return grid.filter((r) => r.periodEnd === end).sort((a, b) => a.minStems - b.minStems);
+}
+
+// The price of the smallest order today: what a card shows next to a variety
+export const basePrice = (grid: PriceRow[], day: string) => bandsOn(grid, day)[0]?.pricePerStem ?? 0;
+
+// Price per stem for an order of `stems` flowers placed on `day`, as the CRM counts it (crm lib/calc.ts findRule): the biggest
+// «от N шт» the order reaches, the smallest one below it; null once the last price period is over
+export function pricePerStem(grid: PriceRow[], stems: number, day: string): number | null {
+  if (!grid.some((r) => day <= r.periodEnd)) return null;
+  const bands = bandsOn(grid, day);
+  return (bands.filter((r) => r.minStems <= stems).at(-1) ?? bands[0]).pricePerStem;
 }
 
 // The CRM's rule (crm lib/calc.ts prepayDiscountPct): only 100 %, only at least minDays from the order day to pickup,

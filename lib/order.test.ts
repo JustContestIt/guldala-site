@@ -12,18 +12,31 @@ describe("order quote", () => {
 
   it("splits the total into prepayment and remainder", () => {
     const q = quote(season, [{ productId: ID.red, packs: 4 }, { productId: ID.whiteDouble, packs: 2 }], 60, DAY);
-    // 120 × 100 ₸ + 60 × 130 ₸ at 60 %
-    expect(q.total).toBe(19_800);
-    expect(q.prepayment).toBe(11_880);
-    expect(q.remainder).toBe(7_920);
+    // 180 × 100 ₸, classic and double alike, at 60 %
+    expect(q.total).toBe(18_000);
+    expect(q.prepayment).toBe(10_800);
+    expect(q.remainder).toBe(7_200);
+  });
+
+  it("prices every line by the size of the whole order, as the CRM does (27.11.2026)", () => {
+    const q = quote(season, [{ productId: ID.red, packs: 30 }, { productId: ID.whiteDouble, packs: 4 }], 40, DAY); // 1 020 stems
+    expect(q.lines.map((l) => l.pricePerStem)).toEqual([90, 90]);
+    expect(q.total).toBe(1_020 * 90);
+    expect(q.negotiable).toBe(false);
+  });
+
+  it("leaves an order from negotiableFrom on to Tatiana", () => {
+    expect(quote(season, [{ productId: ID.red, packs: 99 }], 40, DAY).negotiable).toBe(false);
+    expect(quote(season, [{ productId: ID.red, packs: 100 }], 40, DAY).negotiable).toBe(true);
+    expect(quote({ ...season, season: { ...season.season, negotiableFrom: 0 } }, [{ productId: ID.red, packs: 100 }], 40, DAY).negotiable).toBe(false);
   });
 
   it("100 % at least 30 days before pickup takes 10 % off every stem, as the CRM does (review 12.11.2026, Ц2)", () => {
-    const lines = [{ productId: ID.red, packs: 4 }]; // 120 × 90 ₸ at 100 % on DAY
-    expect(quote(season, lines, 100, DAY, "2026-11-20")).toMatchObject({ subtotal: 10_800, discount: { pct: 10, amount: 1_080 }, total: 9_720, prepayment: 9_720 });
+    const lines = [{ productId: ID.red, packs: 4 }]; // 120 × 100 ₸ on DAY
+    expect(quote(season, lines, 100, DAY, "2026-11-20")).toMatchObject({ subtotal: 12_000, discount: { pct: 10, amount: 1_200 }, total: 10_800, prepayment: 10_800 });
     expect(quote(season, lines, 100, DAY, "2026-11-19").discount).toEqual({ pct: 0, amount: 0 }); // 29 days
     expect(quote(season, lines, 100, DAY).discount.pct).toBe(0); // no date yet
-    expect(quote(season, lines, 80, DAY, "2027-03-05")).toMatchObject({ discount: { pct: 0, amount: 0 }, total: 120 * 95 });
+    expect(quote(season, lines, 80, DAY, "2027-03-05")).toMatchObject({ discount: { pct: 0, amount: 0 }, total: 120 * 100 });
   });
 
   it("flags lines above stock and colors that are out", () => {

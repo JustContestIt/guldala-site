@@ -4,7 +4,9 @@ import { SHADE_HEX } from "@/content/colors";
 import { VARIETY_PHOTOS } from "@/content/variety-photos";
 import { groupOf, type Variety } from "@/content/varieties";
 import { getDict } from "@/lib/dict";
+import { fmt } from "@/lib/i18n";
 import type { StockStatus } from "@/lib/season";
+import { Icon } from "./icons";
 import { Photo } from "./Photo";
 import { PickStepper } from "./Picks";
 import { ColorDot, StockBadge } from "./ui";
@@ -16,7 +18,8 @@ type Props = { v: Variety; status: StockStatus; max: number };
 export async function VarietyCard({ v, status, max }: Props) {
   const { lang, t, href } = await getDict();
   const page = href(`/tulpan/sorta/${v.slug}`);
-  const [photo] = VARIETY_PHOTOS[v.slug] ?? [];
+  const photos = VARIETY_PHOTOS[v.slug] ?? [];
+  const [photo] = photos;
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
       <Link href={page} tabIndex={-1} aria-hidden="true">
@@ -29,6 +32,14 @@ export async function VarietyCard({ v, status, max }: Props) {
           className="rounded-none!"
         />
       </Link>
+      {/* clients didn't see that a variety has more photos than the one in the card (Artyom 27.11.2026) */}
+      {photos.length > 1 && (
+        <Link href={page} className="flex min-h-11 items-center justify-center gap-1 bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-dark">
+          <span className="sr-only">{v.name}: </span>
+          {fmt(t.sorta.ui.morePhotos, { n: photos.length - 1 })}
+          <Icon name="chevron" className="size-4 -rotate-90" strokeWidth={2.4} />
+        </Link>
+      )}
       <div className="flex flex-1 flex-col p-4">
         <h3 className="text-lg leading-snug">
           <Link href={page} className="hover:text-accent">

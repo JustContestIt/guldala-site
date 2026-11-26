@@ -6,14 +6,15 @@
 
 - `productId` — uuid товара из CRM (не `red-classic`). `color` — поле `products.color` (`red`, `white`, `pink`, `yellow`, `purple`, `orange`), `type` — `products.tulip_type`.
 - `pickupMethod: "self"` ↔ `orders.pickup_method = self_pickup`, `"delivery"` ↔ `delivery` (Яндекс Доставка, стоимость по договорённости с продавцом; ревизия 12.11.2026, С3, вместо «своей машины»); `pickupSlot` — строка слота сайта (`"08:00–12:00"`), CRM хранит **начало слота** в `orders.pickup_time` и в `GET /public/orders/{token}` отдаёт `pickup.slot` как `"08:00"`.
-- `prices.*.today` — полная цена за штуку на сегодня (Asia/Almaty), при наименьшей предоплате `settings.prepayment_min_pct`: сайт пишет её без «от» (ревизия 12.11.2026, Ц3). Если на сегодня правила нет (сезон закончился или ещё не начался) — последняя цена сетки, при пустой сетке `0`; `next` — следующий период сетки или `null`.
+- `prices` убран 27.11.2026: сайт берёт цену дня из `priceGrid` (`lib/pricing.ts` `bandsOn`, `basePrice`).
 - `season.discount` — скидка за 100 % предоплату (ревизия 12.11.2026, Ц2): `pct` % с цены каждой штуки, если от дня цены до даты выдачи не меньше `minDays` дней; при любой другой предоплате или ближе к выдаче — цена сетки. Округление — до тенге за штуку, как в CRM (`lib/calc.ts` `prepayDiscountPct`, `discounted`). `pct = 0` — скидки нет.
-- `priceGrid` — для каждого правила `price_rules` и каждой точки 40 / 60 / 80 / 100, попадающей в полосу правила: `{ periodEnd: date_to, prepaymentPct, type, pricePerStem }`. На сайте период выбирается по `day <= periodEnd` (сетка должна быть без дыр с сегодняшнего дня).
+- `priceGrid` (ревизия 27.11.2026, Татьяна: цена по объёму, без разделения на классику и махровые) — по строке на правило `price_rules`: `{ periodEnd: date_to, minStems, pricePerStem }`. Цена одна для всех строк заказа и для любой предоплаты: самый большой `minStems`, до которого дотянул **весь заказ** в штуках; заказ меньше наименьшего — по наименьшему (минимум проверяет `minStems` сезона). Как в CRM: `lib/calc.ts` `findRule`. На сайте период выбирается по `day <= periodEnd` (сетка должна быть без дыр с сегодняшнего дня).
+- `season.negotiableFrom` — с этого числа штук в заказе цена договорная (`settings.negotiable_from_stems`, по умолчанию 50 000; `0` — без порога): сайт такой заказ не отправляет, CRM заказ клиента (`created_by = client`) отклоняет текстом «От N шт цена договорная — напишите нам в WhatsApp».
 - `stock.status`: `many` при `available ≥ planned × stock_few_below_pct / 100` (настройка сезона, по умолчанию 30 %), `few` при `available > 0`, `none` при 0. `maxPacks = floor(available / pack_size)`; `available` — спека §9 (план + корректировки − брони − выдано), считается запросом, без кэша.
 - `season.id` — uuid сезона; `season.peakHoursFrom` — `settings.peak_hours_from`, может быть `""` (вечерних часов нет).
 - Счёт: в `clients` нет полей БИН и названия организации (спека §6) — `legalType` записывается в `orders.comment_client` первой строкой: `Счёт на ТОО «orgName», БИН bin`, `Счёт на ИП` или `Счёт на физ. лицо` (`person`, ревизия 24.10.2026).
 - **Холодильник** (убран 09.11.2026: сайт не шлёт `storage` и не показывает ставку; CRM ещё принимает поле, `storageFee` / `pickup.storage` приходят только у старых заказов) (ревизия 24.10.2026): `season.storageFeePerDay` — ₸ в сутки за заказ (`settings.storage_fee_per_day`); при `storage: true` CRM берёт `storageFeePerDay × дни` от дня создания заказа до `pickupDate` и включает в `total` (предоплата — от всего `total`). Сайт считает то же самое для показа (`lib/order.ts` `storageDays`), CRM — окончательно. В `GET /public/orders/{token}` — `storageFee` и `storageDays`.
-- `invoice.expiresAt` — `null` до этапа G (Kaspi): CRM отдаёт ожидающий счёт Kaspi (`payments.status = pending`, `method = kaspi_invoice`) с суммой.
+- `invoice.expiresAt` — `null`: CRM отдаёт ожидающий платёж (`payments.status = pending`) с суммой — счёт Kaspi, который Татьяна выставила руками (`provider: "kaspi"`), или оплату картой, которую клиент начал на сайте (`provider: "online"`, спека §20).
 - `events[].type`: `created`, `confirmed` / `prepaid` / `ready` / `issued` / `expired` / `cancelled` (смены статуса), `invoice` (выставлен счёт), `paid` (оплата). Сайт показывает `created / confirmed / invoice / paid` из словаря, остальные — заголовком статуса.
 - Ссылка с предзаполнением ведёт на **каталог** `/tulpan/sorta?c=TOKEN` (этап C): сайт кладёт токен в cookie `guldala_c` на 30 дней и подставляет контакты на оформлении `/tulpan/zakaz`, с какой бы страницы клиент туда ни пришёл; `?c=` прямо на `/tulpan/zakaz` тоже работает. Токен — uuid в `conversations.prefill_token`, срок 30 дней от `prefill_token_at`. `items` в ответе prefill CRM пока не отдаёт.
 - `prefillToken` в `POST /public/orders` записывается в событие создания заказа; клиент заказа определяется по телефону (спека §9: телефон — идентичность клиента), переписка не переназначается.
@@ -40,13 +41,11 @@
     packSize: number;        // цветков в пачке, settings.pack_size (Склад, ревизия 09.11.2026): сайт считает и пишет пачку по нему
     minStems: number;        // минимальный заказ в штуках, settings.min_order_stems (в сумме по цветам)
     discount: { pct: number; minDays: number }; // скидка за 100 % предоплату, settings.full_prepay_discount_pct / full_prepay_min_days
+    onlinePay: boolean; // в CRM подключён банк для карт (PAYMENT_PROVIDER): «Оплатить предоплату» = кнопка картой на странице заказа
+    negotiableFrom: number; // с этого числа штук цена договорная, заказ только через Татьяну; 0 = без порога
   };
   asOf: string;              // ISO, момент расчёта «сегодня»
-  prices: {
-    classic: { today: number; next: { from: string; price: number } | null };
-    double:  { today: number; next: { from: string; price: number } | null };
-  };
-  priceGrid: { periodEnd: string; prepaymentPct: 40 | 60 | 80 | 100; type: "classic" | "double"; pricePerStem: number }[];
+  priceGrid: { periodEnd: string; minStems: number; pricePerStem: number }[];
   stock: { productId: string; color: string; type: "classic" | "double"; status: "many" | "few" | "none"; maxPacks: number }[];
 }
 ```
@@ -75,7 +74,7 @@
 // → 429 { error } — лимит
 ```
 
-Сайт проверяет то же самое до отправки, CRM — окончательно, в транзакции с блокировкой остатков (спека §9). Заказ создаётся с `created_by = client`, `channel = site`; при нехватке остатка заказ **не создаётся** (клиентская форма, спека §9). Статус (ревизия 09.11.2026, С9): без `payNow` — `new`, Татьяна подтверждает бронь; с `payNow` — сразу `confirmed` с бронью на `hold_days`, ценой по сетке этого дня и платежом `pending` (счёт Kaspi на предоплату `prepaymentPct`). Счёт до этапа G Татьяна выставляет руками и закрывает кнопкой «Оплачено» → `prepaid`. `client.email` пишется в `clients.email` (пустой не стирает старый); письмо-подтверждение со ссылкой на `/o/{token}` и PDF во вложении уходит на заявку (`new`), когда заказ встаёт в `confirmed` и в `prepaid` (К23; ревизия 12.11.2026, П2–П3). Сразу после создания клиенту уходит `booking` через провайдер сообщений, Татьяне — строка в лог CRM (`docker compose logs app | grep '\[site\]'`; Telegram — этап H).
+Сайт проверяет то же самое до отправки, CRM — окончательно, в транзакции с блокировкой остатков (спека §9). Заказ создаётся с `created_by = client`, `channel = site`; при нехватке остатка заказ **не создаётся** (клиентская форма, спека §9). Статус (ревизия 09.11.2026, С9): без `payNow` — `new`, Татьяна подтверждает бронь; с `payNow` — сразу `confirmed` с бронью на `hold_days`, ценой по сетке этого дня и платежом `pending` (счёт Kaspi на предоплату `prepaymentPct`). Счёт Татьяна выставляет руками и закрывает кнопкой «Оплачено» → `prepaid`. Если в CRM подключена оплата картой (`season.onlinePay`), `payNow` даёт ту же бронь без счёта Kaspi: клиент платит кнопкой на странице заказа. `client.email` пишется в `clients.email` (пустой не стирает старый); письмо-подтверждение со ссылкой на `/o/{token}` и PDF во вложении уходит на заявку (`new`), когда заказ встаёт в `confirmed` и в `prepaid` (К23; ревизия 12.11.2026, П2–П3). Сразу после создания клиенту уходит `booking` через провайдер сообщений, Татьяне — строка в лог CRM (`docker compose logs app | grep '\[site\]'`; Telegram — этап H).
 
 ## GET /public/orders/{token}
 
@@ -92,7 +91,8 @@
   total: number;
   paid: number;
   prepaymentDue: number;
-  invoice: { provider: "kaspi"; amount: number; expiresAt: null } | null;
+  invoice: { provider: "kaspi" | "online"; amount: number; expiresAt: null } | null;
+  payOnline: number; // сумма кнопки «Оплатить картой»: у брони — недостающая предоплата, у prepaid / ready — остаток; 0 — кнопки нет
   options: { pct: 40 | 60 | 80 | 100; total: number; prepayment: number }[]; // confirmed без счёта: заказ при каждой предоплате по ценам брони; иначе []
   pickup: { date: string | null; slot: string; method: "self" | "delivery"; storage: boolean };
   events: { at: string; type: string }[];   // по порядку, см. список типов выше
@@ -103,6 +103,10 @@
 Открытие страницы пересчитывает незафиксированный заказ по сетке на сегодня, как карточка в CRM. `404` — токена нет.
 
 Страница заказа (С9): `confirmed` с `invoice` — экран «Ожидаем оплату счёта в приложении Kaspi», страница обновляется каждые 10 с, пока заказ не станет `prepaid` («Предоплата получена, заказ оформлен»). `confirmed` без счёта — `options`: «Цены держим до `holdUntil`» и сумма при 40 / 60 / 80 / 100 %.
+
+## POST /public/orders/{token}/pay
+
+Тело пустое. Ответ `200 { url }` — страница оплаты банка на сумму `payOnline` (каждый вызов — новая ссылка, прежняя неоплаченная аннулируется); `400 { error }` — оплата картой не подключена, платить нечего, выставлен счёт Kaspi или сумма изменилась; `429` — больше 10 попыток за час по заказу. Банк возвращает клиента на `/o/{token}`, а оплату сообщает CRM колбэком (`/webhooks/payments/<секрет>`) — тогда заказ встаёт в `prepaid`, а страница, пока ждёт, показывает «Ожидаем оплату картой» и обновляется каждые 10 с. Сайт при ошибке возвращает на `/o/{token}?payError=1`.
 
 ## GET /public/prefill/{token}
 

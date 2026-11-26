@@ -29,7 +29,7 @@ export async function VarietyPhotos({ v, ratio, sizes, priority, className }: { 
   );
 }
 
-// Everything under a variety's name: on its page and in the catalog's window. price: per stem today at 100 % prepayment
+// Everything under a variety's name: on its page and in the catalog's window. price: per stem today for the smallest order
 export async function VarietyInfo({ v, status, max, price }: { v: Variety; status: StockStatus; max: number; price: number }) {
   const { t, lang } = await getDict();
   const [shade] = v.shades;

@@ -9,6 +9,7 @@ import { waLink } from "@/content/site";
 import { getDict } from "@/lib/dict";
 import { tenge, time } from "@/lib/format";
 import { getOrder, type OrderStatus } from "@/lib/orders";
+import { payByCard } from "./actions";
 import { Refresh } from "./Refresh";
 import { SentNotice } from "./SentNotice";
 import { ShareButton } from "./ShareButton";
@@ -34,13 +35,15 @@ export default function OrderPage({ params, searchParams }: PageProps<"/[lang]/o
 // ?new=1: the site has just sent this order — empty the basket and say how payment works
 async function Order({ params, searchParams }: Pick<PageProps<"/[lang]/o/[token]">, "params" | "searchParams">) {
   const { token } = await params;
-  const isNew = (await searchParams).new === "1";
+  const sp = await searchParams;
+  const isNew = sp.new === "1";
   const order = await getOrder(token);
   if (!order) notFound();
-  const { t } = await getDict();
+  const { t, lang } = await getDict();
   const status = t.statuses[order.status];
-  // С9: the client chose to pay now; the Kaspi invoice waits for Tatiana's «Оплачено» (with the Kaspi API: for the callback)
+  // С9: the client chose to pay now; the Kaspi invoice waits for Tatiana's «Оплачено», a card payment for the bank's callback
   const awaiting = order.status === "confirmed" && !!order.invoice;
+  const card = order.invoice?.provider === "online";
   const daysLeft = order.holdUntil ? Math.max(0, Math.ceil((Date.parse(order.holdUntil) - Date.parse(order.asOf)) / 86_400_000)) : 0;
   const when = (iso: string) => `${t.dayMonth(iso)}, ${time(iso)}`;
   // an event is a step the site names, or an order status the CRM moved to
@@ -56,9 +59,9 @@ async function Order({ params, searchParams }: Pick<PageProps<"/[lang]/o/[token]
             <Refresh seconds={10} />
             <h1 className="mt-1 flex items-start gap-3 text-3xl sm:text-4xl">
               <span aria-hidden="true" className="mt-3 size-3 shrink-0 animate-pulse rounded-full bg-accent sm:mt-4" />
-              {t.order.awaitTitle}
+              {card ? t.order.cardTitle : t.order.awaitTitle}
             </h1>
-            <p className="mt-2">{t.order.awaitText}</p>
+            <p className="mt-2">{card ? t.order.cardText : t.order.awaitText}</p>
             <p className="mt-4 text-sm text-muted">{t.order.awaitAmount}</p>
             <p className="font-display text-3xl font-extrabold tabular-nums">{tenge(order.invoice!.amount)}</p>
           </>
@@ -69,6 +72,15 @@ async function Order({ params, searchParams }: Pick<PageProps<"/[lang]/o/[token]
           </>
         )}
         {order.holdUntil && <p className="mt-4 font-semibold text-accent">{t.order.hold(order.holdUntil, daysLeft)}</p>}
+        {!!order.payOnline && (
+          <form action={payByCard.bind(null, lang, token)} className="mt-5">
+            <button className="inline-flex min-h-12 items-center justify-center rounded-xl bg-accent px-6 font-semibold text-white transition-colors hover:bg-accent-dark">
+              {t.order.payCard(tenge(order.payOnline))}
+            </button>
+            <p className="mt-2 text-sm text-muted">{t.order.payCardNote}</p>
+          </form>
+        )}
+        {sp.payError === "1" && <p className="mt-3 text-sm font-semibold text-warn">{t.order.payError}</p>}
       </section>
 
       {isNew && <ClearPicks />}
@@ -96,7 +108,7 @@ async function Order({ params, searchParams }: Pick<PageProps<"/[lang]/o/[token]
         </section>
       )}
 
-      {order.invoice && !awaiting && (
+      {order.invoice?.provider === "kaspi" && !awaiting && (
         <section className={`mt-6 ${box}`}>
           <h2 className="text-lg">{t.order.payNow}</h2>
           <p className="mt-1 font-display text-3xl font-extrabold tabular-nums">{tenge(order.invoice.amount)}</p>

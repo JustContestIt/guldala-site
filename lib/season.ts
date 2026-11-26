@@ -7,10 +7,10 @@ export type PrepaymentPct = 40 | 60 | 80 | 100;
 export type PrepayDiscount = { pct: number; minDays: number };
 export type StockStatus = "many" | "few" | "none";
 
+// One price per flower for classic and double and for any prepayment, by the whole order's size: from minStems on (27.11.2026)
 export type PriceRow = {
   periodEnd: string;
-  prepaymentPct: PrepaymentPct;
-  type: TulipType;
+  minStems: number;
   pricePerStem: number;
 };
 
@@ -35,9 +35,10 @@ export type SeasonCurrent = {
     packSize: number; // flowers in a pack: the CRM's Склад setting (review 09.11.2026, К9)
     minStems: number; // the smallest order, in flowers, across colors
     discount: PrepayDiscount; // 100 % prepayment at least minDays before pickup takes pct off (review 12.11.2026, Ц2)
+    onlinePay?: boolean; // the CRM has a bank for cards: «pay now» = the card button on the order page, not a Kaspi invoice
+    negotiableFrom: number; // from this many flowers the price is agreed with Tatiana, no order online; 0 = never
   };
   asOf: string;
-  prices: Record<TulipType, { today: number; next: { from: string; price: number } | null }>;
   priceGrid: PriceRow[];
   stock: StockItem[];
 };
@@ -54,7 +55,7 @@ export async function cachedSeason(): Promise<SeasonCurrent> {
 
 // The pack and the minimum for texts: the CRM's, or the usual ones in the static shell and while the CRM is out of reach
 export type Terms = { pack: number; min: number };
-export const TERMS: Terms = { pack: 30, min: 120 };
+export const TERMS: Terms = { pack: 30, min: 150 };
 export async function terms(): Promise<Terms> {
   try {
     const s = await getSeason();

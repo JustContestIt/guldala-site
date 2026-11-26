@@ -7,13 +7,13 @@ import { Icon } from "@/components/icons";
 import { OrderSteps } from "@/components/OrderSteps";
 import { Photo } from "@/components/Photo";
 import { ButtonLink, SectionTitle, StockBadge } from "@/components/ui";
-import { COLOR_HEX, TULIP_TYPES, type TulipType } from "@/content/colors";
+import { COLOR_HEX } from "@/content/colors";
 import { waLink } from "@/content/site";
 import { groupPhoto } from "@/content/variety-photos";
 import { shadesOf } from "@/content/varieties";
 import { getDict, pageMeta } from "@/lib/dict";
-import { tenge } from "@/lib/format";
-import { almatyDay, discounted, PREPAYMENTS, pricePerStem } from "@/lib/pricing";
+import { num, tenge } from "@/lib/format";
+import { almatyDay, bandsOn, discounted } from "@/lib/pricing";
 import { getSeason } from "@/lib/season";
 
 export async function generateMetadata() {
@@ -32,16 +32,16 @@ export default function TulpanPage() {
 // Prices and stock; the conditions, the greenhouse and the questions live on the home page
 async function TulpanBody() {
   const { t, href } = await getDict();
-  const { season, asOf, prices, priceGrid, stock } = await getSeason();
-  const today = almatyDay(new Date(asOf));
-  const periods = [...new Set(priceGrid.map((r) => r.periodEnd))].sort();
-  const currentPeriod = periods.find((end) => today <= end);
-  // one price for any prepayment, and the 100 % one with the season's discount (review 12.11.2026, Ц1–Ц2)
+  const { season, asOf, priceGrid, stock } = await getSeason();
+  // one price for classic and double and for any prepayment, by the order's size (27.11.2026); the 100 % column
+  // with the season's discount (review 12.11.2026, Ц2)
+  const bands = bandsOn(priceGrid, almatyDay(new Date(asOf)));
+  const base = bands[0]?.pricePerStem ?? 0;
   const off = season.discount?.pct ?? 0;
-  const base = (type: TulipType, end: string) => pricePerStem(priceGrid, type, PREPAYMENTS[0], end);
-  const discountedAt = (type: TulipType, end: string) => {
-    const p = base(type, end);
-    return p === null ? null : discounted(p, off);
+  const neg = season.negotiableFrom ?? 0;
+  const upTo = (i: number) => {
+    const next = bands[i + 1]?.minStems ?? (neg > bands[i].minStems ? neg : 0);
+    return next ? num(next - 1) : null;
   };
 
   return (
@@ -76,21 +76,9 @@ async function TulpanBody() {
         <div className="shell grid gap-8 lg:grid-cols-[1fr_1.1fr]">
           <div className="self-start rounded-3xl bg-white p-6 sm:p-8">
             <h2 className="text-2xl">{t.tulpan.priceTitle(t.dayMonth(asOf))}</h2>
-            <div className="mt-6 grid grid-cols-2 gap-4">
-              {TULIP_TYPES.map((type) => (
-                <div key={type}>
-                  <p className="text-sm text-muted">{t.types[type]}</p>
-                  <p className="mt-1 font-display text-3xl font-extrabold whitespace-nowrap sm:text-5xl">{tenge(prices[type].today)}</p>
-                  <p className="text-sm text-muted">{t.tulpan.perStem}</p>
-                </div>
-              ))}
-            </div>
+            <p className="mt-6 font-display text-3xl font-extrabold whitespace-nowrap sm:text-5xl">{tenge(base)}</p>
+            <p className="text-sm text-muted">{t.tulpan.perStem}</p>
             <p className="mt-4 text-sm text-muted">{t.tulpan.priceNote(season.discount.pct, season.discount.minDays)}</p>
-            {prices.classic.next && prices.double.next && (
-              <p className="mt-4 rounded-xl bg-up-bg px-4 py-3 text-sm text-up">
-                {t.tulpan.nextPrice(prices.classic.next.from, tenge(prices.classic.next.price), tenge(prices.double.next.price))}
-              </p>
-            )}
             <div className="mt-6 flex flex-wrap gap-3">
               <ButtonLink href={href("/tulpan/sorta")}>{t.tulpan.calcCta}</ButtonLink>
               <ButtonLink href={waLink(t.wa.tulips)} variant="secondary">
@@ -101,29 +89,33 @@ async function TulpanBody() {
 
           <div className="min-w-0 rounded-3xl border border-line bg-white p-5 sm:p-8">
             <h2 className="text-xl">{t.tulpan.gridTitle}</h2>
-            {TULIP_TYPES.map((type) => (
-              <div key={type} className="mt-6 overflow-x-auto">
-                <table className="w-full text-right text-sm tabular-nums">
-                  <caption className="mb-2 text-left font-semibold">{t.tulpan.gridCaption(t.types[type])}</caption>
-                  <thead className="text-muted">
-                    <tr>
-                      <th scope="col" className="py-2 text-left font-normal">{t.tulpan.gridOrder}</th>
-                      <th scope="col" className="py-2 pr-2 font-normal whitespace-nowrap">{t.tulpan.gridPrice}</th>
-                      {off > 0 && <th scope="col" className="py-2 pr-2 font-normal whitespace-nowrap">{t.tulpan.gridDiscount(off)}</th>}
+            <div className="mt-6 overflow-x-auto">
+              <table className="w-full text-right text-sm tabular-nums">
+                <caption className="mb-2 text-left font-semibold">{t.tulpan.gridCaption}</caption>
+                <thead className="text-muted">
+                  <tr>
+                    <th scope="col" className="py-2 text-left font-normal">{t.tulpan.gridOrder}</th>
+                    <th scope="col" className="py-2 pr-2 font-normal whitespace-nowrap">{t.tulpan.gridPrice}</th>
+                    {off > 0 && <th scope="col" className="py-2 pr-2 font-normal whitespace-nowrap">{t.tulpan.gridDiscount(off)}</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {bands.map((b, i) => (
+                    <tr key={b.minStems} className="border-t border-line">
+                      <th scope="row" className="py-2 pl-2 text-left font-normal">{t.tulpan.gridRange(num(b.minStems), upTo(i))}</th>
+                      <td className="py-2 pr-2">{b.pricePerStem}</td>
+                      {off > 0 && <td className="py-2 pr-2 text-accent-dark">{discounted(b.pricePerStem, off)}</td>}
                     </tr>
-                  </thead>
-                  <tbody>
-                    {periods.map((end) => (
-                      <tr key={end} className={`border-t border-line ${end === currentPeriod ? "bg-mint font-semibold" : ""}`}>
-                        <th scope="row" className="py-2 pl-2 text-left font-normal">{t.tulpan.gridUntil(end)}</th>
-                        <td className="py-2 pr-2">{base(type, end)}</td>
-                        {off > 0 && <td className="py-2 pr-2 text-accent-dark">{discountedAt(type, end)}</td>}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ))}
+                  ))}
+                  {neg > 0 && (
+                    <tr className="border-t border-line">
+                      <th scope="row" className="py-2 pl-2 text-left font-normal">{t.tulpan.gridRange(num(neg), null)}</th>
+                      <td colSpan={off > 0 ? 2 : 1} className="py-2 pr-2">{t.tulpan.gridNegotiable}</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
@@ -144,7 +136,7 @@ async function TulpanBody() {
                 />
                 <span className="mt-3 block font-semibold group-hover:text-accent">{t.product(s.color, s.type)}</span>
                 <span className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
-                  <StockBadge status={s.status} t={t.stock} /> {t.pricePerStem(tenge(prices[s.type].today))}
+                  <StockBadge status={s.status} t={t.stock} /> {t.pricePerStem(tenge(base))}
                 </span>
               </Link>
             </li>

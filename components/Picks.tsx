@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Dict } from "@/content/dict/ru";
 import { VARIETIES } from "@/content/varieties";
-import { tenge } from "@/lib/format";
+import { num, tenge } from "@/lib/format";
 import { fmt } from "@/lib/i18n";
 import { linesFromPicks, quote, type Picks } from "@/lib/order";
 import { almatyDay, PREPAYMENTS } from "@/lib/pricing";
@@ -156,7 +156,13 @@ export function OrderBar({ data, href, token, t }: { data: Pick<SeasonCurrent, "
       <div className="shell flex items-center gap-3 py-3">
         <div className="min-w-0 flex-1 text-sm">
           <p className="font-semibold">{fmt(t.packs, { n: q.stems / data.season.packSize, stems: q.stems })}</p>
-          <p className={q.missingStems ? "text-warn" : "text-muted"}>{q.missingStems ? fmt(t.toMin, { n: q.missingStems, min: data.season.minStems }) : fmt(t.sum, { sum: tenge(q.total) })}</p>
+          <p className={q.missingStems || q.negotiable ? "text-warn" : "text-muted"}>
+            {q.missingStems
+              ? fmt(t.toMin, { n: q.missingStems, min: data.season.minStems })
+              : q.negotiable
+                ? fmt(t.negotiable, { n: num(data.season.negotiableFrom) })
+                : fmt(t.sum, { sum: tenge(q.total) })}
+          </p>
         </div>
         {/* at most ~half the bar: «Оформить бронь / заказ» is long, in Kazakh longer still, so it wraps instead of squeezing the count */}
         <Link href={href} className="inline-flex min-h-11 max-w-[62%] items-center justify-center rounded-xl bg-accent px-4 py-1.5 text-center text-sm leading-tight font-semibold text-white hover:bg-accent-dark">

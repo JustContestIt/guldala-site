@@ -14,6 +14,7 @@ export type Quote = {
   prepayment: number;
   remainder: number;
   missingStems: number;
+  negotiable: boolean; // «от 50 000 шт цена договорная»: no order online, the client writes to Tatiana
   overStock: string[];
   unknown: string[];
   closed: boolean;
@@ -28,10 +29,9 @@ export function quote(
   day: string,
   pickupDate: string | null = null, // the 100 % discount needs it; none yet, no discount
 ): Quote {
-  const lines: QuoteLine[] = [];
+  const known: Omit<QuoteLine, "pricePerStem" | "sum">[] = [];
   const overStock: string[] = [];
   const unknown: string[] = [];
-  let closed = false;
 
   for (const { productId, packs } of order) {
     if (packs <= 0) continue;
@@ -41,17 +41,17 @@ export function quote(
       continue;
     }
     if (s.status === "none" || (s.maxPacks !== undefined && packs > s.maxPacks)) overStock.push(productId);
-    const price = pricePerStem(season.priceGrid, s.type, pct, day);
-    if (price === null) {
-      closed = true;
-      continue;
-    }
-    const stems = packs * season.season.packSize;
-    lines.push({ productId, packs, color: s.color, type: s.type, stems, pricePerStem: price, sum: stems * price });
+    known.push({ productId, packs, color: s.color, type: s.type, stems: packs * season.season.packSize });
   }
 
+  // one price for every line, by the size of the whole order (27.11.2026)
+  const all = known.reduce((a, l) => a + l.stems, 0);
+  const price = pricePerStem(season.priceGrid, all, day);
+  const closed = price === null && known.length > 0;
+  const lines: QuoteLine[] = price === null ? [] : known.map((l) => ({ ...l, pricePerStem: price, sum: l.stems * price }));
   const stems = lines.reduce((a, l) => a + l.stems, 0);
   const subtotal = lines.reduce((a, l) => a + l.sum, 0);
+  const negotiableFrom = season.season.negotiableFrom ?? 0;
   const off = prepayDiscount(season.season.discount, pct, day, pickupDate);
   const saved = lines.reduce((a, l) => a + l.stems * (l.pricePerStem - discounted(l.pricePerStem, off)), 0);
   const total = subtotal - saved;
@@ -65,6 +65,7 @@ export function quote(
     prepayment,
     remainder: total - prepayment,
     missingStems: Math.max(0, season.season.minStems - stems),
+    negotiable: negotiableFrom > 0 && all >= negotiableFrom,
     overStock,
     unknown,
     closed,

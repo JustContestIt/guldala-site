@@ -10,10 +10,10 @@ import { COLOR_HEX } from "@/content/colors";
 import type { Dict } from "@/content/dict/ru";
 import { waLink } from "@/content/site";
 import { groupOf, VARIETIES } from "@/content/varieties";
-import { tenge } from "@/lib/format";
+import { num, tenge } from "@/lib/format";
 import { fmt, type Lang } from "@/lib/i18n";
 import { linesFromPicks, quote, serializePicks, slotsFor } from "@/lib/order";
-import { almatyDay, PREPAYMENTS, pricePerStem } from "@/lib/pricing";
+import { almatyDay, PREPAYMENTS } from "@/lib/pricing";
 import type { PrepaymentPct, SeasonCurrent } from "@/lib/season";
 import { submitOrder } from "./actions";
 
@@ -63,8 +63,8 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
   // no date yet: the 100 % discount shows if the season's last pickup day still allows it; an early date takes it off
   const q = quote(data, linesFromPicks(picks, chosen, data.stock).lines, pct, day, date || data.season.pickupTo);
   const slots = slotsFor(data.season, date, day);
-  const price = (type: "classic" | "double") => pricePerStem(data.priceGrid, type, pct, day);
-  const blocked = pending || !q.lines.length || q.missingStems > 0 || q.closed || q.overStock.length > 0;
+  const p = q.lines[0]?.pricePerStem ?? null; // one price for every line, by the whole order's size
+  const blocked = pending || !q.lines.length || q.missingStems > 0 || q.closed || q.negotiable || q.overStock.length > 0;
 
   return (
     <form onSubmit={submit} noValidate data-checked={checked || undefined} className="mt-8 grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
@@ -85,7 +85,6 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
                 {chosen.map((v) => {
                   const s = lineOf(v)!;
                   const stems = picks[v.slug] * data.season.packSize;
-                  const p = price(v.type);
                   return (
                     <li key={v.slug} className="grid grid-cols-[1fr_10rem] items-center gap-3 py-3">
                       <div className="min-w-0">
@@ -133,7 +132,7 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
                   <input type="radio" name="mode" checked={p === payNow} onChange={() => setPayNow(p)} className="size-5 accent-accent" />
                   {p ? t.payTitle : t.bookTitle}
                 </span>
-                <span className="text-sm text-muted">{p ? t.payHint : t.bookHint}</span>
+                <span className="text-sm text-muted">{p ? (data.season.onlinePay ? t.payHintCard : t.payHint) : t.bookHint}</span>
                 {/* the 100 % discount as an advert by «Предоплата сейчас» (review 12.11.2026, Ц4) */}
                 {p && discount && <span className="text-base font-bold text-accent">{discount.promo}</span>}
               </label>
@@ -263,6 +262,8 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
             <span className="text-muted">{t.empty}</span>
           ) : q.missingStems > 0 ? (
             <span className="text-warn">{fmt(t.toMin, { n: q.missingStems, min: data.season.minStems })}</span>
+          ) : q.negotiable ? (
+            <span className="text-warn">{fmt(t.negotiable, { n: num(data.season.negotiableFrom) })}</span>
           ) : null}
         </p>
 

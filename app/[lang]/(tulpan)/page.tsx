@@ -16,6 +16,7 @@ import { groupPhoto } from "@/content/variety-photos";
 import { VARIETIES } from "@/content/varieties";
 import { getDict, pageMeta } from "@/lib/dict";
 import { tenge } from "@/lib/format";
+import { almatyDay, basePrice } from "@/lib/pricing";
 import { cachedSeason } from "@/lib/season";
 
 const WHY_ICONS: IconName[] = ["leaf", "pin", "tag", "box", "card", "calendar"];
@@ -72,13 +73,17 @@ async function HomeBody() {
               <Suspense fallback={null}>
                 <TodayPrice />
               </Suspense>
-              {/* one row on a phone too: a second row made the card cover more of the photo; under 380 px WhatsApp is the icon only */}
-              <div className="mt-5 flex flex-wrap gap-3">
-                <ButtonLink href={href("/tulpan/sorta")} className="flex-1 whitespace-nowrap sm:flex-none">
+              {/* one row on a phone too: a second row made the card cover more of the photo. With «Цены» (Artyom 27.11.2026)
+                  the buttons are narrower on a phone and under 420 px WhatsApp is the icon only */}
+              <div className="mt-5 flex flex-wrap gap-2 sm:gap-3">
+                <ButtonLink href={href("/tulpan/sorta")} className="flex-1 whitespace-nowrap max-sm:px-3 sm:flex-none">
                   {t.home.ctaSorts}
                 </ButtonLink>
-                <ButtonLink href={waLink(t.wa.tulips)} variant="soft">
-                  <Icon name="chat" /> <span className="max-[379px]:sr-only">{t.wa.short}</span>
+                <ButtonLink href={href("/tulpan")} variant="soft" className="max-sm:px-3">
+                  {t.home.ctaPricesShort}
+                </ButtonLink>
+                <ButtonLink href={waLink(t.wa.tulips)} variant="soft" className="max-sm:px-3">
+                  <Icon name="chat" /> <span className="max-[419px]:sr-only">{t.wa.short}</span>
                 </ButtonLink>
               </div>
             </div>
@@ -232,10 +237,11 @@ async function HomeBody() {
 async function TodayPrice() {
   const { t } = await getDict();
   const s = await seasonOrNull();
-  if (!s || !s.prices.classic.today || !s.prices.double.today) return null;
+  const price = s && basePrice(s.priceGrid, almatyDay(new Date(s.asOf)));
+  if (!price) return null;
   return (
     <p className="mt-4 rounded-xl bg-mint px-4 py-3 text-sm">
-      <b className="block font-display text-lg text-accent-dark">{t.home.priceToday(tenge(s.prices.classic.today), tenge(s.prices.double.today))}</b>
+      <b className="block font-display text-lg text-accent-dark">{t.home.priceToday(tenge(price))}</b>
       <span className="mt-1 block">{t.home.priceHint}</span>
     </p>
   );
