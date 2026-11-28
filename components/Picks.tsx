@@ -6,6 +6,7 @@ import type { Dict } from "@/content/dict/ru";
 import { VARIETIES } from "@/content/varieties";
 import { num, tenge } from "@/lib/format";
 import { fmt } from "@/lib/i18n";
+import { Icon } from "./icons";
 import { linesFromPicks, quote, type Picks } from "@/lib/order";
 import { almatyDay, PREPAYMENTS } from "@/lib/pricing";
 import type { SeasonCurrent } from "@/lib/season";
@@ -137,6 +138,24 @@ export function PickStepper({ slug, group, max, label, t }: { slug: string; grou
       </div>
       {full && <p className="mt-1 text-xs text-warn">{t.max}</p>}
     </div>
+  );
+}
+
+// In the header of every tulip page, empty or not; the badge counts packs of varieties still on the site (review 28.11.2026)
+export function CartLink({ href, label, unit }: { href: string; label: string; unit: string }) {
+  const picks = usePicks();
+  const n = VARIETIES.reduce((a, v) => a + (picks[v.slug] ?? 0), 0);
+  return (
+    <Link href={href} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-mint px-3 text-sm font-semibold text-accent-dark hover:bg-line">
+      <Icon name="bag" />
+      <span className="max-[379px]:sr-only">{label}</span>
+      {n > 0 && (
+        <span className="grid h-6 min-w-6 place-items-center rounded-full bg-accent px-1.5 text-xs text-white tabular-nums">
+          {n}
+          <span className="sr-only"> {unit}</span>
+        </span>
+      )}
+    </Link>
   );
 }
 

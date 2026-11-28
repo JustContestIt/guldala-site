@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { isTall, shadesOf, VARIETIES } from "../content/varieties";
-import { activeFilters, matches, readFilters, writeFilters } from "./catalog";
+import { activeFilters, categoryOf, matches, readFilters, writeFilters } from "./catalog";
 
 it("reads only known filter values from the query", () => {
   expect(readFilters(new URLSearchParams("q=Strong&color=red&color=nope&type=double&stock=1&tall=1&two=1&view=list"))).toEqual({
@@ -43,7 +43,19 @@ it("matches the name or color text, colors, type, stock, stem and two-tone", () 
   expect(matches(x, { ...f, tall: true })).toBe(false);
   expect(matches({ ...x, tall: true, twoTone: true }, { ...f, tall: true, twoTone: true })).toBe(true);
   expect(matches(x, { ...f, twoTone: true })).toBe(false);
-  expect(activeFilters({ ...f, q: "a", colors: ["red", "pink"], stock: true, tall: true, twoTone: true })).toBe(6);
+  expect(activeFilters({ ...f, q: "a", colors: ["red", "pink"], type: "double", stock: true, tall: true, twoTone: true })).toBe(6);
+});
+
+it("opens the category from the address, else the first one that has the filtered varieties", () => {
+  const items = [
+    { text: "a", color: "red", type: "classic", inStock: true, tall: false, twoTone: false },
+    { text: "b", color: "orange", type: "double", inStock: true, tall: false, twoTone: false },
+  ] as const;
+  const f = readFilters(new URLSearchParams());
+  expect(categoryOf([...items], f)).toBe("classic");
+  expect(categoryOf([...items], { ...f, colors: ["orange"] })).toBe("double");
+  expect(categoryOf([...items], { ...f, colors: ["orange"], type: "classic" })).toBe("classic");
+  expect(categoryOf([...items], { ...f, q: "nothing" })).toBe("classic");
 });
 
 it("puts cream varieties in the white line, but filters them as cream", () => {

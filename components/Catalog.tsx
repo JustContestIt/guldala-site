@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { SHADE_HEX, SHADES, TULIP_TYPES } from "@/content/colors";
 import type { Dict } from "@/content/dict/ru";
-import { activeFilters, matches, readFilters, writeFilters, type Facets, type Filters } from "@/lib/catalog";
+import { activeFilters, categoryOf, matches, readFilters, writeFilters, type Facets, type Filters } from "@/lib/catalog";
 import { Icon } from "./icons";
 import { ColorDot, inputCls } from "./ui";
 
@@ -35,7 +35,9 @@ export function Catalog({ items, counts, shows, t, colors, types }: Props) {
   const search = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const opened = useRef(""); // the address when the filters opened
-  const shown = items.filter((x) => matches(x, f));
+  // Classic and peony-like are two categories, each in groups by color (review 28.11.2026); the other filters work inside one
+  const type = categoryOf(items, f);
+  const shown = items.filter((x) => matches(x, { ...f, type }));
   const active = activeFilters(f);
 
   useEffect(() => {
@@ -49,7 +51,7 @@ export function Catalog({ items, counts, shows, t, colors, types }: Props) {
     history.replaceState(null, "", writeFilters({ ...cur, ...change(cur) }, location.search) || location.pathname);
   };
   const reset = () => {
-    update(() => ({ q: "", colors: [], type: undefined, stock: false, tall: false, twoTone: false }));
+    update(() => ({ q: "", colors: [], stock: false, tall: false, twoTone: false }));
     if (search.current) search.current.value = "";
   };
   const openFilters = () => {
@@ -72,6 +74,22 @@ export function Catalog({ items, counts, shows, t, colors, types }: Props) {
 
   return (
     <>
+      <div role="group" aria-label={t.type} className="shell pt-4 pb-3">
+        <div className="grid grid-cols-2 gap-1 rounded-2xl border border-line bg-white p-1">
+          {TULIP_TYPES.map((k) => (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={type === k}
+              onClick={() => update(() => ({ type: k }))}
+              className="min-h-12 rounded-xl px-2 text-sm leading-tight font-semibold hover:bg-mint aria-pressed:bg-accent aria-pressed:text-white sm:text-base"
+            >
+              {types[k]} <span className="font-normal opacity-70">{items.filter((x) => matches(x, { ...f, type: k })).length}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Plain sticky under the sticky header: same height stuck or not, so nothing jumps while scrolling */}
       <div className="sticky top-16 z-20 border-b border-line bg-surface">
         <div className="shell flex min-h-16 items-center gap-3">
@@ -106,13 +124,26 @@ export function Catalog({ items, counts, shows, t, colors, types }: Props) {
 
       <div ref={list} className="shell scroll-mt-32 pt-5">
         {shown.length ? (
-          <ul className={f.view === "grid" ? "grid gap-4 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4" : "grid gap-3 lg:grid-cols-2"}>
-            {shown.map((x) => (
-              <li key={x.slug} onClickCapture={click(x)}>
-                {f.view === "grid" ? x.card : x.row}
-              </li>
-            ))}
-          </ul>
+          SHADES.map((c) => {
+            const group = shown.filter((x) => x.color === c);
+            return (
+              group.length > 0 && (
+                <section key={c} className="pb-8">
+                  <h2 className="mb-3 flex items-center gap-2 text-xl">
+                    <ColorDot hex={SHADE_HEX[c]} className="size-4" /> {colors[c]}
+                    <span className="text-sm font-normal text-muted">{group.length}</span>
+                  </h2>
+                  <ul className={f.view === "grid" ? "grid gap-4 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4" : "grid gap-3 lg:grid-cols-2"}>
+                    {group.map((x) => (
+                      <li key={x.slug} onClickCapture={click(x)}>
+                        {f.view === "grid" ? x.card : x.row}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )
+            );
+          })
         ) : (
           <div className="rounded-2xl bg-white p-8 text-center text-muted">
             <p>{t.empty}</p>
@@ -175,16 +206,6 @@ export function Catalog({ items, counts, shows, t, colors, types }: Props) {
                       </button>
                     );
                   })}
-                </div>
-              </fieldset>
-              <fieldset>
-                <legend className={LABEL}>{t.type}</legend>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {TULIP_TYPES.map((x) => (
-                    <button key={x} type="button" aria-pressed={f.type === x} onClick={() => update((c) => ({ type: c.type === x ? undefined : x }))} className={CHIP}>
-                      {types[x]}
-                    </button>
-                  ))}
                 </div>
               </fieldset>
               <button

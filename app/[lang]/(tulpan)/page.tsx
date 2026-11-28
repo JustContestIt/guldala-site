@@ -20,6 +20,7 @@ import { almatyDay, basePrice } from "@/lib/pricing";
 import { cachedSeason } from "@/lib/season";
 
 const WHY_ICONS: IconName[] = ["leaf", "pin", "tag", "box", "card", "calendar"];
+const CRAFT_ICONS: IconName[] = ["drop", "box"];
 // «Стандарт качества»: the stem range of the season's varieties ("40–45" → 40, 45); stemValue is just «N см»
 const heights = VARIETIES.flatMap((v) => v.height?.split("–").map(Number) ?? []);
 const chip = "rounded-full border border-line px-4 py-2 text-sm";
@@ -143,6 +144,29 @@ async function HomeBody() {
             }
           </WithTerms>
         </ul>
+      </section>
+
+      {/* hydroponics and the five-layer boxes (review 28.11.2026) */}
+      <section className="bg-surface py-12 md:py-16">
+        <div className="shell">
+          <SectionTitle title={t.home.craftTitle} />
+          <div className="grid gap-4 md:grid-cols-2">
+            {t.home.craft.map((c, i) => (
+              <div key={c.title} className="rounded-2xl bg-white p-6">
+                <Icon name={CRAFT_ICONS[i]} className="size-7 text-accent" />
+                <h3 className="mt-3 text-lg">{c.title}</h3>
+                <p className="mt-1 text-sm text-muted">{c.text}</p>
+                <ul className="mt-4 grid gap-2 text-sm">
+                  {c.points.map((x) => (
+                    <li key={x} className="flex gap-2">
+                      <Icon name="check" className="mt-0.5 size-4 shrink-0 text-accent" /> {x}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
 
       <section className="shell py-12 md:py-16">

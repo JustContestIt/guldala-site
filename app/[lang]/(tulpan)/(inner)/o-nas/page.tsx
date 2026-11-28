@@ -1,13 +1,14 @@
+import greenhouse from "@/assets/greenhouse-wide.jpg";
 import rows from "@/assets/greenhouse-rows.jpg";
 import packs from "@/assets/packs.jpg";
-import planting from "@/assets/planting.jpg";
 import { Photo } from "@/components/Photo";
 import { WithTerms } from "@/components/Terms";
 import { ButtonLink, SectionTitle } from "@/components/ui";
 import { getDict, pageMeta } from "@/lib/dict";
 
-// Photos in the order of t.photos.gallery; the rest are still placeholders
-const GALLERY = [planting, undefined, packs, undefined];
+// Photos in the order of t.photos.gallery; the rest are still placeholders. The bulbs-in-soil photo is gone: we grow
+// on hydroponics (review 28.11.2026), the trays on racks stand in until a photo of the planting in trays comes
+const GALLERY = [greenhouse, undefined, packs, undefined];
 
 export async function generateMetadata() {
   const { t } = await getDict();

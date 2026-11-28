@@ -5,6 +5,7 @@ import { getDict } from "@/lib/dict";
 import { Icon } from "./icons";
 import { LangSwitch } from "./LangSwitch";
 import { MobileMenu } from "./MobileMenu";
+import { CartLink } from "./Picks";
 import { ButtonLink } from "./ui";
 
 export const botanicaNav = (t: Dict, href: (p: string) => string): [string, string][] => [
@@ -43,11 +44,13 @@ export async function Header({ botanica = false }: { botanica?: boolean }) {
             ))}
           </ul>
         </nav>
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
           <LangSwitch lang={lang} label={t.nav.lang} className="hidden lg:flex" />
-          <ButtonLink href={wa} className="hidden sm:inline-flex">
-            <Icon name="whatsapp" /> {t.wa.short}
+          {/* the logo only on a phone: «Заказ» has to fit next to it (review 28.11.2026) */}
+          <ButtonLink href={wa} className="max-sm:px-3">
+            <Icon name="whatsapp" /> <span className="max-sm:sr-only">{t.wa.short}</span>
           </ButtonLink>
+          {!botanica && <CartLink href={href("/tulpan/zakaz")} label={t.nav.cart} unit={t.calc.unit} />}
           <MobileMenu
             nav={nav}
             waHref={wa}

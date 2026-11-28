@@ -43,6 +43,10 @@ export const matches = (x: Facets, f: Filters) =>
   (!f.tall || x.tall) &&
   (!f.twoTone || x.twoTone);
 
-// The number on the «Фильтры» button
+// The number on the «Фильтры» button; the type is a category tab, not a filter (review 28.11.2026)
 export const activeFilters = (f: Filters) =>
-  (f.q.trim() ? 1 : 0) + f.colors.length + (f.type ? 1 : 0) + (f.stock ? 1 : 0) + (f.tall ? 1 : 0) + (f.twoTone ? 1 : 0);
+  (f.q.trim() ? 1 : 0) + f.colors.length + (f.stock ? 1 : 0) + (f.tall ? 1 : 0) + (f.twoTone ? 1 : 0);
+
+// The open category: the one in the address, else the first with something to show (?color=… from the home tiles)
+export const categoryOf = (items: Facets[], f: Filters): TulipType =>
+  f.type ?? TULIP_TYPES.find((type) => items.some((x) => matches(x, { ...f, type }))) ?? TULIP_TYPES[0];
