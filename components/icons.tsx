@@ -21,7 +21,6 @@ const PATHS = {
       <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01" />
     </>
   ),
-  layers: <path d="m12 2 10 5-10 5L2 7l10-5ZM2 12l10 5 10-5M2 17l10 5 10-5" />,
   trend: <path d="M22 17 13.5 8.5l-5 5L2 7M16 17h6v-6" />,
   search: (
     <>

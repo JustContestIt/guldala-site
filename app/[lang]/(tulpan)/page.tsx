@@ -21,7 +21,7 @@ import { cachedSeason } from "@/lib/season";
 
 const WHY_ICONS: IconName[] = ["leaf", "pin", "tag", "box", "card", "calendar"];
 const CRAFT_ICONS: IconName[] = ["drop", "box"];
-const POINT_ICONS: IconName[] = ["box", "layers", "truck"];
+const POINT_ICONS: IconName[] = ["box", "truck"];
 // «Стандарт качества»: the stem range of the season's varieties ("40–45" → 40, 45); stemValue is just «N см»
 const heights = VARIETIES.flatMap((v) => v.height?.split("–").map(Number) ?? []);
 const chip = "rounded-full border border-line px-4 py-2 text-sm";
@@ -88,13 +88,6 @@ async function HomeBody() {
             <Suspense fallback={null}>
               <PriceBox />
             </Suspense>
-            <p className="mt-4 flex items-start gap-3 text-sm">
-              <Icon name="trend" className="size-7 text-accent" />
-              <span>
-                <b className="block font-semibold">{t.home.priceHint}</b>
-                <span className="text-muted">{t.home.priceHintSub}</span>
-              </span>
-            </p>
             {/* «Цены» first and dark, «Выбрать сорта» exactly as wide: two equal columns (Artyom 27.11.2026). One row on a
                 phone too: a second row made the card cover more of the photo, so on a phone the buttons are narrower, under
                 390 px the text a pixel smaller, under 440 px WhatsApp the icon only */}
@@ -280,22 +273,28 @@ async function HomeBody() {
   );
 }
 
-// «Цена за тюльпан от …»: the cheapest band of today's grid, the biggest order's; next to it the season's minimum
+// «Цена за тюльпан от …»: the cheapest band of today's grid, the biggest order's; next to it the season's minimum, under
+// them the volume rule. The minimum lives only here and the rule is one line, not in the points too (our lighter take on
+// the client's mockup, 07.12.2026)
 async function PriceBox() {
   const { t } = await getDict();
   const s = await seasonOrNull();
   const prices = s ? bandsOn(s.priceGrid, almatyDay(new Date(s.asOf))).map((b) => b.pricePerStem) : [];
   if (!s || !prices.length) return null;
-  const big = "mt-1 block font-display text-2xl font-extrabold whitespace-nowrap text-accent-dark sm:text-3xl";
+  const big = "mt-auto block pt-1 font-display text-2xl font-extrabold whitespace-nowrap text-accent-dark sm:text-3xl";
   return (
     <div className="mt-5 grid grid-cols-2 rounded-2xl bg-mint">
-      <p className="p-4 text-sm">
+      <p className="flex flex-col p-4 text-sm">
         {t.home.priceFrom}
         <b className={big}>{t.home.priceFromValue(tenge(Math.min(...prices)))}</b>
       </p>
-      <p className="border-l border-accent/15 p-4 text-sm">
+      <p className="flex flex-col border-l border-accent/15 p-4 text-sm">
         {t.home.minTitle}
         <b className={big}>{t.home.minValue(s.season.minStems)}</b>
+      </p>
+      <p className="col-span-2 flex items-center gap-2 border-t border-accent/15 px-4 py-3 text-sm font-semibold">
+        <Icon name="trend" className="size-5 shrink-0 text-accent" />
+        {t.home.priceHint}
       </p>
     </div>
   );
