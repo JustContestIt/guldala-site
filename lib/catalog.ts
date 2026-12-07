@@ -35,8 +35,16 @@ export function writeFilters(f: Filters, search: string) {
   return q.size ? `?${q}` : "";
 }
 
+// «желтый» finds «Жёлтые»: not everyone types ё (client chat 07.12.2026), and the colours and types are plural adjectives,
+// so a word of the query loses its adjective ending; every word must be found, in any order
+const plain = (s: string) => s.toLowerCase().replaceAll("ё", "е");
+const stem = (w: string) => (w.length > 4 ? w.replace(/(ый|ий|ой|ая|яя|ое|ее|ые|ие|ых|их)$/, "") : w);
+
 export const matches = (x: Facets, f: Filters) =>
-  x.text.includes(f.q.trim().toLowerCase()) &&
+  plain(f.q)
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((w) => plain(x.text).includes(stem(w))) &&
   (!f.colors.length || f.colors.includes(x.color)) &&
   (!f.type || x.type === f.type) &&
   (!f.stock || x.inStock) &&

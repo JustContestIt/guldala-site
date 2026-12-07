@@ -36,6 +36,9 @@ it("matches the name or color text, colors, type, stock, stem and two-tone", () 
   expect(matches(x, f)).toBe(true);
   expect(matches(x, { ...f, q: " Крас " })).toBe(true);
   expect(matches(x, { ...f, q: "gold" })).toBe(false);
+  const gold = { ...x, text: "strong gold жёлтые классические" };
+  for (const q of ["Желтый", "жёлтый", "желтая", "желт", "классический желтый", "Strong  Gold"]) expect(matches(gold, { ...f, q }), q).toBe(true);
+  expect(matches(gold, { ...f, q: "желтый пионовидный" })).toBe(false);
   expect(matches(x, { ...f, colors: ["pink", "red"] })).toBe(true);
   expect(matches(x, { ...f, colors: ["pink"] })).toBe(false);
   expect(matches(x, { ...f, type: "double" })).toBe(false);
