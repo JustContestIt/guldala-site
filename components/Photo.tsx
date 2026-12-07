@@ -1,4 +1,5 @@
 import Image, { type StaticImageData } from "next/image";
+import watermark from "@/assets/watermark.png";
 import { getDict } from "@/lib/dict";
 
 // Photo slot: a real photo when `src` is given, otherwise a placeholder; every label is listed in content/PHOTO-BRIEF.md.
@@ -28,12 +29,16 @@ export async function Photo({
     return (
       <div className={`relative overflow-hidden rounded-2xl bg-mint ${className}`} style={style}>
         <Image src={src} alt={label} fill priority={priority} sizes={sizes} placeholder="blur" className="object-cover" />
-        {/* watermark over the whole photo: a right-click or long-press hits it, not the image, so no casual "save image"; top-right since hero cards cover the bottom */}
-        <span
-          aria-hidden="true"
-          className="absolute inset-0 flex items-start justify-end p-3 text-sm font-semibold text-white/75 select-none [text-shadow:0_1px_4px_rgb(0_0_0/0.6)] sm:p-4"
-        >
-          guldala.tulpan
+        {/* watermark over the whole photo: a right-click or long-press hits it, not the image, so no casual "save image". The
+            logo in the bottom-right corner as in the catalog PDF, off the flower (Nikita 07.12.2026); on a phone the hero's
+            card hides it there.
+            shortcut: the Tulpan logo on every photo, Botanica has only placeholders now; give it its own mark with its photos */}
+        <span aria-hidden="true" className="absolute inset-0 flex items-end justify-end p-3 select-none sm:p-4">
+          <Image
+            src={watermark}
+            alt=""
+            className="pointer-events-none h-auto w-[22%] max-w-24 opacity-75 drop-shadow-[0_1px_2px_rgb(0_0_0/0.45)]"
+          />
         </span>
       </div>
     );
