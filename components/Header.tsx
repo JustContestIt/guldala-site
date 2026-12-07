@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Dict } from "@/content/dict/ru";
 import { waLink } from "@/content/site";
 import { getDict } from "@/lib/dict";
-import { Icon } from "./icons";
+import { Icon, type IconName } from "./icons";
 import { LangSwitch } from "./LangSwitch";
 import { MobileMenu } from "./MobileMenu";
 import { CartLink } from "./Picks";
@@ -25,6 +25,17 @@ export async function Header({ botanica = false }: { botanica?: boolean }) {
         [href("/o-nas"), t.nav.about],
         [href("/voprosy"), t.nav.faq],
         [href("/kontakty"), t.nav.contacts],
+      ];
+  // the phone menu as in the client's sheet (03.12.2026): every section in full, with an icon; Botanica keeps its short list
+  const phoneNav: [string, string, IconName?][] = botanica
+    ? nav
+    : [
+        [href("/"), t.nav.homePage, "home"],
+        [href("/tulpan/sorta"), t.nav.catalog, "grid"],
+        [href("/tulpan"), t.nav.terms, "list"],
+        [href("/o-nas"), t.nav.about, "leaf"],
+        [href("/voprosy"), t.nav.faqFull, "help"],
+        [href("/kontakty"), t.nav.contacts, "pin"],
       ];
   const wa = waLink(botanica ? t.wa.botanica : t.wa.hello);
   return (
@@ -52,10 +63,10 @@ export async function Header({ botanica = false }: { botanica?: boolean }) {
           </ButtonLink>
           {!botanica && <CartLink href={href("/tulpan/zakaz")} label={t.nav.cart} unit={t.calc.unit} />}
           <MobileMenu
-            nav={nav}
+            nav={phoneNav}
             waHref={wa}
             lang={lang}
-            labels={{ menu: t.nav.menu, open: t.nav.open, close: t.nav.close, lang: t.nav.lang, wa: t.wa.button }}
+            labels={{ menu: t.nav.menu, open: t.nav.open, close: t.nav.close, lang: t.nav.lang, wa: botanica ? t.wa.button : t.nav.manager }}
           />
         </div>
       </div>

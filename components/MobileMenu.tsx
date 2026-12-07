@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { Lang } from "@/lib/i18n";
-import { Icon } from "./icons";
+import { Icon, type IconName } from "./icons";
 import { LangSwitch } from "./LangSwitch";
 
 type Labels = { menu: string; open: string; close: string; lang: string; wa: string };
@@ -14,7 +14,7 @@ export function MobileMenu({
   lang,
   labels,
 }: {
-  nav: [string, string][];
+  nav: [string, string, IconName?][];
   waHref: string;
   lang: Lang;
   labels: Labels;
@@ -35,28 +35,32 @@ export function MobileMenu({
       {open && (
         <nav id="mobile-menu" aria-label={labels.menu} className="absolute inset-x-0 top-16 border-b border-line bg-white">
           <ul className="shell">
-            {nav.map(([href, label]) => (
+            {nav.map(([href, label, icon]) => (
               <li key={href}>
                 <Link
                   href={href}
                   onClick={() => setOpen(false)}
-                  className="flex min-h-12 items-center border-b border-line text-base"
+                  className="flex min-h-13 items-center gap-4 border-b border-line text-base hover:text-accent"
                 >
-                  {label}
+                  {icon && <Icon name={icon} className="size-6 text-accent" />}
+                  <span className="flex-1">{label}</span>
+                  <Icon name="chevron" className="size-5 -rotate-90 text-muted" />
                 </Link>
               </li>
             ))}
           </ul>
-          <div className="shell flex items-center justify-between gap-3 py-4">
+          <div className="shell grid gap-3 py-4">
             <a
               href={waHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-white"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-5 font-semibold text-white hover:bg-accent-dark"
             >
               <Icon name="whatsapp" /> {labels.wa}
             </a>
-            <LangSwitch lang={lang} label={labels.lang} />
+            <div className="flex justify-center">
+              <LangSwitch lang={lang} label={labels.lang} />
+            </div>
           </div>
         </nav>
       )}

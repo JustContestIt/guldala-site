@@ -14,6 +14,15 @@ const PATHS = {
     />
   ),
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
+  home: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z" />,
+  help: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01" />
+    </>
+  ),
+  layers: <path d="m12 2 10 5-10 5L2 7l10-5ZM2 12l10 5 10-5M2 17l10 5 10-5" />,
+  trend: <path d="M22 17 13.5 8.5l-5 5L2 7M16 17h6v-6" />,
   search: (
     <>
       <circle cx="11" cy="11" r="7" />

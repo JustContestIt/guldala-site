@@ -16,6 +16,8 @@ WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
+# static files served as they are: the logo of the CRM's letters (public/mail)
+COPY --from=build --chown=node:node /app/public ./public
 # Fonts and photos for the link previews, read at runtime from process.cwd()/assets
 COPY --from=build --chown=node:node /app/assets ./assets
 USER node
