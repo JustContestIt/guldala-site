@@ -1,5 +1,7 @@
 import { cookies } from "next/headers";
 import { Suspense } from "react";
+import { VARIETY_PHOTOS } from "@/content/variety-photos";
+import { VARIETIES } from "@/content/varieties";
 import { getDict, pageMeta } from "@/lib/dict";
 import { getPrefill } from "@/lib/orders";
 import { getSeason } from "@/lib/season";
@@ -39,6 +41,7 @@ async function Loader({ searchParams }: { searchParams: PageProps<"/[lang]/tulpa
       catalogHref={href("/tulpan/sorta")}
       client={prefill?.client}
       prefillToken={prefill ? c : undefined}
+      photos={Object.fromEntries(VARIETIES.map((v) => [v.slug, VARIETY_PHOTOS[v.slug]?.[0]]))}
       discount={season.discount?.pct ? { promo: t.discount.promo(season.discount.pct, season.discount.minDays), line: t.discount.line(season.discount.pct) } : null}
     />
   );

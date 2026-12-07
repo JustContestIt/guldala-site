@@ -8,7 +8,7 @@ const PREFIX = "+7 ";
 
 // The phone field of the order and lead forms: +7 is there once it's focused, the digits fall into +7 777 100 66 67
 // as they're typed or pasted, and a number short of 10 digits stays invalid (pattern). Uncontrolled: the caret is set by hand
-export function PhoneInput({ defaultValue = "" }: { defaultValue?: string }) {
+export function PhoneInput({ name = "phone", defaultValue = "" }: { name?: string; defaultValue?: string }) {
   const onInput = (e: FormEvent<HTMLInputElement>) => {
     const el = e.currentTarget;
     // keep the caret after the same local digit (after +7) it was after; the text before the caret is read the same way
@@ -20,7 +20,7 @@ export function PhoneInput({ defaultValue = "" }: { defaultValue?: string }) {
   };
   return (
     <input
-      name="phone"
+      name={name}
       type="tel"
       required
       inputMode="tel"

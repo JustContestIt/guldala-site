@@ -55,7 +55,7 @@ function subscribe(f: () => void) {
 
 export const usePicks = () => useSyncExternalStore(subscribe, read, () => EMPTY);
 
-function setPick(slug: string, packs: number) {
+export function setPick(slug: string, packs: number) {
   const next = { ...read() };
   if (packs > 0) next[slug] = packs;
   else delete next[slug];

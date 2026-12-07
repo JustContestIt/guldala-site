@@ -38,11 +38,17 @@ export function Catalog({ items, counts, shows, t, colors, types }: Props) {
   // Classic and peony-like are two categories, each in groups by color (review 28.11.2026); the other filters work inside one
   const type = categoryOf(items, f);
   const shown = items.filter((x) => matches(x, { ...f, type }));
-  const active = activeFilters(f);
+  const active = activeFilters({ ...f, q: "" }); // the badge counts what is behind the button; the search is out in the bar
 
   useEffect(() => {
     if (open) peek.current?.showModal();
   }, [open]);
+
+  // The search box isn't bound to the address while typing (the address catches up a moment later), so it follows the
+  // address only when someone else changed it: the header's «Сорта» link, «Сбросить»
+  useEffect(() => {
+    if (search.current && document.activeElement !== search.current) search.current.value = f.q;
+  }, [f.q]);
 
   // A change starts from the live address, not from this render: two quick taps both count.
   // Next.js picks the new address up in useSearchParams; nothing goes to the server
@@ -55,8 +61,6 @@ export function Catalog({ items, counts, shows, t, colors, types }: Props) {
     if (search.current) search.current.value = "";
   };
   const openFilters = () => {
-    // the search box isn't bound to the address while typing (the address catches up a moment later); it reads it on open
-    if (search.current) search.current.value = f.q;
     opened.current = location.search;
     sheet.current?.showModal();
   };
@@ -98,10 +102,23 @@ export function Catalog({ items, counts, shows, t, colors, types }: Props) {
             onClick={openFilters}
             className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-accent/25 bg-white px-4 text-sm font-semibold text-accent shadow-sm hover:bg-mint"
           >
-            <Icon name="filter" /> {t.filters}
+            <Icon name="filter" /> <span className="max-sm:sr-only">{t.filters}</span>
             {active > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs text-white">{active}</span>}
           </button>
-          <p aria-live="polite" className="min-w-0 flex-1 truncate text-sm text-muted">
+          <label className="relative min-w-0 flex-1 sm:max-w-sm">
+            <span className="sr-only">{t.search}</span>
+            <Icon name="search" className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted" />
+            <input
+              ref={search}
+              type="search"
+              defaultValue={f.q}
+              onChange={(e) => update(() => ({ q: e.target.value }))}
+              placeholder={t.searchHint}
+              enterKeyHint="search"
+              className={`${inputCls} rounded-full! pl-10!`}
+            />
+          </label>
+          <p aria-live="polite" className="min-w-0 flex-1 truncate text-sm text-muted max-sm:sr-only">
             {counts[shown.length]}
           </p>
           <div role="group" aria-label={t.view} className="flex shrink-0 rounded-full border border-line bg-white p-1">
@@ -171,17 +188,6 @@ export function Catalog({ items, counts, shows, t, colors, types }: Props) {
           </div>
           <div className="overflow-y-auto overscroll-contain px-4 pb-4">
             <div className="grid gap-6 rounded-2xl bg-surface p-4">
-              <label className="grid gap-2">
-                <span className={LABEL}>{t.search}</span>
-                <input
-                  ref={search}
-                  type="search"
-                  onChange={(e) => update(() => ({ q: e.target.value }))}
-                  placeholder={t.searchHint}
-                  enterKeyHint="search"
-                  className={inputCls}
-                />
-              </label>
               <div className="grid gap-1">
                 {(["stock", "tall", "twoTone"] as const).map((k) => (
                   <Switch key={k} on={f[k]} onClick={() => update((c) => ({ [k]: !c[k] }))}>

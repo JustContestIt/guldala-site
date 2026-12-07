@@ -13,7 +13,7 @@ import { almatyDay, PREPAYMENTS } from "@/lib/pricing";
 import { cachedSeason, type PrepaymentPct } from "@/lib/season";
 import { isBin, isEmail, normalizePhone, text } from "@/lib/validate";
 
-export type OrderError = "items" | "stock" | "closed" | "min" | "negotiable" | "date" | "slot" | "company" | "name" | "phone" | "email" | "bin" | "org" | "send";
+export type OrderError = "items" | "stock" | "closed" | "min" | "negotiable" | "date" | "slot" | "name" | "phone" | "kaspi" | "email" | "bin" | "org" | "send";
 // message: the CRM's own refusal text (Russian), shown as is
 export type OrderState = { errors: OrderError[]; overStock?: string[]; waText?: string; message?: string } | null;
 
@@ -34,7 +34,10 @@ export async function submitOrder(_: OrderState, fd: FormData): Promise<OrderSta
   const q = quote({ season, priceGrid, stock }, lines, pct, day, date);
   // The CRM sells colors; the varieties the client picked reach Tatiana as a wish
   const wishes = sorts.length ? `Сорта: ${sorts.map((x) => `${x.name} ${x.packs} пач.`).join(", ")}` : "";
-  const comment = [wishes, text(fd.get("comment"), 1000)].filter(Boolean).join("\n");
+  // a separate number for the Kaspi invoice (client sheet 03.12.2026): only when «тот же, что WhatsApp» is unticked
+  const kaspiAsked = fd.has("kaspiPhone");
+  const kaspi = kaspiAsked ? normalizePhone(text(fd.get("kaspiPhone"), 30)) : null;
+  const comment = [kaspi && `Счёт Kaspi на номер ${kaspi}`, wishes, text(fd.get("comment"), 1000)].filter(Boolean).join("\n");
   const slot = text(fd.get("slot"), 20);
   const method = fd.get("method") === "delivery" ? "delivery" : "self"; // delivery: by Yandex, priced apart (review 12.11.2026, С3)
   const company = text(fd.get("company"));
@@ -54,12 +57,12 @@ export async function submitOrder(_: OrderState, fd: FormData): Promise<OrderSta
   const slots = slotsFor(season, date, day);
   if (!slots.length) errors.push("date");
   else if (!slots.includes(slot)) errors.push("slot");
-  if (!company && legal !== "person") errors.push("company");
   if (!name) errors.push("name");
   if (!phone) errors.push("phone");
-  if (!isEmail(email)) errors.push("email"); // the confirmation goes there (review 12.11.2026, П1)
-  if (legal === "too" && !isBin(bin)) errors.push("bin");
-  if (legal === "too" && !org) errors.push("org");
+  if (kaspiAsked && !kaspi) errors.push("kaspi");
+  if (email && !isEmail(email)) errors.push("email"); // optional: without it the confirmation goes by WhatsApp (client sheet 03.12.2026)
+  if (legal !== "person" && !isBin(bin)) errors.push("bin"); // an ИП's ИИН/БИН is 12 digits too
+  if (legal !== "person" && !org) errors.push("org");
   if (errors.length) return { errors, overStock: q.overStock };
 
   // The same request as a WhatsApp text: the way out when the CRM is unreachable
@@ -71,7 +74,7 @@ export async function submitOrder(_: OrderState, fd: FormData): Promise<OrderSta
     payNow ? "Хочу внести предоплату сейчас, жду счёт Kaspi" : "Бронь без предоплаты",
     `Вывоз ${date} ${slot}, ${method === "self" ? "самовывоз" : "доставка"}`,
     [company, name, phone, email].filter(Boolean).join(", "),
-    legal === "too" ? `ТОО «${org}», БИН ${bin}` : legal === "person" ? "Физлицо" : "ИП",
+    legal === "too" ? `ТОО «${org}», БИН ${bin}` : legal === "person" ? "Физлицо" : `ИП «${org}», ИИН/БИН ${bin}`,
     comment,
   ]
     .filter(Boolean)

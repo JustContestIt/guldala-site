@@ -1,10 +1,11 @@
 "use client";
 
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { startTransition, useActionState, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
 import { PhoneInput } from "@/components/PhoneInput";
-import { PickStepper, usePicks } from "@/components/Picks";
+import { PickStepper, setPick, usePicks } from "@/components/Picks";
 import { ColorDot, Field, inputCls } from "@/components/ui";
 import { COLOR_HEX } from "@/content/colors";
 import type { Dict } from "@/content/dict/ru";
@@ -27,16 +28,18 @@ type Props = {
   client?: { company: string; name: string; phone: string };
   prefillToken?: string;
   discount: { promo: string; line: string } | null; // the 100 % discount, worded on the server
+  photos: Record<string, StaticImageData | undefined>; // variety slug → its card photo
 };
 
 // The order comes from the catalog (variety picks); here it is checked, priced and sent
-export function Checkout({ lang, data, t, labels, catalogHref, client, prefillToken, discount }: Props) {
+export function Checkout({ lang, data, t, labels, catalogHref, client, prefillToken, discount, photos }: Props) {
   const picks = usePicks();
   const [pickedPct, setPct] = useState<PrepaymentPct>(100);
   const [payNow, setPayNow] = useState(true); // С9: prepayment now (Kaspi invoice) or a booking without it
   const [date, setDate] = useState("");
   const [slot, setSlot] = useState("");
   const [legal, setLegal] = useState<"ip" | "too" | "person">("ip");
+  const [kaspiOther, setKaspiOther] = useState(false); // who pays by Kaspi isn't always who writes in WhatsApp (client sheet 03.12.2026)
   const [state, action, pending] = useActionState(submitOrder, null);
   const [checked, setChecked] = useState(false);
   // Submit by hand: <form action> would reset every field even when the server only returns validation errors.
@@ -86,7 +89,12 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
                   const s = lineOf(v)!;
                   const stems = picks[v.slug] * data.season.packSize;
                   return (
-                    <li key={v.slug} className="grid grid-cols-[1fr_10rem] items-center gap-3 py-3">
+                    <li key={v.slug} className="grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 py-3 sm:grid-cols-[4rem_minmax(0,1fr)_auto]">
+                      {photos[v.slug] ? (
+                        <Image src={photos[v.slug]!} alt="" sizes="64px" className="row-span-2 size-16 rounded-xl object-cover sm:row-span-1" />
+                      ) : (
+                        <span className="row-span-2 size-16 rounded-xl sm:row-span-1" style={{ background: COLOR_HEX[v.color] }} />
+                      )}
                       <div className="min-w-0">
                         <p className="font-semibold">{v.name}</p>
                         <p className="mt-0.5 flex items-center gap-2 text-sm text-muted">
@@ -98,7 +106,20 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
                           </p>
                         )}
                       </div>
-                      <PickStepper slug={v.slug} group={groupOf(v)} max={s.maxPacks ?? 0} label={v.name} t={t} />
+                      <div className="col-start-2 flex items-center gap-1 sm:col-start-3">
+                        <div className="w-40">
+                          <PickStepper slug={v.slug} group={groupOf(v)} max={s.maxPacks ?? 0} label={v.name} t={t} />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setPick(v.slug, 0)}
+                          aria-label={fmt(t.remove, { label: v.name })}
+                          title={fmt(t.remove, { label: v.name })}
+                          className="grid size-11 shrink-0 place-items-center rounded-xl text-muted hover:bg-up-bg hover:text-up"
+                        >
+                          <Icon name="trash" />
+                        </button>
+                      </div>
                     </li>
                   );
                 })}
@@ -185,8 +206,8 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
 
         <fieldset className="grid gap-4 rounded-2xl border border-line p-5 sm:grid-cols-2">
           <legend className="px-1 text-lg font-semibold">{t.contactsTitle}</legend>
-          <Field label={legal === "person" ? t.companyOptional : t.company} error={legal === "person" ? undefined : t.errors.company}>
-            <input name="company" required={legal !== "person"} maxLength={200} autoComplete="organization" defaultValue={client?.company} className={inputCls} />
+          <Field label={t.companyOptional}>
+            <input name="company" maxLength={200} autoComplete="organization" defaultValue={client?.company} className={inputCls} />
           </Field>
           <Field label={t.name} error={t.errors.name}>
             <input name="name" required maxLength={200} autoComplete="name" defaultValue={client?.name} className={inputCls} />
@@ -194,10 +215,19 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
           <Field label={t.phone} error={t.errors.phone}>
             <PhoneInput defaultValue={client?.phone} />
           </Field>
-          <Field label={t.email} hint={t.emailHint} error={t.errors.email}>
-            <input type="email" name="email" required maxLength={200} pattern="[^\s@]+@[^\s@]+\.[^\s@]+" autoComplete="email" inputMode="email" className={inputCls} />
+          <Field label={t.email} hint={t.emailHint} error={t.errors.email} optional>
+            <input type="email" name="email" maxLength={200} pattern="[^\s@]+@[^\s@]+\.[^\s@]+" autoComplete="email" inputMode="email" className={inputCls} />
           </Field>
-          <fieldset className="grid gap-1.5 text-sm">
+          <label className="flex min-h-11 items-center gap-3 text-sm sm:col-span-2">
+            <input type="checkbox" checked={!kaspiOther} onChange={(e) => setKaspiOther(!e.target.checked)} className="size-5 accent-accent" />
+            {t.kaspiSame}
+          </label>
+          {kaspiOther && (
+            <Field label={t.kaspiPhone} error={t.errors.kaspi}>
+              <PhoneInput name="kaspiPhone" />
+            </Field>
+          )}
+          <fieldset className="grid gap-1.5 text-sm sm:col-span-2">
             <legend className="mb-1.5 font-medium">{t.legal}</legend>
             <div className="flex flex-wrap gap-x-4">
               {(["ip", "too", "person"] as const).map((l) => (
@@ -208,12 +238,12 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
               ))}
             </div>
           </fieldset>
-          {legal === "too" && (
+          {legal !== "person" && (
             <>
-              <Field label={t.bin} error={t.errors.bin}>
+              <Field label={legal === "ip" ? t.iin : t.bin} error={t.errors.bin}>
                 <input name="bin" required inputMode="numeric" pattern="\d{12}" maxLength={12} className={inputCls} />
               </Field>
-              <Field label={t.org} error={t.errors.org}>
+              <Field label={legal === "ip" ? t.ipName : t.org} error={t.errors.org}>
                 <input name="org" required maxLength={200} className={inputCls} />
               </Field>
             </>
