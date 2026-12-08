@@ -57,8 +57,9 @@ export async function Header({ botanica = false }: { botanica?: boolean }) {
         </nav>
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
           <LangSwitch lang={lang} label={t.nav.lang} className="hidden lg:flex" />
-          {/* the logo only on a phone: «Заказ» has to fit next to it (review 28.11.2026) */}
-          <ButtonLink href={wa} className="max-sm:px-3">
+          {/* the logo only on a phone: «Заказ» has to fit next to it (review 28.11.2026); WhatsApp, «Заказ» and the menu are all soft, so only a
+              filled order stands out, and WhatsApp keeps «Заказ» between it and the menu: a missed tap there would leave the site (08.12.2026) */}
+          <ButtonLink href={wa} variant="soft" className="max-sm:px-3">
             <Icon name="whatsapp" /> <span className="max-sm:sr-only">{t.wa.short}</span>
           </ButtonLink>
           {!botanica && <CartLink href={href("/tulpan/zakaz")} label={t.nav.cart} unit={t.calc.unit} />}

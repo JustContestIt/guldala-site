@@ -146,11 +146,14 @@ export function CartLink({ href, label, unit }: { href: string; label: string; u
   const picks = usePicks();
   const n = VARIETIES.reduce((a, v) => a + (picks[v.slug] ?? 0), 0);
   return (
-    <Link href={href} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-mint px-3 text-sm font-semibold text-accent-dark hover:bg-line">
+    <Link
+      href={href}
+      className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold ${n > 0 ? "bg-accent text-white hover:bg-accent-dark" : "bg-mint text-accent-dark hover:bg-line"}`}
+    >
       <Icon name="bag" />
       <span className="max-[379px]:sr-only">{label}</span>
       {n > 0 && (
-        <span className="grid h-6 min-w-6 place-items-center rounded-full bg-accent px-1.5 text-xs text-white tabular-nums">
+        <span className="grid h-6 min-w-6 place-items-center rounded-full bg-white px-1.5 text-xs text-accent-dark tabular-nums">
           {n}
           <span className="sr-only"> {unit}</span>
         </span>

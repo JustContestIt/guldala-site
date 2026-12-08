@@ -28,7 +28,7 @@ export function MobileMenu({
         aria-controls="mobile-menu"
         aria-label={open ? labels.close : labels.open}
         onClick={() => setOpen(!open)}
-        className="grid size-11 place-items-center rounded-xl bg-accent text-white shadow-sm hover:bg-accent-dark"
+        className="grid size-11 place-items-center rounded-xl bg-mint text-accent-dark hover:bg-line"
       >
         <Icon name={open ? "close" : "menu"} className="size-6" strokeWidth={2.4} />
       </button>
