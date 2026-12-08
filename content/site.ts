@@ -19,6 +19,9 @@ export const MAP = {
   embed: `https://yandex.kz/map-widget/v1/?ll=${ll}&z=15&pt=${ll},pm2rdm`,
 };
 
+// the client's PDF catalog with our logo on the photos, made once a season (Алиям 08.12.2026); a new season = a new file here
+export const CATALOG_PDF = "/guldala-catalog-2027.pdf";
+
 export const waLink = (text: string) =>
   `https://wa.me/${CONTACTS.waPhone}?text=${encodeURIComponent(text)}`;
 

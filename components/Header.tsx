@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Dict } from "@/content/dict/ru";
-import { waLink } from "@/content/site";
+import { CATALOG_PDF, waLink } from "@/content/site";
 import { getDict } from "@/lib/dict";
 import { Icon, type IconName } from "./icons";
 import { LangSwitch } from "./LangSwitch";
@@ -66,6 +66,7 @@ export async function Header({ botanica = false }: { botanica?: boolean }) {
           <MobileMenu
             nav={phoneNav}
             waHref={wa}
+            pdf={botanica ? undefined : [CATALOG_PDF, t.nav.catalogPdf]}
             lang={lang}
             labels={{ menu: t.nav.menu, open: t.nav.open, close: t.nav.close, lang: t.nav.lang, wa: botanica ? t.wa.button : t.nav.manager }}
           />

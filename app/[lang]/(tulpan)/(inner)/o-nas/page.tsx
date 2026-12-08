@@ -50,8 +50,7 @@ export default async function AboutPage() {
 
       <section className="mt-16 rounded-2xl border border-line p-6">
         <h2 className="text-xl">{t.about.reqTitle}</h2>
-        <p className="mt-3 text-sm">{t.requisites}</p>
-        <p className="mt-1 text-sm">{t.contacts.address}</p>
+        <p className="mt-3 text-sm">{t.contacts.address}</p>
         <ButtonLink href={href("/kontakty")} variant="secondary" className="mt-5">{t.nav.contacts}</ButtonLink>
       </section>
     </div>

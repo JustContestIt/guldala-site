@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CONTACTS, instagramUrl, waLink } from "@/content/site";
+import { CATALOG_PDF, CONTACTS, instagramUrl, waLink } from "@/content/site";
 import { getDict } from "@/lib/dict";
 import { botanicaNav } from "./Header";
 import { Icon } from "./icons";
@@ -29,6 +29,13 @@ export async function Footer({ botanica = false }: { botanica?: boolean }) {
             {nav.map(([to, label]) => (
               <li key={to}><Link href={to} className="hover:text-white">{label}</Link></li>
             ))}
+            {!botanica && (
+              <li>
+                <a href={CATALOG_PDF} download="Guldala Catalog 2027.pdf" className="inline-flex items-center gap-2 hover:text-white">
+                  <Icon name="download" className="size-4" /> {t.nav.catalogPdf}
+                </a>
+              </li>
+            )}
           </ul>
         </nav>
         <div className="grid content-start gap-2 text-sm">
@@ -46,7 +53,7 @@ export async function Footer({ botanica = false }: { botanica?: boolean }) {
       </div>
       <div className="border-t border-white/10">
         <p className="shell py-5 text-xs">
-          {t.requisites} · © 2026 Guldala
+          © 2026 Guldala
         </p>
       </div>
     </footer>

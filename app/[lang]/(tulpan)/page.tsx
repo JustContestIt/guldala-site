@@ -16,11 +16,12 @@ import { groupPhoto } from "@/content/variety-photos";
 import { VARIETIES } from "@/content/varieties";
 import { getDict, pageMeta } from "@/lib/dict";
 import { tenge } from "@/lib/format";
-import { almatyDay, basePrice } from "@/lib/pricing";
+import { almatyDay, bandsOn } from "@/lib/pricing";
 import { cachedSeason } from "@/lib/season";
 
 const WHY_ICONS: IconName[] = ["leaf", "pin", "tag", "box", "card", "calendar"];
 const CRAFT_ICONS: IconName[] = ["drop", "box"];
+const POINT_ICONS: IconName[] = ["box", "truck"];
 // «Стандарт качества»: the stem range of the season's varieties ("40–45" → 40, 45); stemValue is just «N см»
 const heights = VARIETIES.flatMap((v) => v.height?.split("–").map(Number) ?? []);
 const chip = "rounded-full border border-line px-4 py-2 text-sm";
@@ -55,39 +56,51 @@ async function HomeBody() {
   return (
     <>
       <section className="relative">
-        {/* on a phone the card covers the lower half, so the photo is zoomed 1.5× towards the tulip rows: drawn ~4.5 screens wide */}
+        {/* on a phone the card covers most of it, so the photo is zoomed 1.5× towards the tulip rows: drawn ~4.5 screens wide */}
         <Photo
           label={t.photos.homeHero}
           src={greenhouse}
           priority
           sizes="(max-width: 639px) 450vw, 100vw"
-          className="h-[88svh] min-h-[600px] max-h-[800px] rounded-none [&_img]:object-[30%_50%] max-sm:[&_img]:origin-[30%_100%] max-sm:[&_img]:scale-150"
+          className="absolute! inset-0 rounded-none [&_img]:object-[30%_50%] max-sm:[&_img]:origin-[30%_100%] max-sm:[&_img]:scale-150"
         />
-        <div className="absolute inset-x-0 bottom-0">
-          <div className="shell pb-6 sm:pb-12">
-            <div className="max-w-xl rounded-3xl bg-white p-6 shadow-sm sm:p-8">
-              <p className="text-sm font-semibold text-accent">{t.home.eyebrow}</p>
-              <h1 className="mt-2 text-4xl leading-tight sm:text-5xl">{t.home.h1}</h1>
-              <p className="mt-3 text-muted">
-                <WithTerms>{(x) => t.home.lead(VARIETIES.length, x)}</WithTerms>
-              </p>
-              <Suspense fallback={null}>
-                <TodayPrice />
-              </Suspense>
-              {/* «Цены» first and dark, «Выбрать сорта» exactly as wide: two equal columns (Artyom 27.11.2026). One row on a
-                  phone too: a second row made the card cover more of the photo, so on a phone the buttons are narrower, under
-                  390 px the text a pixel smaller, under 440 px WhatsApp the icon only */}
-              <div className="mt-5 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 sm:gap-3">
-                <ButtonLink href={href("/tulpan")} className="whitespace-nowrap max-sm:px-2 max-[389px]:text-[13px]">
-                  {t.home.ctaPricesShort}
-                </ButtonLink>
-                <ButtonLink href={href("/tulpan/sorta")} variant="soft" className="whitespace-nowrap max-sm:px-2 max-[389px]:text-[13px]">
-                  {t.home.ctaSorts}
-                </ButtonLink>
-                <ButtonLink href={waLink(t.wa.tulips)} variant="soft" className="max-sm:px-2.5">
-                  <Icon name="whatsapp" /> <span className="max-[439px]:sr-only">{t.wa.short}</span>
-                </ButtonLink>
-              </div>
+        {/* the card stands in the flow, the photo grows behind it: with the points and the price box (client sheet 03.12.2026)
+            it is taller than a small phone's screen */}
+        <div className="shell relative flex min-h-[max(600px,min(88svh,800px))] items-end pt-24 pb-6 sm:pt-40 sm:pb-12">
+          <div className="max-w-xl rounded-3xl bg-white p-6 shadow-sm sm:p-8">
+            <p className="text-sm font-semibold text-accent">{t.home.eyebrow}</p>
+            <h1 className="mt-2 text-4xl leading-tight sm:text-5xl">{t.home.h1}</h1>
+            <p className="mt-3 text-muted">{t.home.lead}</p>
+            <ul className="mt-4 grid gap-2">
+              <WithTerms>
+                {(x) =>
+                  t.home.points(x).map((p, i) => (
+                    <li key={p} className="flex items-center gap-3">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-mint text-accent">
+                        <Icon name={POINT_ICONS[i]} />
+                      </span>
+                      {p}
+                    </li>
+                  ))
+                }
+              </WithTerms>
+            </ul>
+            <Suspense fallback={null}>
+              <PriceBox />
+            </Suspense>
+            {/* «Цены» first and dark, «Выбрать сорта» exactly as wide: two equal columns (Artyom 27.11.2026). One row on a
+                phone too: a second row made the card cover more of the photo, so on a phone the buttons are narrower, under
+                390 px the text a pixel smaller, under 440 px WhatsApp the icon only */}
+            <div className="mt-5 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 sm:gap-3">
+              <ButtonLink href={href("/tulpan")} className="whitespace-nowrap max-sm:px-2 max-[389px]:text-[13px]">
+                {t.home.ctaPricesShort}
+              </ButtonLink>
+              <ButtonLink href={href("/tulpan/sorta")} variant="soft" className="whitespace-nowrap max-sm:px-2 max-[389px]:text-[13px]">
+                {t.home.ctaSorts}
+              </ButtonLink>
+              <ButtonLink href={waLink(t.wa.tulips)} variant="soft" className="max-sm:px-2.5">
+                <Icon name="whatsapp" /> <span className="max-[439px]:sr-only">{t.wa.short}</span>
+              </ButtonLink>
             </div>
           </div>
         </div>
@@ -220,10 +233,7 @@ async function HomeBody() {
             <div className="rounded-2xl bg-white p-6">
               <h3 className="text-lg">{t.home.payTitle}</h3>
               <p className="mt-3 text-sm text-muted">{t.home.payText}</p>
-              <p className="mt-3 text-sm">
-                {t.requisites}
-              </p>
-              <p className="mt-1 text-sm">{t.contacts.address}</p>
+              <p className="mt-3 text-sm">{t.contacts.address}</p>
             </div>
           </div>
         </div>
@@ -260,15 +270,29 @@ async function HomeBody() {
   );
 }
 
-async function TodayPrice() {
+// «Цена за тюльпан от …»: the cheapest band of today's grid, the biggest order's; next to it the season's minimum, under
+// them the volume rule. The minimum lives only here and the rule is one line, not in the points too (our lighter take on
+// the client's mockup, 07.12.2026)
+async function PriceBox() {
   const { t } = await getDict();
   const s = await seasonOrNull();
-  const price = s && basePrice(s.priceGrid, almatyDay(new Date(s.asOf)));
-  if (!price) return null;
+  const prices = s ? bandsOn(s.priceGrid, almatyDay(new Date(s.asOf))).map((b) => b.pricePerStem) : [];
+  if (!s || !prices.length) return null;
+  const big = "mt-auto block pt-1 font-display text-2xl font-extrabold whitespace-nowrap text-accent-dark sm:text-3xl";
   return (
-    <p className="mt-4 rounded-xl bg-mint px-4 py-3 text-sm">
-      <b className="block font-display text-lg text-accent-dark">{t.home.priceToday(tenge(price))}</b>
-      <span className="mt-1 block">{t.home.priceHint}</span>
-    </p>
+    <div className="mt-5 grid grid-cols-2 rounded-2xl bg-mint">
+      <p className="flex flex-col p-4 text-sm">
+        {t.home.priceFrom}
+        <b className={big}>{t.home.priceFromValue(tenge(Math.min(...prices)))}</b>
+      </p>
+      <p className="flex flex-col border-l border-accent/15 p-4 text-sm">
+        {t.home.minTitle}
+        <b className={big}>{t.home.minValue(s.season.minStems)}</b>
+      </p>
+      <p className="col-span-2 flex items-center gap-2 border-t border-accent/15 px-4 py-3 text-sm font-semibold">
+        <Icon name="trend" className="size-5 shrink-0 text-accent" />
+        {t.home.priceHint}
+      </p>
+    </div>
   );
 }

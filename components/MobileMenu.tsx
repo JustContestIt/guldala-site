@@ -13,9 +13,11 @@ export function MobileMenu({
   waHref,
   lang,
   labels,
+  pdf,
 }: {
   nav: [string, string, IconName?][];
   waHref: string;
+  pdf?: [href: string, label: string];
   lang: Lang;
   labels: Labels;
 }) {
@@ -58,6 +60,15 @@ export function MobileMenu({
             >
               <Icon name="whatsapp" /> {labels.wa}
             </a>
+            {pdf && (
+              <a
+                href={pdf[0]}
+                download="Guldala Catalog 2027.pdf"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-mint px-5 font-semibold text-accent-dark hover:bg-line"
+              >
+                <Icon name="download" /> {pdf[1]}
+              </a>
+            )}
             <div className="flex justify-center">
               <LangSwitch lang={lang} label={labels.lang} />
             </div>

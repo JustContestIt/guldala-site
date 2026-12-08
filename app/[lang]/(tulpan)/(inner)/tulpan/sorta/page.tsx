@@ -1,10 +1,12 @@
 import { Suspense } from "react";
 import { Catalog, type CatalogItem } from "@/components/Catalog";
 import { Faq } from "@/components/Faq";
+import { Icon } from "@/components/icons";
 import { OrderBar } from "@/components/Picks";
 import { SectionTitle } from "@/components/ui";
 import { VarietyCard, VarietyRow } from "@/components/VarietyCard";
 import { VarietyInfo, VarietyPhotos } from "@/components/VarietyInfo";
+import { CATALOG_PDF } from "@/content/site";
 import { isTall, VARIETIES } from "@/content/varieties";
 import { getDict, pageMeta } from "@/lib/dict";
 import { isToken } from "@/lib/orders";
@@ -26,6 +28,13 @@ export default async function SortaPage({ searchParams }: PageProps<"/[lang]/tul
         <p className="mt-2 max-w-2xl text-muted">
           <WithTerms>{(x) => t.sorta.lead(VARIETIES.length, x)}</WithTerms>
         </p>
+        <a
+          href={CATALOG_PDF}
+          download="Guldala Catalog 2027.pdf"
+          className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-mint px-4 text-sm font-semibold text-accent-dark hover:bg-line"
+        >
+          <Icon name="download" className="size-5" /> {t.nav.catalogPdf}
+        </a>
       </div>
       {/* the filter bar sticks only while the varieties are on screen, not over the questions under them */}
       <div>
