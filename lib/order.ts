@@ -47,7 +47,8 @@ export function quote(
   // one price for every line, by the size of the whole order (27.11.2026)
   const all = known.reduce((a, l) => a + l.stems, 0);
   const price = pricePerStem(season.priceGrid, all, day);
-  const closed = price === null && known.length > 0;
+  // closed after the last price period, and while the CRM's season is not «open» (it refuses the order then, 08.12.2026)
+  const closed = (price === null || !season.season.saleOpen) && known.length > 0;
   const lines: QuoteLine[] = price === null ? [] : known.map((l) => ({ ...l, pricePerStem: price, sum: l.stems * price }));
   const stems = lines.reduce((a, l) => a + l.stems, 0);
   const subtotal = lines.reduce((a, l) => a + l.sum, 0);

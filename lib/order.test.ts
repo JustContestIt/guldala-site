@@ -59,6 +59,12 @@ describe("order quote", () => {
     expect(quote(season, [{ productId: ID.red, packs: 4 }], 100, "2027-03-08").closed).toBe(true);
   });
 
+  it("marks the order closed while the season is not open, prices still shown", () => {
+    const shut = { ...season, season: { ...season.season, saleOpen: false } };
+    expect(quote(shut, [{ productId: ID.red, packs: 4 }], 100, DAY)).toMatchObject({ closed: true, stems: 120 });
+    expect(quote(season, [{ productId: ID.red, packs: 4 }], 100, DAY).closed).toBe(false);
+  });
+
   it("adds varieties of one color into one line and keeps their names", () => {
     const varieties = [
       { slug: "strong-love", name: "Strong Love", color: "red", type: "classic" },

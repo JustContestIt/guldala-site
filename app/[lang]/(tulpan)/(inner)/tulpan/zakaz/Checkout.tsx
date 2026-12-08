@@ -288,7 +288,9 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
         </dl>
 
         <p className="mt-4 text-sm" aria-live="polite">
-          {!q.lines.length ? (
+          {q.closed ? (
+            <span className="text-warn">{t.errors.closed}</span>
+          ) : !q.lines.length ? (
             <span className="text-muted">{t.empty}</span>
           ) : q.missingStems > 0 ? (
             <span className="text-warn">{fmt(t.toMin, { n: q.missingStems, min: data.season.minStems })}</span>
