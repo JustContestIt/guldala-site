@@ -62,8 +62,8 @@ it("opens the category from the address, else the first one that has the filtere
 });
 
 it("puts cream varieties in the white line, but filters them as cream", () => {
-  const fondue = VARIETIES.find((v) => v.slug === "fondue")!;
-  expect([fondue.color, fondue.shades[0]]).toEqual(["white", "cream"]);
+  const cheers = VARIETIES.find((v) => v.slug === "cheers")!;
+  expect([cheers.color, cheers.shades[0]]).toEqual(["white", "cream"]);
   expect(shadesOf({ color: "white", type: "classic" })).toEqual(["white", "cream"]);
   expect(VARIETIES.filter(isTall).map((v) => v.slug)).toEqual([
     "body-builder", "roman-empire", "polar-bear", "memphis", "sissi", "tresor", "novi-sun", "fortress", "delta-storm",

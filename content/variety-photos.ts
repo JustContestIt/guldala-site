@@ -15,13 +15,10 @@ import bodyBuilder1 from "@/assets/varieties/body-builder_1.jpg";
 import bullit1 from "@/assets/varieties/bullit_1.jpg";
 import bullit2 from "@/assets/varieties/bullit_2.jpg";
 import bullit3 from "@/assets/varieties/bullit_3.jpg";
-import cadenza1 from "@/assets/varieties/cadenza_1.jpg";
 import cheers1 from "@/assets/varieties/cheers_1.jpg";
-import cadenza2 from "@/assets/varieties/cadenza_2.jpg";
 import columbus1 from "@/assets/varieties/columbus_1.jpg";
 import columbus2 from "@/assets/varieties/columbus_2.jpg";
 import columbus3 from "@/assets/varieties/columbus_3.jpg";
-import cremeFraiche1 from "@/assets/varieties/creme-fraiche_1.jpg";
 import deltaStorm1 from "@/assets/varieties/delta-storm_1.jpg";
 import deltaStorm2 from "@/assets/varieties/delta-storm_2.jpg";
 import deltaStorm3 from "@/assets/varieties/delta-storm_3.jpg";
@@ -31,10 +28,6 @@ import firstClass3 from "@/assets/varieties/first-class_3.jpg";
 import firstStar1 from "@/assets/varieties/first-star_1.jpg";
 import firstStar2 from "@/assets/varieties/first-star_2.jpg";
 import firstStar3 from "@/assets/varieties/first-star_3.jpg";
-import fondue1 from "@/assets/varieties/fondue_1.jpg";
-import fondue2 from "@/assets/varieties/fondue_2.jpg";
-import fondue3 from "@/assets/varieties/fondue_3.jpg";
-import fondue4 from "@/assets/varieties/fondue_4.jpg";
 import fortress1 from "@/assets/varieties/fortress_1.jpg";
 import fortress2 from "@/assets/varieties/fortress_2.jpg";
 import fortress3 from "@/assets/varieties/fortress_3.jpg";
@@ -93,14 +86,11 @@ export const VARIETY_PHOTOS: Record<string, StaticImageData[]> = {
   "barre-alta": [barreAlta1, barreAlta2, barreAlta3],
   "body-builder": [bodyBuilder1],
   "bullit": [bullit1, bullit2, bullit3],
-  "cadenza": [cadenza1, cadenza2],
   "cheers": [cheers1], // sent by the client (photos/cheers_1.jpg, 10.11.2026), not Haakman's: no credit under it (VarietyInfo)
   "columbus": [columbus1, columbus2, columbus3],
-  "creme-fraiche": [cremeFraiche1],
   "delta-storm": [deltaStorm1, deltaStorm2, deltaStorm3],
   "first-class": [firstClass1, firstClass2, firstClass3],
   "first-star": [firstStar1, firstStar2, firstStar3],
-  "fondue": [fondue1, fondue2, fondue3, fondue4],
   "fortress": [fortress1, fortress2, fortress3],
   "fun-for-two": [funForTwo1, funForTwo2, funForTwo3],
   "gabriella": [gabriella1, gabriella2, gabriella3],
