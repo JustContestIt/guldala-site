@@ -29,9 +29,9 @@ export async function VarietyPhotos({ v, ratio, sizes, priority, className }: { 
   );
 }
 
-// Everything under a variety's name: on its page and in the catalog's window. price: per stem today for the smallest order
-// (a double's own price, if the season has one); limit: the CRM's cap per order for the variety's line, in flowers
-export async function VarietyInfo({ v, status, max, limit, price }: { v: Variety; status: StockStatus; max: number; limit?: number; price: number }) {
+// Everything under a variety's name: on its page and in the catalog's window. price, from: the tag of lib/pricing.ts tagPrice (a classic's
+// «от» lowest price, a double's own); limit: the CRM's cap per order for the variety's line, in flowers
+export async function VarietyInfo({ v, status, max, limit, price, from }: { v: Variety; status: StockStatus; max: number; limit?: number; price: number; from: boolean }) {
   const { t, lang } = await getDict();
   const [shade] = v.shades;
   const rows: [string, ReactNode][] = [
@@ -45,7 +45,7 @@ export async function VarietyInfo({ v, status, max, limit, price }: { v: Variety
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <StockBadge status={status} t={t.stock} />
-        <span className="text-sm">{t.variety.priceToday(tenge(price))}</span>
+        <span className="text-sm">{t.variety.priceToday(from ? t.home.priceFromValue(tenge(price)) : tenge(price))}</span>
       </div>
 
       <p className="mt-4">{v.description[lang]}</p>

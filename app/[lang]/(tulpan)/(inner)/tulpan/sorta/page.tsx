@@ -13,7 +13,7 @@ import { getDict, pageMeta } from "@/lib/dict";
 import { isToken } from "@/lib/orders";
 import { WithTerms } from "@/components/Terms";
 import { limitOf } from "@/lib/order";
-import { almatyDay, basePrice, priceOf } from "@/lib/pricing";
+import { almatyDay, tagPrice } from "@/lib/pricing";
 import { getSeason } from "@/lib/season";
 
 export async function generateMetadata() {
@@ -75,7 +75,7 @@ async function Varieties({ searchParams, ...slots }: { searchParams: PageProps<"
   const sp = await searchParams;
   const token = typeof sp.c === "string" && isToken(sp.c) ? sp.c : undefined;
   const { season, asOf, priceGrid, stock } = await getSeason();
-  const price = basePrice(priceGrid, almatyDay(new Date(asOf)));
+  const day = almatyDay(new Date(asOf));
   const items: CatalogItem[] = VARIETIES.map((v) => {
     const line = stock.find((s) => s.color === v.color && s.type === v.type);
     const p = { v, status: line?.status ?? "none", max: line?.maxPacks ?? 0, limit: limitOf(line, season.packSize) };
@@ -95,7 +95,7 @@ async function Varieties({ searchParams, ...slots }: { searchParams: PageProps<"
         <>
           <VarietyPhotos v={v} ratio="1/1" sizes="(min-width: 640px) 512px, 100vw" />
           <h2 className="mt-5 text-2xl">{v.name}</h2>
-          <VarietyInfo {...p} price={priceOf(v.type, price, season.doublePrice)} />
+          <VarietyInfo {...p} {...tagPrice(priceGrid, day, v.type, season.doublePrice)} />
         </>
       ),
     };

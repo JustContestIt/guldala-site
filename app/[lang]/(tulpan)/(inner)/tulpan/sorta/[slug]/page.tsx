@@ -9,7 +9,7 @@ import { VarietyInfo, VarietyPhotos } from "@/components/VarietyInfo";
 import { VARIETIES, type Variety } from "@/content/varieties";
 import { getDict, pageMeta } from "@/lib/dict";
 import { limitOf } from "@/lib/order";
-import { almatyDay, basePrice, priceOf } from "@/lib/pricing";
+import { almatyDay, tagPrice } from "@/lib/pricing";
 import { getSeason } from "@/lib/season";
 
 export function generateStaticParams() {
@@ -38,7 +38,6 @@ export default async function VarietyPage({ params }: PageProps<"/[lang]/tulpan/
 async function VarietyBody({ v }: { v: Variety }) {
   const { t, href } = await getDict();
   const { season, asOf, priceGrid, stock } = await getSeason();
-  const price = basePrice(priceGrid, almatyDay(new Date(asOf)));
   const line = (x: Variety) => stock.find((s) => s.color === x.color && s.type === x.type);
   const statusOf = (x: Variety) => line(x)?.status ?? "none";
   const similar = VARIETIES.filter((x) => x.slug !== v.slug && x.color === v.color)
@@ -63,7 +62,7 @@ async function VarietyBody({ v }: { v: Variety }) {
 
         <div className="self-start lg:sticky lg:top-24">
           <h1 className="text-3xl sm:text-4xl">{v.name}</h1>
-          <VarietyInfo v={v} status={statusOf(v)} max={line(v)?.maxPacks ?? 0} limit={limitOf(line(v), season.packSize)} price={priceOf(v.type, price, season.doublePrice)} />
+          <VarietyInfo v={v} status={statusOf(v)} max={line(v)?.maxPacks ?? 0} limit={limitOf(line(v), season.packSize)} {...tagPrice(priceGrid, almatyDay(new Date(asOf)), v.type, season.doublePrice)} />
         </div>
       </div>
 

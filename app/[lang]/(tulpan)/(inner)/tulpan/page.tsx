@@ -8,13 +8,13 @@ import { Icon } from "@/components/icons";
 import { OrderSteps } from "@/components/OrderSteps";
 import { Photo } from "@/components/Photo";
 import { ButtonLink, SectionTitle, StockBadge } from "@/components/ui";
-import { COLOR_HEX } from "@/content/colors";
+import { COLOR_HEX, type TulipType } from "@/content/colors";
 import { waLink } from "@/content/site";
 import { groupPhoto } from "@/content/variety-photos";
 import { shadesOf } from "@/content/varieties";
 import { getDict, pageMeta } from "@/lib/dict";
 import { num, tenge } from "@/lib/format";
-import { almatyDay, bandsOn, discounted, priceOf } from "@/lib/pricing";
+import { almatyDay, bandsOn, discounted, tagPrice } from "@/lib/pricing";
 import { getSeason } from "@/lib/season";
 
 export async function generateMetadata() {
@@ -36,11 +36,16 @@ async function TulpanBody() {
   const { season, asOf, priceGrid, stock } = await getSeason();
   // one price for any prepayment, by the order's size (27.11.2026); doubles at their own fixed price when the season has
   // one (the December price list, 09.12.2026); the 100 % column with the season's discount (review 12.11.2026, Ц2)
-  const bands = bandsOn(priceGrid, almatyDay(new Date(asOf)));
-  const base = bands[0]?.pricePerStem ?? 0;
+  const day = almatyDay(new Date(asOf));
+  const bands = bandsOn(priceGrid, day);
   const off = season.discount?.pct ?? 0;
   const neg = season.negotiableFrom ?? 0;
   const dbl = season.doublePrice ?? 0;
+  // one number per type: «от 320 ₸» for a classic (the grid beside it has the rest), a double's own price
+  const tag = (type: TulipType) => {
+    const { price, from } = tagPrice(priceGrid, day, type, dbl);
+    return from ? t.home.priceFromValue(tenge(price)) : tenge(price);
+  };
   const upTo = (i: number) => {
     const next = bands[i + 1]?.minStems ?? (neg > bands[i].minStems ? neg : 0);
     return next ? num(next - 1) : null;
@@ -80,7 +85,7 @@ async function TulpanBody() {
         <div className="shell grid gap-8 lg:grid-cols-[1fr_1.1fr]">
           <div className="self-start rounded-3xl bg-white p-6 sm:p-8">
             <h2 className="text-2xl">{t.tulpan.priceTitle(t.dayMonth(asOf))}</h2>
-            <p className="mt-6 font-display text-3xl font-extrabold whitespace-nowrap sm:text-5xl">{tenge(base)}</p>
+            <p className="mt-6 font-display text-3xl font-extrabold whitespace-nowrap sm:text-5xl">{tag("classic")}</p>
             <p className="text-sm text-muted">{dbl > 0 ? t.tulpan.perStemClassic : t.tulpan.perStem}</p>
             {dbl > 0 && (
               <>
@@ -159,7 +164,7 @@ async function TulpanBody() {
                 />
                 <span className="mt-3 block font-semibold group-hover:text-accent">{t.product(s.color, s.type)}</span>
                 <span className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
-                  <StockBadge status={s.status} t={t.stock} /> {t.pricePerStem(tenge(priceOf(s.type, base, dbl)))}
+                  <StockBadge status={s.status} t={t.stock} /> {t.pricePerStem(tag(s.type))}
                 </span>
               </Link>
             </li>

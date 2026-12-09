@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { almatyDay, bandsOn, basePrice, pricePerStem } from "./pricing";
+import { almatyDay, bandsOn, pricePerStem, tagPrice } from "./pricing";
 import { season } from "./season.fixture";
 
 const grid = season.priceGrid;
@@ -22,7 +22,14 @@ describe("season prices", () => {
   it("has no price after the last period, but keeps the last grid on show", () => {
     expect(pricePerStem(grid, 120, "2027-03-08")).toBeNull();
     expect(bandsOn(grid, "2027-03-08").map((b) => b.pricePerStem)).toEqual([130, 120]);
-    expect(basePrice(grid, "2026-10-21")).toBe(100);
-    expect(basePrice([], "2026-10-21")).toBe(0);
+  });
+
+  it("tags a classic with the grid's lowest price, «от» when a small order pays more, and a double with its own", () => {
+    const low = Math.min(...bandsOn(grid, "2026-10-21").map((b) => b.pricePerStem));
+    expect(tagPrice(grid, "2026-10-21", "classic", 450)).toEqual({ price: low, from: low < 100 });
+    expect(tagPrice(grid, "2026-10-21", "double", 450)).toEqual({ price: 450, from: false });
+    expect(tagPrice(grid, "2026-10-21", "double")).toEqual(tagPrice(grid, "2026-10-21", "classic"));
+    expect(tagPrice(grid.slice(0, 1), "2026-10-21", "classic")).toEqual({ price: grid[0].pricePerStem, from: false });
+    expect(tagPrice([], "2026-10-21", "classic")).toEqual({ price: 0, from: false });
   });
 });

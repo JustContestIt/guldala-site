@@ -19,8 +19,14 @@ export function bandsOn(grid: PriceRow[], day: string): PriceRow[] {
 // (crm lib/calc.ts stemPrice, 09.12.2026)
 export const priceOf = (type: TulipType, classic: number, doublePrice = 0) => (type === "double" && doublePrice > 0 ? doublePrice : classic);
 
-// The price of the smallest order today: what a card shows next to a variety
-export const basePrice = (grid: PriceRow[], day: string) => bandsOn(grid, day)[0]?.pricePerStem ?? 0;
+// What a price tag shows for a flower of `type` today: a double's own fixed price, if the season has one; else the grid's
+// lowest price, `from` («от 320 ₸») when the smallest order pays more than that (Nikita 09.12.2026: one number per type)
+export function tagPrice(grid: PriceRow[], day: string, type: TulipType, doublePrice = 0): { price: number; from: boolean } {
+  if (type === "double" && doublePrice > 0) return { price: doublePrice, from: false };
+  const prices = bandsOn(grid, day).map((b) => b.pricePerStem);
+  const price = prices.length ? Math.min(...prices) : 0;
+  return { price, from: price < (prices[0] ?? 0) };
+}
 
 // Price per stem for an order of `stems` flowers placed on `day`, as the CRM counts it (crm lib/calc.ts findRule): the biggest
 // «от N шт» the order reaches, the smallest one below it; null once the last price period is over
