@@ -6,7 +6,8 @@ import { Icon } from "./icons";
 const R = 20;
 const RING = 2 * Math.PI * R;
 
-// Bottom right on every page once the visitor has scrolled down; above the order bar when the catalog shows one.
+// Bottom right on every page once the visitor has scrolled down; above the order bar (a card on a wide screen) when the page shows
+// one, and back in the corner where the catalog shows the order in its side column instead.
 // The ring fills as the page scrolls; it is set on the element directly, not through state, so scrolling doesn't re-render
 export function ScrollTop({ label }: { label: string }) {
   const [shown, setShown] = useState(false);
@@ -31,7 +32,7 @@ export function ScrollTop({ label }: { label: string }) {
       aria-label={label}
       title={label}
       onClick={() => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
-      className={`fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 grid size-11 place-items-center rounded-full bg-white/80 text-accent shadow-md ring-1 ring-black/5 backdrop-blur transition-[opacity,translate,background-color] duration-300 hover:bg-white motion-reduce:transition-none [body:has([data-order-bar])_&]:bottom-24 ${
+      className={`fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 grid size-11 place-items-center rounded-full bg-white/80 text-accent shadow-md ring-1 ring-black/5 backdrop-blur transition-[opacity,translate,background-color] duration-300 hover:bg-white motion-reduce:transition-none lg:right-6 [body:has([data-order-bar])_&]:bottom-24 lg:[body:has([data-order-bar])_&]:bottom-28 lg:[@media(min-height:41rem)]:[body:has([data-order-inline])_&]:bottom-4! ${
         shown ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0"
       }`}
       tabIndex={shown ? 0 : -1}

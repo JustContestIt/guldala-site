@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BackButton } from "@/components/BackButton";
 import rows from "@/assets/greenhouse-rows.jpg";
 import packs from "@/assets/packs.jpg";
 import { Suspense } from "react";
@@ -47,8 +48,8 @@ async function TulpanBody() {
 
   return (
     <>
-      {/* photo and card share one grid cell: the photo is 56svh (420–600 px) but grows when the card and «← На главную» need more */}
-      <section data-hero className="grid">
+      {/* photo and card share one grid cell: the photo is 56svh (420–600 px) but grows when the card needs more */}
+      <section className="grid">
         <Photo
           label={t.photos.tulpanHero}
           src={rows}
@@ -57,13 +58,15 @@ async function TulpanBody() {
           className="[grid-area:1/1] min-h-[clamp(420px,56svh,600px)] rounded-none [&_img]:object-[50%_60%] max-sm:[&_img]:origin-[50%_87%] max-sm:[&_img]:scale-200"
         />
         <div className="relative [grid-area:1/1] self-end">
-          {/* pt-20: room for «← На главную», which the inner layout lays over the photo */}
-          <div className="shell pt-20 pb-8">
+          <div className="shell py-8">
             <div className="max-w-xl rounded-3xl bg-white p-6 sm:p-8">
               <p className="text-sm font-medium text-accent">
                 {t.tulpan.season(season.peakDate.slice(0, 4))} · {season.saleOpen ? t.tulpan.open : t.tulpan.closed}
               </p>
-              <h1 className="mt-2 text-3xl leading-tight sm:text-5xl">{t.tulpan.h1}</h1>
+              <div className="mt-2 flex items-center gap-3">
+                <BackButton href={href("/")} label={t.nav.back} />
+                <h1 className="text-3xl leading-tight sm:text-5xl">{t.tulpan.h1}</h1>
+              </div>
               <p className="mt-3 text-muted">{t.tulpan.lead({ pack: season.packSize, min: season.minStems })}</p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <ButtonLink href={href("/tulpan/sorta")}>{t.tulpan.calcCta}</ButtonLink>

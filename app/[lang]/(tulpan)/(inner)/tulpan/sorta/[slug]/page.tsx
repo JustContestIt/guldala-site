@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BackButton } from "@/components/BackButton";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -45,14 +46,17 @@ async function VarietyBody({ v }: { v: Variety }) {
     .slice(0, 4);
 
   return (
-    <div className="shell pt-8 pb-28 md:pt-12">
-      <nav aria-label={t.nav.crumbs} className="text-sm text-muted">
-        <Link href={href("/tulpan/sorta")} className="hover:text-accent">{t.variety.crumbs}</Link>
-        {" / "}
-        <Link href={href(`/tulpan/sorta?color=${v.shades[0]}`)} className="hover:text-accent">{t.colors[v.shades[0]]}</Link>
-      </nav>
+    <div className="shell pt-4 pb-28 sm:pt-6">
+      <div className="flex items-center gap-3">
+        <BackButton href={href("/tulpan/sorta")} label={t.nav.back} />
+        <nav aria-label={t.nav.crumbs} className="text-sm text-muted">
+          <Link href={href("/tulpan/sorta")} className="hover:text-accent">{t.variety.crumbs}</Link>
+          {" / "}
+          <Link href={href(`/tulpan/sorta?color=${v.shades[0]}`)} className="hover:text-accent">{t.colors[v.shades[0]]}</Link>
+        </nav>
+      </div>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[1.3fr_1fr]">
+      <div className="mt-4 grid gap-8 lg:grid-cols-[1.3fr_1fr]">
         <div className="self-start">
           <VarietyPhotos v={v} priority ratio="4/5" sizes="(min-width: 1024px) 55vw, 100vw" className="max-sm:aspect-[4/3]!" />
         </div>

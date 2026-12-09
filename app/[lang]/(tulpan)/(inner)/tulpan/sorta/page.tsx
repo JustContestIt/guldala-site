@@ -1,5 +1,6 @@
-import { Suspense } from "react";
-import { Catalog, ViewToggle, type CatalogItem } from "@/components/Catalog";
+import { Suspense, type ReactNode } from "react";
+import { BackButton } from "@/components/BackButton";
+import { Catalog, type CatalogItem } from "@/components/Catalog";
 import { Faq } from "@/components/Faq";
 import { Icon } from "@/components/icons";
 import { OrderBar } from "@/components/Picks";
@@ -21,36 +22,43 @@ export async function generateMetadata() {
 }
 
 export default async function SortaPage({ searchParams }: PageProps<"/[lang]/tulpan/sorta">) {
-  const { t } = await getDict();
+  const { t, href } = await getDict();
+  // a short head, so the varieties start on the first screen (09.12.2026): «Назад» and the title in one row, one line under it
+  const head = (
+    <div className="flex items-center gap-3">
+      <BackButton href={href("/")} label={t.nav.back} />
+      <div className="min-w-0">
+        <h1 className="text-xl leading-tight">{t.sorta.h1}</h1>
+        <p className="text-xs text-muted">
+          <WithTerms>{(x) => t.sorta.lead(x)}</WithTerms>
+        </p>
+      </div>
+    </div>
+  );
+  const pdf = (
+    <a
+      href={CATALOG_PDF}
+      download="Guldala Catalog 2027.pdf"
+      title={t.nav.catalogPdf}
+      className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-mint px-3 text-sm font-semibold text-accent-dark hover:bg-line"
+    >
+      {/* the icon only where the row is short: the full label is in the phone menu and the footer */}
+      <Icon name="download" className="size-5" /> <span className="max-xl:sr-only">{t.nav.catalogPdf}</span>
+    </a>
+  );
   return (
     <div className="bg-surface pb-28">
-      {/* a short head, so the varieties start on the first screen (09.12.2026): the title and the line under it, the PDF to the right */}
-      <div className="shell flex items-end justify-between gap-x-6 gap-y-3 pt-4 sm:pt-6">
-        <div className="min-w-0">
-          <h1 className="text-xl sm:text-3xl">{t.sorta.h1}</h1>
-          <p className="mt-1 text-[13px] text-muted sm:text-sm">
-            <WithTerms>{(x) => t.sorta.lead(VARIETIES.length, x)}</WithTerms>
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-3">
-          <a
-            href={CATALOG_PDF}
-            download="Guldala Catalog 2027.pdf"
-            title={t.nav.catalogPdf}
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-mint px-3 text-sm font-semibold text-accent-dark hover:bg-line"
-          >
-            {/* on a phone the icon only: the full label is in the phone menu */}
-            <Icon name="download" className="size-5" /> <span className="max-sm:sr-only">{t.nav.catalogPdf}</span>
-          </a>
-          <Suspense fallback={null}>
-            <ViewToggle t={t.sorta.ui} className="max-lg:hidden" />
-          </Suspense>
-        </div>
-      </div>
       {/* the filter bar sticks only while the varieties are on screen, not over the questions under them */}
       <div>
-        <Suspense fallback={<p className="shell py-20 text-muted">{t.sorta.loading}</p>}>
-          <Varieties searchParams={searchParams} />
+        <Suspense
+          fallback={
+            <div className="shell pt-3 sm:pt-4 lg:pt-5">
+              {head}
+              <p className="py-20 text-muted">{t.sorta.loading}</p>
+            </div>
+          }
+        >
+          <Varieties searchParams={searchParams} head={head} pdf={pdf} />
         </Suspense>
       </div>
       <section className="shell pt-12 md:pt-16">
@@ -62,7 +70,7 @@ export default async function SortaPage({ searchParams }: PageProps<"/[lang]/tul
 }
 
 // Every variety is rendered here as a card, a list row and a window; the browser filters them without asking the server
-async function Varieties({ searchParams }: { searchParams: PageProps<"/[lang]/tulpan/sorta">["searchParams"] }) {
+async function Varieties({ searchParams, ...slots }: { searchParams: PageProps<"/[lang]/tulpan/sorta">["searchParams"]; head: ReactNode; pdf: ReactNode }) {
   const { t, href } = await getDict();
   const sp = await searchParams;
   const token = typeof sp.c === "string" && isToken(sp.c) ? sp.c : undefined;
@@ -97,7 +105,8 @@ async function Varieties({ searchParams }: { searchParams: PageProps<"/[lang]/tu
   return (
     <>
       <Catalog
-        order={<OrderBar {...bar} inline />}
+        {...slots}
+        order={<OrderBar {...bar} inline className="hidden lg:[@media(min-height:41rem)]:grid" />}
         items={items}
         counts={n.map(t.sorta.count)}
         shows={n.map(t.sorta.show)}
@@ -105,7 +114,8 @@ async function Varieties({ searchParams }: { searchParams: PageProps<"/[lang]/tu
         colors={t.colors}
         types={t.types}
       />
-      <OrderBar {...bar} className="xl:hidden" />
+      {/* on a wide and tall enough screen the order is the card above the filters */}
+      <OrderBar {...bar} className="lg:[@media(min-height:41rem)]:hidden" />
     </>
   );
 }

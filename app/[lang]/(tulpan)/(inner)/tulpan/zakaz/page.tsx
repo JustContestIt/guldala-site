@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { BackButton } from "@/components/BackButton";
 import { Suspense } from "react";
 import { VARIETY_PHOTOS } from "@/content/variety-photos";
 import { VARIETIES } from "@/content/varieties";
@@ -14,10 +15,13 @@ export async function generateMetadata() {
 }
 
 export default async function ZakazPage({ searchParams }: PageProps<"/[lang]/tulpan/zakaz">) {
-  const { t } = await getDict();
+  const { t, href } = await getDict();
   return (
     <div className="shell py-10 md:py-14">
-      <h1 className="text-3xl sm:text-4xl">{t.calc.h1}</h1>
+      <div className="flex items-center gap-3">
+        <BackButton href={href("/tulpan/sorta")} label={t.nav.back} />
+        <h1 className="text-3xl sm:text-4xl">{t.calc.h1}</h1>
+      </div>
       <p className="mt-2 max-w-2xl text-muted">{t.calc.lead}</p>
       <Suspense fallback={<div className="mt-8 h-96 rounded-2xl bg-surface" />}>
         <Loader searchParams={searchParams} />

@@ -1,4 +1,5 @@
 import { GreenhouseMap } from "@/components/GreenhouseMap";
+import { BackButton } from "@/components/BackButton";
 import { Icon } from "@/components/icons";
 import { ButtonLink } from "@/components/ui";
 import { CONTACTS, instagramUrl, waLink } from "@/content/site";
@@ -10,12 +11,15 @@ export async function generateMetadata() {
 }
 
 export default async function ContactsPage() {
-  const { t } = await getDict();
+  const { t, href } = await getDict();
   const box = "rounded-2xl border border-line p-6";
   const ext = { target: "_blank", rel: "noopener noreferrer", className: "flex min-h-11 items-center gap-2 hover:text-accent" };
   return (
     <div className="shell py-10 md:py-14">
-      <h1 className="text-3xl sm:text-5xl">{t.contacts.h1}</h1>
+      <div className="flex items-center gap-3">
+        <BackButton href={href("/")} label={t.nav.back} />
+        <h1 className="text-3xl sm:text-5xl">{t.contacts.h1}</h1>
+      </div>
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         <section className={box}>
           <h2 className="text-xl">WhatsApp</h2>

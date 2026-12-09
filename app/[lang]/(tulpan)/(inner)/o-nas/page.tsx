@@ -1,4 +1,5 @@
 import greenhouse from "@/assets/greenhouse-wide.jpg";
+import { BackButton } from "@/components/BackButton";
 import rows from "@/assets/greenhouse-rows.jpg";
 import packs from "@/assets/packs.jpg";
 import { Photo } from "@/components/Photo";
@@ -21,7 +22,10 @@ export default async function AboutPage() {
     <div className="shell py-10 md:py-14">
       <div className="grid items-center gap-8 md:grid-cols-2">
         <div>
-          <h1 className="text-3xl sm:text-5xl">{t.about.h1}</h1>
+          <div className="flex items-center gap-3">
+            <BackButton href={href("/")} label={t.nav.back} />
+            <h1 className="text-3xl sm:text-5xl">{t.about.h1}</h1>
+          </div>
           <p className="mt-3 text-lg text-muted">{t.about.lead}</p>
           <WithTerms>
             {(x) =>

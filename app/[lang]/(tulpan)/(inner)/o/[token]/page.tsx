@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { BackButton } from "@/components/BackButton";
 import { Icon } from "@/components/icons";
 import { GreenhouseMap } from "@/components/GreenhouseMap";
 import { ClearPicks } from "@/components/Picks";
@@ -39,7 +40,7 @@ async function Order({ params, searchParams }: Pick<PageProps<"/[lang]/o/[token]
   const isNew = sp.new === "1";
   const order = await getOrder(token);
   if (!order) notFound();
-  const { t, lang } = await getDict();
+  const { t, lang, href } = await getDict();
   const status = t.statuses[order.status];
   // С9: the client chose to pay now; the Kaspi invoice waits for Tatiana's «Оплачено», a card payment for the bank's callback
   const awaiting = order.status === "confirmed" && !!order.invoice;
@@ -53,7 +54,10 @@ async function Order({ params, searchParams }: Pick<PageProps<"/[lang]/o/[token]
   return (
     <>
       <section className="rounded-3xl bg-surface p-6 sm:p-8">
-        <p className="text-sm text-muted">{t.meta.order(order.orderNumber)}</p>
+        <div className="flex items-center gap-3">
+          <BackButton direct href={href("/")} label={t.nav.back} />
+          <p className="text-sm text-muted">{t.meta.order(order.orderNumber)}</p>
+        </div>
         {awaiting ? (
           <>
             <Refresh seconds={10} />

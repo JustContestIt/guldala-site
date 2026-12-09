@@ -172,9 +172,11 @@ export function CartLink({ href, label, unit }: { href: string; label: string; u
   );
 }
 
-// Fixed at the bottom while the order has something in it. `token` comes from a WhatsApp link (?c=): remembered
-// in a cookie so the checkout can fill the contacts in, whichever page the client opens it from
-// `inline`: the same summary for the catalog's sticky bar on a wide screen, where the fixed bar is hidden (09.12.2026)
+// Shown while the order has something in it: a bar along the bottom on a phone, a dark card on a wide screen, apart from
+// the filters (Nikita 09.12.2026). The card floats in the bottom right corner; `inline` is the same card in the page's
+// flow, for the top of the catalog's side column, where it covers no variety.
+// `token` comes from a WhatsApp link (?c=): remembered in a cookie so the checkout can fill the contacts in, whichever
+// page the client opens it from
 export function OrderBar({
   data,
   href,
@@ -198,31 +200,44 @@ export function OrderBar({
   if (!lines.length) return null;
   // the full price, no «от»: the 100 % discount shows at the checkout once the date allows it (review 12.11.2026, Ц3)
   const q = quote(data, lines, PREPAYMENTS[0], almatyDay(new Date(data.asOf)));
-  const bar = (
+  const warn = q.missingStems || q.negotiable;
+  const sum = (
     <>
-      <div className={`min-w-0 text-sm ${inline ? "text-right whitespace-nowrap" : "flex-1"}`}>
-        <p className="font-semibold">{fmt(t.packs, { n: q.stems / data.season.packSize, stems: q.stems })}</p>
-        <p className={q.missingStems || q.negotiable ? "text-warn" : "text-muted"}>
-          {q.missingStems
-            ? fmt(t.toMin, { n: q.missingStems, min: data.season.minStems })
-            : q.negotiable
-              ? fmt(t.negotiable, { n: num(data.season.negotiableFrom) })
-              : fmt(t.sum, { sum: tenge(q.total) })}
-        </p>
-      </div>
-      {/* in the fixed bar at most ~half of it: «Оформить бронь / заказ» is long, in Kazakh longer still, so it wraps instead of squeezing the count */}
-      <Link
-        href={href}
-        className={`inline-flex min-h-11 items-center justify-center rounded-xl bg-accent px-4 py-1.5 text-center text-sm leading-tight font-semibold text-white hover:bg-accent-dark ${inline ? "whitespace-nowrap" : "max-w-[62%]"}`}
-      >
-        {t.checkout}
-      </Link>
+      <p className="font-semibold">{fmt(t.packs, { n: q.stems / data.season.packSize, stems: q.stems })}</p>
+      <p className={inline ? (warn ? "text-[#ffd98a]" : "text-white/75") : warn ? "text-warn lg:text-[#ffd98a]" : "text-muted lg:text-white/75"}>
+        {q.missingStems
+          ? fmt(t.toMin, { n: q.missingStems, min: data.season.minStems })
+          : q.negotiable
+            ? fmt(t.negotiable, { n: num(data.season.negotiableFrom) })
+            : fmt(t.sum, { sum: tenge(q.total) })}
+      </p>
     </>
   );
-  if (inline) return <div className={`flex items-center gap-3 ${className}`}>{bar}</div>;
+  const link = "inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-1.5 text-center text-sm leading-tight font-semibold";
+  if (inline)
+    return (
+      <div data-order-inline className={`gap-3 rounded-2xl bg-accent-dark p-4 text-sm text-white shadow-sm ${className}`}>
+        <div>{sum}</div>
+        <Link href={href} className={`${link} bg-white text-accent-dark hover:bg-mint`}>
+          {t.checkout}
+        </Link>
+      </div>
+    );
   return (
-    <div data-order-bar className={`fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur ${className}`}>
-      <div className="shell flex items-center gap-3 py-3">{bar}</div>
+    <div
+      data-order-bar
+      className={`fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:inset-x-auto lg:right-6 lg:bottom-6 lg:rounded-2xl lg:border-0 lg:bg-accent-dark lg:text-white lg:shadow-xl lg:backdrop-blur-none ${className}`}
+    >
+      <div className="shell flex items-center gap-3 py-3 lg:gap-6 lg:p-3 lg:pl-5">
+        <div className="min-w-0 flex-1 text-sm lg:whitespace-nowrap">{sum}</div>
+        {/* in the bar at most ~half of it: «Оформить бронь / заказ» is long, in Kazakh longer still, so it wraps instead of squeezing the count */}
+        <Link
+          href={href}
+          className={`${link} max-w-[62%] bg-accent text-white hover:bg-accent-dark lg:max-w-none lg:bg-white lg:whitespace-nowrap lg:text-accent-dark lg:hover:bg-mint`}
+        >
+          {t.checkout}
+        </Link>
+      </div>
     </div>
   );
 }

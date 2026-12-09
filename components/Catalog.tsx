@@ -18,12 +18,14 @@ type Props = {
   t: Dict["sorta"]["ui"];
   colors: Dict["colors"];
   types: Dict["types"];
-  order?: ReactNode; // the order's summary for the sticky bar on a wide screen
+  head: ReactNode; // «Назад» and the title: above the bar on a phone, above the filters on a wide screen
+  pdf: ReactNode; // the PDF catalog's link, in the tabs' row
+  order: ReactNode; // the order as a card, above the filters on a wide screen
 };
 
 const LABEL = "text-xs font-semibold tracking-wide text-muted uppercase";
 const CHIP =
-  "inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white";
+  "inline-flex items-center gap-2 rounded-full border border-line bg-white text-sm aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white";
 // a literal color: older Safari doesn't pass the theme variables to ::backdrop
 const DIALOG = "bg-white p-0 text-ink shadow-xl backdrop:bg-[#15231b80]";
 
@@ -34,9 +36,8 @@ const update = (change: (f: Filters) => Partial<Filters>) => {
   history.replaceState(null, "", writeFilters({ ...cur, ...change(cur) }, location.search) || location.pathname);
 };
 
-// Cards or rows. In the sticky bar on a narrow screen; on a wide one in the page's head, so the bar has room for the search
-// and the order (09.12.2026)
-export function ViewToggle({ t, className = "" }: { t: Pick<Dict["sorta"]["ui"], "view" | "grid" | "list">; className?: string }) {
+// Cards or rows: in the sticky bar on a phone, at the end of the tabs' row on a wide screen
+function ViewToggle({ t, className = "" }: { t: Pick<Dict["sorta"]["ui"], "view" | "grid" | "list">; className?: string }) {
   const { view } = readFilters(useSearchParams());
   return (
     <div role="group" aria-label={t.view} className={`flex shrink-0 rounded-full border border-line bg-white p-1 ${className}`}>
@@ -57,13 +58,14 @@ export function ViewToggle({ t, className = "" }: { t: Pick<Dict["sorta"]["ui"],
   );
 }
 
-export function Catalog({ items, counts, shows, t, colors, types, order }: Props) {
+export function Catalog({ items, counts, shows, t, colors, types, head, pdf, order }: Props) {
   // The filters live in the address only: a link to the catalog (the header's «Сорта») shows what it says, like a reload
   const f = readFilters(useSearchParams());
   const [open, setOpen] = useState<CatalogItem>();
   const sheet = useRef<HTMLDialogElement>(null);
   const peek = useRef<HTMLDialogElement>(null);
   const search = useRef<HTMLInputElement>(null);
+  const side = useRef<HTMLInputElement>(null); // the same search in the side column on a wide screen
   const list = useRef<HTMLDivElement>(null);
   const opened = useRef(""); // the address when the filters opened
   // Classic and peony-like are two categories, each in groups by color (review 28.11.2026); the other filters work inside one
@@ -78,12 +80,12 @@ export function Catalog({ items, counts, shows, t, colors, types, order }: Props
   // The search box isn't bound to the address while typing (the address catches up a moment later), so it follows the
   // address only when someone else changed it: the header's «Сорта» link, «Сбросить»
   useEffect(() => {
-    if (search.current && document.activeElement !== search.current) search.current.value = f.q;
+    for (const el of [search.current, side.current]) if (el && document.activeElement !== el) el.value = f.q;
   }, [f.q]);
 
   const reset = () => {
     update(() => ({ q: "", colors: [], stock: false, twoTone: false }));
-    if (search.current) search.current.value = "";
+    for (const el of [search.current, side.current]) if (el) el.value = "";
   };
   const openFilters = () => {
     opened.current = location.search;
@@ -101,91 +103,165 @@ export function Catalog({ items, counts, shows, t, colors, types, order }: Props
     setOpen(x);
   };
 
-  // Classic / peony-like: a row of its own above the bar on a narrow screen, inside the bar on a wide one (09.12.2026)
-  const tabs = (className: string) => (
-    <div role="group" aria-label={t.type} className={`gap-1 rounded-2xl border border-line bg-white p-1 ${className}`}>
+  // Classic / peony-like: text tabs with a line under the chosen one, the PDF and (wide screen) the view in the same row.
+  // On a phone the row stands under the bar with the filters and the search (Nikita 09.12.2026)
+  const tabs = (
+    <div role="group" aria-label={t.type} className="-mb-px flex min-w-0 gap-3 overflow-x-auto [scrollbar-width:none] sm:gap-6">
       {TULIP_TYPES.map((k) => (
         <button
           key={k}
           type="button"
           aria-pressed={type === k}
           onClick={() => update(() => ({ type: k }))}
-          className="min-h-11 rounded-xl px-3 text-sm leading-tight font-semibold whitespace-nowrap hover:bg-mint aria-pressed:bg-accent aria-pressed:text-white max-sm:whitespace-normal"
+          className="min-h-11 shrink-0 border-b-2 border-transparent text-[13px] font-semibold whitespace-nowrap text-muted hover:text-ink aria-pressed:border-accent aria-pressed:text-accent-dark sm:text-[15px]"
         >
-          {types[k]} <span className="font-normal opacity-70">{items.filter((x) => matches(x, { ...f, type: k })).length}</span>
+          {types[k]} <span className="font-normal opacity-70 max-[399px]:hidden">{items.filter((x) => matches(x, { ...f, type: k })).length}</span>
         </button>
       ))}
     </div>
   );
 
-  return (
+  const searchBox = (ref: typeof search, className: string) => (
+    <label className={`relative min-w-0 ${className}`}>
+      <span className="sr-only">{t.search}</span>
+      <Icon name="search" className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted" />
+      <input
+        ref={ref}
+        type="search"
+        defaultValue={f.q}
+        onChange={(e) => update(() => ({ q: e.target.value }))}
+        placeholder={t.searchHint}
+        enterKeyHint="search"
+        className={`${inputCls} rounded-full! pl-10! text-ellipsis`}
+      />
+    </label>
+  );
+  // `narrow`: the side column, with a smaller chip (two colors fit in a row) and «Сбросить» a link by «Цвет» instead of a
+  // button of its own, so the column with the order above it still fits a laptop's height
+  const panel = (narrow: boolean) => (
     <>
-      <div className="shell pt-3 lg:hidden">{tabs("grid grid-cols-2")}</div>
-
-      {/* Plain sticky under the sticky header: same height stuck or not, so nothing jumps while scrolling */}
-      <div className="sticky top-16 z-20 mt-3 border-b border-line bg-surface lg:mt-4">
-        <div className="shell flex min-h-16 items-center gap-3">
-          {tabs("flex shrink-0 max-lg:hidden")}
-          <button
-            type="button"
-            onClick={openFilters}
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-accent/25 bg-white px-4 text-sm font-semibold text-accent shadow-sm hover:bg-mint"
-          >
-            <Icon name="filter" /> <span className="max-sm:sr-only">{t.filters}</span>
-            {active > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs text-white">{active}</span>}
-          </button>
-          <label className="relative min-w-0 flex-1 sm:max-w-xs lg:max-w-sm">
-            <span className="sr-only">{t.search}</span>
-            <Icon name="search" className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted" />
-            <input
-              ref={search}
-              type="search"
-              defaultValue={f.q}
-              onChange={(e) => update(() => ({ q: e.target.value }))}
-              placeholder={t.searchHint}
-              enterKeyHint="search"
-              className={`${inputCls} rounded-full! pl-10! text-ellipsis`}
-            />
-          </label>
-          {/* the tabs show the counts; the line is for screen readers */}
-          <p aria-live="polite" className="sr-only">
-            {counts[shown.length]}
-          </p>
-          <ViewToggle t={t} className="ml-auto lg:hidden" />
-          {order && <div className="ml-auto shrink-0 max-xl:hidden">{order}</div>}
-        </div>
+      <div className="grid gap-1">
+        {(["stock", "twoTone"] as const).map((k) => (
+          <Switch key={k} on={f[k]} onClick={() => update((c) => ({ [k]: !c[k] }))}>
+            {t[k === "stock" ? "inStock" : k]}
+          </Switch>
+        ))}
       </div>
-
-      <div ref={list} className="shell scroll-mt-32 pt-4 sm:pt-5">
-        {shown.length ? (
-          SHADES.map((c) => {
-            const group = shown.filter((x) => x.color === c);
-            return (
-              group.length > 0 && (
-                <section key={c} className="pb-8">
-                  <h2 className="mb-3 flex items-center gap-2 text-xl">
-                    <ColorDot hex={SHADE_HEX[c]} className="size-4" /> {colors[c]}
-                    <span className="text-sm font-normal text-muted">{group.length}</span>
-                  </h2>
-                  <ul className={f.view === "grid" ? "grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4" : "grid gap-3 lg:grid-cols-2"}>
-                    {group.map((x) => (
-                      <li key={x.slug} onClickCapture={click(x)}>
-                        {f.view === "grid" ? x.card : x.row}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )
-            );
-          })
-        ) : (
-          <div className="rounded-2xl bg-white p-8 text-center text-muted">
-            <p>{t.empty}</p>
-            <button type="button" onClick={reset} className="mt-3 min-h-11 text-accent underline underline-offset-2">
+      <fieldset>
+        <legend className={`${LABEL} flex w-full items-center justify-between`}>
+          {t.color}
+          {narrow && active > 0 && (
+            <button type="button" onClick={reset} className="font-semibold tracking-normal text-accent normal-case underline underline-offset-2">
               {t.reset}
             </button>
+          )}
+        </legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {SHADES.map((c) => {
+            const on = f.colors.includes(c);
+            return (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={on}
+                onClick={() => update((cur) => ({ colors: cur.colors.includes(c) ? cur.colors.filter((x) => x !== c) : [...cur.colors, c] }))}
+                className={`${CHIP} ${narrow ? "min-h-9 px-3" : "min-h-11 px-4"}`}
+              >
+                <ColorDot hex={SHADE_HEX[c]} /> {colors[c]}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+      {!narrow && (
+        <button
+          type="button"
+          onClick={reset}
+          disabled={!active}
+          className="min-h-11 rounded-xl border border-dashed border-muted/40 text-sm text-muted hover:bg-white disabled:opacity-50"
+        >
+          {t.reset}
+        </button>
+      )}
+    </>
+  );
+
+  return (
+    <>
+      {/* the tabs show the counts; the line is for screen readers */}
+      <p aria-live="polite" className="sr-only">
+        {counts[shown.length]}
+      </p>
+      {/* A wide screen has room at the side, not in height: the title and the filters stand in a side column, the tabs' row and
+          the varieties beside them, so nothing but the header sits over the varieties (09.12.2026) */}
+      <div className="shell pt-3 sm:pt-4 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-8 lg:gap-y-4 lg:pt-5">
+        <div className="lg:col-start-1 lg:row-start-1">{head}</div>
+
+        {/* Plain sticky under the sticky header: same height stuck or not, so nothing jumps while scrolling */}
+        <div className="sticky top-16 z-20 -mx-4 mt-3 border-b border-line bg-surface px-4 sm:-mx-6 sm:px-6 lg:hidden">
+          <div className="flex min-h-14 items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={openFilters}
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-accent/25 bg-white px-4 text-sm font-semibold text-accent shadow-sm hover:bg-mint"
+            >
+              <Icon name="filter" /> <span className="max-sm:sr-only">{t.filters}</span>
+              {active > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs text-white">{active}</span>}
+            </button>
+            {searchBox(search, "flex-1 sm:max-w-xs")}
+            <ViewToggle t={t} className="ml-auto" />
           </div>
-        )}
+        </div>
+
+        <div className="flex items-end gap-2 sm:gap-3 lg:col-start-2 lg:row-start-1 lg:border-b lg:border-line">
+          {tabs}
+          <div className="ml-auto flex shrink-0 items-center gap-2 max-lg:py-1.5 lg:pb-2">
+            {pdf}
+            <ViewToggle t={t} className="max-lg:hidden" />
+          </div>
+        </div>
+
+        {/* The order and the filters stay in view while they fit the screen's height, and go with the page on a lower one
+            (there the order is the card in the corner): never a scroll of their own (Nikita 09.12.2026) */}
+        <aside aria-label={t.filters} className="top-18 grid gap-4 self-start max-lg:hidden lg:col-start-1 lg:row-start-2 [@media(min-height:41rem)]:sticky">
+          {order}
+          <div className="grid gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+            {searchBox(side, "")}
+            {panel(true)}
+          </div>
+        </aside>
+
+        <div ref={list} className="scroll-mt-32 pt-3 lg:col-start-2 lg:row-start-2 lg:scroll-mt-20 lg:pt-0">
+          {shown.length ? (
+            SHADES.map((c) => {
+              const group = shown.filter((x) => x.color === c);
+              return (
+                group.length > 0 && (
+                  <section key={c} className="pb-8">
+                    <h2 className="mb-3 flex items-center gap-2 text-xl">
+                      <ColorDot hex={SHADE_HEX[c]} className="size-4" /> {colors[c]}
+                      <span className="text-sm font-normal text-muted">{group.length}</span>
+                    </h2>
+                    <ul className={f.view === "grid" ? "grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3" : "grid gap-3 lg:grid-cols-2"}>
+                      {group.map((x) => (
+                        <li key={x.slug} onClickCapture={click(x)}>
+                          {f.view === "grid" ? x.card : x.row}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )
+              );
+            })
+          ) : (
+            <div className="rounded-2xl bg-white p-8 text-center text-muted">
+              <p>{t.empty}</p>
+              <button type="button" onClick={reset} className="mt-3 min-h-11 text-accent underline underline-offset-2">
+                {t.reset}
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Filters: a bottom sheet on the phone, a centred box on a wide screen; the list behind updates as you tap */}
@@ -204,42 +280,7 @@ export function Catalog({ items, counts, shows, t, colors, types, order }: Props
             <Close label={t.close} onClick={() => sheet.current?.close()} />
           </div>
           <div className="overflow-y-auto overscroll-contain px-4 pb-4">
-            <div className="grid gap-6 rounded-2xl bg-surface p-4">
-              <div className="grid gap-1">
-                {(["stock", "twoTone"] as const).map((k) => (
-                  <Switch key={k} on={f[k]} onClick={() => update((c) => ({ [k]: !c[k] }))}>
-                    {t[k === "stock" ? "inStock" : k]}
-                  </Switch>
-                ))}
-              </div>
-              <fieldset>
-                <legend className={LABEL}>{t.color}</legend>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {SHADES.map((c) => {
-                    const on = f.colors.includes(c);
-                    return (
-                      <button
-                        key={c}
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => update((cur) => ({ colors: cur.colors.includes(c) ? cur.colors.filter((x) => x !== c) : [...cur.colors, c] }))}
-                        className={CHIP}
-                      >
-                        <ColorDot hex={SHADE_HEX[c]} /> {colors[c]}
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-              <button
-                type="button"
-                onClick={reset}
-                disabled={!active}
-                className="min-h-11 rounded-xl border border-dashed border-muted/40 text-sm text-muted hover:bg-white disabled:opacity-50"
-              >
-                {t.reset}
-              </button>
-            </div>
+            <div className="grid gap-6 rounded-2xl bg-surface p-4">{panel(false)}</div>
           </div>
           <div className="border-t border-line p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <button

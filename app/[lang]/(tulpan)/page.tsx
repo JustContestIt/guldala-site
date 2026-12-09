@@ -20,7 +20,7 @@ import { cachedSeason } from "@/lib/season";
 
 const WHY_ICONS: IconName[] = ["leaf", "pin", "tag", "bag", "card", "calendar"];
 const CRAFT_ICONS: IconName[] = ["drop", "box"];
-const POINT_ICONS: IconName[] = ["box", "truck"];
+const POINT_ICONS: IconName[] = ["trend", "box", "truck"];
 const chip = "rounded-full border border-line px-4 py-2 text-sm";
 
 export async function generateMetadata() {
@@ -62,30 +62,31 @@ async function HomeBody() {
           className="absolute! inset-0 rounded-none [&_img]:object-[30%_50%] max-sm:[&_img]:origin-[30%_100%] max-sm:[&_img]:scale-150"
         />
         {/* the section is the first screen under the header, the card stands at its bottom and fits whole (09.12.2026: on a
-            1366×657 laptop and a small phone it was cut off): compact on a phone, wider on a computer so the title and the points
-            take one line each */}
+            1366×657 laptop and a small phone it was cut off). Lighter since the same day (Nikita: too much text on a phone, air
+            at the right on a computer): no line above the title, a shorter lead, the volume rule one of three plain points,
+            which on a computer stand beside the prices, so the card is as wide as its title and no wider */}
         <div className="shell relative flex min-h-[calc(100svh-4rem)] items-end py-3 sm:py-10">
-          <div className="w-full max-w-xl rounded-3xl bg-white p-4 shadow-sm sm:p-8 lg:max-w-[47rem] lg:[@media(min-height:50rem)]:[zoom:1.15] lg:[@media(min-height:62rem)]:[zoom:1.3] lg:[@media(min-height:75rem)]:[zoom:1.45]">
-            <p className="text-[13px] font-semibold text-accent sm:text-sm">{t.home.eyebrow}</p>
-            <h1 className="mt-1 text-[1.75rem] leading-tight sm:mt-2 sm:text-5xl lg:text-[2.625rem]">{t.home.h1}</h1>
+          <div className="w-full max-w-xl rounded-3xl bg-white p-4 shadow-sm sm:p-8 lg:max-w-[46rem] lg:[@media(min-height:50rem)]:[zoom:1.15] lg:[@media(min-height:62rem)]:[zoom:1.3] lg:[@media(min-height:75rem)]:[zoom:1.45]">
+            <h1 className="text-[1.75rem] leading-tight sm:text-5xl lg:text-[2.625rem]">{t.home.h1}</h1>
             <p className="mt-2 text-sm text-muted sm:mt-3 sm:text-base">{t.home.lead}</p>
-            <ul className="mt-3 grid gap-1 text-sm sm:mt-4 sm:flex sm:flex-wrap sm:gap-x-6 sm:gap-y-2 sm:text-base">
-              <WithTerms>
-                {(x) =>
-                  t.home.points(x).map((p, i) => (
-                    <li key={p} className="flex items-center gap-3">
-                      <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-mint text-accent sm:size-9 sm:rounded-xl">
-                        <Icon name={POINT_ICONS[i]} className="size-4.5 sm:size-5" />
-                      </span>
-                      {p}
-                    </li>
-                  ))
-                }
-              </WithTerms>
-            </ul>
-            <Suspense fallback={null}>
-              <PriceBox />
-            </Suspense>
+            {/* beside the prices while each point fits there in one line; else (Kazakh: longer words) under them, the prices full width */}
+            <div className="mt-3 grid gap-3 sm:mt-5 sm:gap-4 lg:flex lg:flex-wrap lg:items-center lg:gap-x-6">
+              <Suspense fallback={null}>
+                <PriceBox />
+              </Suspense>
+              <ul className="grid gap-1.5 text-[13px] sm:flex sm:flex-wrap sm:gap-x-5 sm:gap-y-2 sm:text-sm lg:grid lg:flex-auto lg:gap-2">
+                <WithTerms>
+                  {(x) =>
+                    t.home.points(x).map((p, i) => (
+                      <li key={p} className="flex items-center gap-2">
+                        <Icon name={POINT_ICONS[i]} className="size-4.5 text-accent" />
+                        {p}
+                      </li>
+                    ))
+                  }
+                </WithTerms>
+              </ul>
+            </div>
             {/* «Цены» first and dark, «Выбрать сорта» exactly as wide: two equal columns (Artyom 27.11.2026). One row on a
                 phone too: a second row made the card cover more of the photo, so on a phone the buttons are narrower, under
                 390 px the text a pixel smaller, under 440 px WhatsApp the icon only */}
@@ -267,9 +268,8 @@ async function HomeBody() {
   );
 }
 
-// «Цена за тюльпан от …»: the cheapest band of today's grid, the biggest order's; next to it the season's minimum, under
-// them the volume rule. The minimum lives only here and the rule is one line, not in the points too (our lighter take on
-// the client's mockup, 07.12.2026)
+// «Цена за тюльпан от …»: the cheapest band of today's grid, the biggest order's; next to it the season's minimum, which
+// lives only here. The volume rule is one of the points beside the box (09.12.2026)
 async function PriceBox() {
   const { t } = await getDict();
   const s = await seasonOrNull();
@@ -279,7 +279,7 @@ async function PriceBox() {
   const big = "mt-auto block font-display text-2xl leading-tight font-extrabold text-accent-dark max-sm:text-[1.375rem] sm:pt-1 sm:text-3xl sm:whitespace-nowrap";
   const cell = "flex flex-col px-3 py-2 text-xs sm:px-4 sm:py-4 sm:text-sm";
   return (
-    <div className="mt-3 grid grid-cols-2 rounded-2xl bg-mint sm:mt-5">
+    <div className="grid grid-cols-2 rounded-2xl bg-mint lg:flex-[999_1_auto]">
       <p className={cell}>
         {t.home.priceFrom}
         <b className={big}>{t.home.priceFromValue(tenge(Math.min(...prices)))}</b>
@@ -287,10 +287,6 @@ async function PriceBox() {
       <p className={`${cell} border-l border-accent/15`}>
         {t.home.minTitle}
         <b className={big}>{t.home.minValue(s.season.minStems)}</b>
-      </p>
-      <p className="col-span-2 flex items-center gap-2 border-t border-accent/15 px-3 py-2 text-xs font-semibold sm:px-4 sm:py-3 sm:text-sm">
-        <Icon name="trend" className="size-4.5 shrink-0 text-accent sm:size-5" />
-        {t.home.priceHint}
       </p>
     </div>
   );
