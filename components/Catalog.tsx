@@ -18,6 +18,7 @@ type Props = {
   t: Dict["sorta"]["ui"];
   colors: Dict["colors"];
   types: Dict["types"];
+  order?: ReactNode; // the order's summary for the sticky bar on a wide screen
 };
 
 const LABEL = "text-xs font-semibold tracking-wide text-muted uppercase";
@@ -26,7 +27,37 @@ const CHIP =
 // a literal color: older Safari doesn't pass the theme variables to ::backdrop
 const DIALOG = "bg-white p-0 text-ink shadow-xl backdrop:bg-[#15231b80]";
 
-export function Catalog({ items, counts, shows, t, colors, types }: Props) {
+// A change starts from the live address, not from this render: two quick taps both count.
+// Next.js picks the new address up in useSearchParams; nothing goes to the server
+const update = (change: (f: Filters) => Partial<Filters>) => {
+  const cur = readFilters(new URLSearchParams(location.search));
+  history.replaceState(null, "", writeFilters({ ...cur, ...change(cur) }, location.search) || location.pathname);
+};
+
+// Cards or rows. In the sticky bar on a narrow screen; on a wide one in the page's head, so the bar has room for the search
+// and the order (09.12.2026)
+export function ViewToggle({ t, className = "" }: { t: Pick<Dict["sorta"]["ui"], "view" | "grid" | "list">; className?: string }) {
+  const { view } = readFilters(useSearchParams());
+  return (
+    <div role="group" aria-label={t.view} className={`flex shrink-0 rounded-full border border-line bg-white p-1 ${className}`}>
+      {(["grid", "list"] as const).map((v) => (
+        <button
+          key={v}
+          type="button"
+          aria-pressed={view === v}
+          aria-label={t[v]}
+          title={t[v]}
+          onClick={() => update(() => ({ view: v }))}
+          className="grid size-9 place-items-center rounded-full text-muted aria-pressed:bg-accent aria-pressed:text-white"
+        >
+          <Icon name={v === "grid" ? "grid" : "rows"} className="size-4.5" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Catalog({ items, counts, shows, t, colors, types, order }: Props) {
   // The filters live in the address only: a link to the catalog (the header's «Сорта») shows what it says, like a reload
   const f = readFilters(useSearchParams());
   const [open, setOpen] = useState<CatalogItem>();
@@ -50,12 +81,6 @@ export function Catalog({ items, counts, shows, t, colors, types }: Props) {
     if (search.current && document.activeElement !== search.current) search.current.value = f.q;
   }, [f.q]);
 
-  // A change starts from the live address, not from this render: two quick taps both count.
-  // Next.js picks the new address up in useSearchParams; nothing goes to the server
-  const update = (change: (f: Filters) => Partial<Filters>) => {
-    const cur = readFilters(new URLSearchParams(location.search));
-    history.replaceState(null, "", writeFilters({ ...cur, ...change(cur) }, location.search) || location.pathname);
-  };
   const reset = () => {
     update(() => ({ q: "", colors: [], stock: false, tall: false, twoTone: false }));
     if (search.current) search.current.value = "";
@@ -76,27 +101,31 @@ export function Catalog({ items, counts, shows, t, colors, types }: Props) {
     setOpen(x);
   };
 
+  // Classic / peony-like: a row of its own above the bar on a narrow screen, inside the bar on a wide one (09.12.2026)
+  const tabs = (className: string) => (
+    <div role="group" aria-label={t.type} className={`gap-1 rounded-2xl border border-line bg-white p-1 ${className}`}>
+      {TULIP_TYPES.map((k) => (
+        <button
+          key={k}
+          type="button"
+          aria-pressed={type === k}
+          onClick={() => update(() => ({ type: k }))}
+          className="min-h-11 rounded-xl px-3 text-sm leading-tight font-semibold whitespace-nowrap hover:bg-mint aria-pressed:bg-accent aria-pressed:text-white max-sm:whitespace-normal"
+        >
+          {types[k]} <span className="font-normal opacity-70">{items.filter((x) => matches(x, { ...f, type: k })).length}</span>
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <>
-      <div role="group" aria-label={t.type} className="shell pt-4 pb-3">
-        <div className="grid grid-cols-2 gap-1 rounded-2xl border border-line bg-white p-1">
-          {TULIP_TYPES.map((k) => (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={type === k}
-              onClick={() => update(() => ({ type: k }))}
-              className="min-h-12 rounded-xl px-2 text-sm leading-tight font-semibold hover:bg-mint aria-pressed:bg-accent aria-pressed:text-white sm:text-base"
-            >
-              {types[k]} <span className="font-normal opacity-70">{items.filter((x) => matches(x, { ...f, type: k })).length}</span>
-            </button>
-          ))}
-        </div>
-      </div>
+      <div className="shell pt-3 lg:hidden">{tabs("grid grid-cols-2")}</div>
 
       {/* Plain sticky under the sticky header: same height stuck or not, so nothing jumps while scrolling */}
-      <div className="sticky top-16 z-20 border-b border-line bg-surface">
+      <div className="sticky top-16 z-20 mt-3 border-b border-line bg-surface lg:mt-4">
         <div className="shell flex min-h-16 items-center gap-3">
+          {tabs("flex shrink-0 max-lg:hidden")}
           <button
             type="button"
             onClick={openFilters}
@@ -105,7 +134,7 @@ export function Catalog({ items, counts, shows, t, colors, types }: Props) {
             <Icon name="filter" /> <span className="max-sm:sr-only">{t.filters}</span>
             {active > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs text-white">{active}</span>}
           </button>
-          <label className="relative min-w-0 flex-1 sm:max-w-sm">
+          <label className="relative min-w-0 flex-1 sm:max-w-xs lg:max-w-sm">
             <span className="sr-only">{t.search}</span>
             <Icon name="search" className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted" />
             <input
@@ -115,31 +144,19 @@ export function Catalog({ items, counts, shows, t, colors, types }: Props) {
               onChange={(e) => update(() => ({ q: e.target.value }))}
               placeholder={t.searchHint}
               enterKeyHint="search"
-              className={`${inputCls} rounded-full! pl-10!`}
+              className={`${inputCls} rounded-full! pl-10! text-ellipsis`}
             />
           </label>
-          <p aria-live="polite" className="min-w-0 flex-1 truncate text-sm text-muted max-sm:sr-only">
+          {/* the tabs show the counts; the line is for screen readers */}
+          <p aria-live="polite" className="sr-only">
             {counts[shown.length]}
           </p>
-          <div role="group" aria-label={t.view} className="flex shrink-0 rounded-full border border-line bg-white p-1">
-            {(["grid", "list"] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={f.view === v}
-                aria-label={t[v]}
-                title={t[v]}
-                onClick={() => update(() => ({ view: v }))}
-                className="grid size-9 place-items-center rounded-full text-muted aria-pressed:bg-accent aria-pressed:text-white"
-              >
-                <Icon name={v === "grid" ? "grid" : "rows"} className="size-4.5" />
-              </button>
-            ))}
-          </div>
+          <ViewToggle t={t} className="ml-auto lg:hidden" />
+          {order && <div className="ml-auto shrink-0 max-xl:hidden">{order}</div>}
         </div>
       </div>
 
-      <div ref={list} className="shell scroll-mt-32 pt-5">
+      <div ref={list} className="shell scroll-mt-32 pt-4 sm:pt-5">
         {shown.length ? (
           SHADES.map((c) => {
             const group = shown.filter((x) => x.color === c);
@@ -150,7 +167,7 @@ export function Catalog({ items, counts, shows, t, colors, types }: Props) {
                     <ColorDot hex={SHADE_HEX[c]} className="size-4" /> {colors[c]}
                     <span className="text-sm font-normal text-muted">{group.length}</span>
                   </h2>
-                  <ul className={f.view === "grid" ? "grid gap-4 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4" : "grid gap-3 lg:grid-cols-2"}>
+                  <ul className={f.view === "grid" ? "grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4" : "grid gap-3 lg:grid-cols-2"}>
                     {group.map((x) => (
                       <li key={x.slug} onClickCapture={click(x)}>
                         {f.view === "grid" ? x.card : x.row}

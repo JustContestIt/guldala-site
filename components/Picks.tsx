@@ -102,10 +102,11 @@ export function PickStepper({ slug, group, max, label, t }: { slug: string; grou
         + {t.add}
       </button>
     );
+  // a container: in a narrow card (two in a row on a phone) the buttons get narrower and «пач.» is left to screen readers
   return (
-    <div>
+    <div className="@container">
       <div className="flex items-center justify-between rounded-xl border border-accent">
-        <button type="button" onClick={() => bump(slug, -1, group, max)} aria-label={fmt(t.less, { label })} className="grid h-11 w-10 shrink-0 place-items-center text-lg">
+        <button type="button" onClick={() => bump(slug, -1, group, max)} aria-label={fmt(t.less, { label })} className="grid h-11 w-10 shrink-0 place-items-center text-lg @max-[10rem]:w-8">
           −
         </button>
         {/* 16px text: iOS zooms the page into smaller inputs */}
@@ -130,9 +131,9 @@ export function PickStepper({ slug, group, max, label, t }: { slug: string; grou
             onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
             className="h-9 w-11 rounded-lg bg-mint text-center text-base tabular-nums outline-accent focus:bg-white focus:outline-2"
           />
-          {t.unit}
+          <span className="@max-[10rem]:sr-only">{t.unit}</span>
         </label>
-        <button type="button" onClick={() => bump(slug, 1, group, max)} disabled={full} aria-label={fmt(t.more, { label })} className="grid h-11 w-10 shrink-0 place-items-center text-lg disabled:opacity-30">
+        <button type="button" onClick={() => bump(slug, 1, group, max)} disabled={full} aria-label={fmt(t.more, { label })} className="grid h-11 w-10 shrink-0 place-items-center text-lg disabled:opacity-30 @max-[10rem]:w-8">
           +
         </button>
       </div>
@@ -164,7 +165,22 @@ export function CartLink({ href, label, unit }: { href: string; label: string; u
 
 // Fixed at the bottom while the order has something in it. `token` comes from a WhatsApp link (?c=): remembered
 // in a cookie so the checkout can fill the contacts in, whichever page the client opens it from
-export function OrderBar({ data, href, token, t }: { data: Pick<SeasonCurrent, "season" | "asOf" | "priceGrid" | "stock">; href: string; token?: string; t: Dict["calc"]["bar"] }) {
+// `inline`: the same summary for the catalog's sticky bar on a wide screen, where the fixed bar is hidden (09.12.2026)
+export function OrderBar({
+  data,
+  href,
+  token,
+  t,
+  inline = false,
+  className = "",
+}: {
+  data: Pick<SeasonCurrent, "season" | "asOf" | "priceGrid" | "stock">;
+  href: string;
+  token?: string;
+  t: Dict["calc"]["bar"];
+  inline?: boolean;
+  className?: string;
+}) {
   const picks = usePicks();
   useEffect(() => {
     if (token) document.cookie = `guldala_c=${token}; path=/; max-age=2592000; samesite=lax`;
@@ -173,24 +189,31 @@ export function OrderBar({ data, href, token, t }: { data: Pick<SeasonCurrent, "
   if (!lines.length) return null;
   // the full price, no «от»: the 100 % discount shows at the checkout once the date allows it (review 12.11.2026, Ц3)
   const q = quote(data, lines, PREPAYMENTS[0], almatyDay(new Date(data.asOf)));
-  return (
-    <div data-order-bar className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-      <div className="shell flex items-center gap-3 py-3">
-        <div className="min-w-0 flex-1 text-sm">
-          <p className="font-semibold">{fmt(t.packs, { n: q.stems / data.season.packSize, stems: q.stems })}</p>
-          <p className={q.missingStems || q.negotiable ? "text-warn" : "text-muted"}>
-            {q.missingStems
-              ? fmt(t.toMin, { n: q.missingStems, min: data.season.minStems })
-              : q.negotiable
-                ? fmt(t.negotiable, { n: num(data.season.negotiableFrom) })
-                : fmt(t.sum, { sum: tenge(q.total) })}
-          </p>
-        </div>
-        {/* at most ~half the bar: «Оформить бронь / заказ» is long, in Kazakh longer still, so it wraps instead of squeezing the count */}
-        <Link href={href} className="inline-flex min-h-11 max-w-[62%] items-center justify-center rounded-xl bg-accent px-4 py-1.5 text-center text-sm leading-tight font-semibold text-white hover:bg-accent-dark">
-          {t.checkout}
-        </Link>
+  const bar = (
+    <>
+      <div className={`min-w-0 text-sm ${inline ? "text-right whitespace-nowrap" : "flex-1"}`}>
+        <p className="font-semibold">{fmt(t.packs, { n: q.stems / data.season.packSize, stems: q.stems })}</p>
+        <p className={q.missingStems || q.negotiable ? "text-warn" : "text-muted"}>
+          {q.missingStems
+            ? fmt(t.toMin, { n: q.missingStems, min: data.season.minStems })
+            : q.negotiable
+              ? fmt(t.negotiable, { n: num(data.season.negotiableFrom) })
+              : fmt(t.sum, { sum: tenge(q.total) })}
+        </p>
       </div>
+      {/* in the fixed bar at most ~half of it: «Оформить бронь / заказ» is long, in Kazakh longer still, so it wraps instead of squeezing the count */}
+      <Link
+        href={href}
+        className={`inline-flex min-h-11 items-center justify-center rounded-xl bg-accent px-4 py-1.5 text-center text-sm leading-tight font-semibold text-white hover:bg-accent-dark ${inline ? "whitespace-nowrap" : "max-w-[62%]"}`}
+      >
+        {t.checkout}
+      </Link>
+    </>
+  );
+  if (inline) return <div className={`flex items-center gap-3 ${className}`}>{bar}</div>;
+  return (
+    <div data-order-bar className={`fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur ${className}`}>
+      <div className="shell flex items-center gap-3 py-3">{bar}</div>
     </div>
   );
 }

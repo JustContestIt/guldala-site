@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Catalog, type CatalogItem } from "@/components/Catalog";
+import { Catalog, ViewToggle, type CatalogItem } from "@/components/Catalog";
 import { Faq } from "@/components/Faq";
 import { Icon } from "@/components/icons";
 import { OrderBar } from "@/components/Picks";
@@ -23,18 +23,28 @@ export default async function SortaPage({ searchParams }: PageProps<"/[lang]/tul
   const { t } = await getDict();
   return (
     <div className="bg-surface pb-28">
-      <div className="shell pt-10 pb-2 md:pt-14">
-        <h1 className="text-3xl sm:text-4xl">{t.sorta.h1}</h1>
-        <p className="mt-2 max-w-2xl text-muted">
-          <WithTerms>{(x) => t.sorta.lead(VARIETIES.length, x)}</WithTerms>
-        </p>
-        <a
-          href={CATALOG_PDF}
-          download="Guldala Catalog 2027.pdf"
-          className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-mint px-4 text-sm font-semibold text-accent-dark hover:bg-line"
-        >
-          <Icon name="download" className="size-5" /> {t.nav.catalogPdf}
-        </a>
+      {/* a short head, so the varieties start on the first screen (09.12.2026): the title and the line under it, the PDF to the right */}
+      <div className="shell flex items-end justify-between gap-x-6 gap-y-3 pt-4 sm:pt-6">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-3xl">{t.sorta.h1}</h1>
+          <p className="mt-1 text-[13px] text-muted sm:text-sm">
+            <WithTerms>{(x) => t.sorta.lead(VARIETIES.length, x)}</WithTerms>
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-3">
+          <a
+            href={CATALOG_PDF}
+            download="Guldala Catalog 2027.pdf"
+            title={t.nav.catalogPdf}
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-mint px-3 text-sm font-semibold text-accent-dark hover:bg-line"
+          >
+            {/* on a phone the icon only: the full label is in the phone menu */}
+            <Icon name="download" className="size-5" /> <span className="max-sm:sr-only">{t.nav.catalogPdf}</span>
+          </a>
+          <Suspense fallback={null}>
+            <ViewToggle t={t.sorta.ui} className="max-lg:hidden" />
+          </Suspense>
+        </div>
       </div>
       {/* the filter bar sticks only while the varieties are on screen, not over the questions under them */}
       <div>
@@ -83,9 +93,11 @@ async function Varieties({ searchParams }: { searchParams: PageProps<"/[lang]/tu
     };
   });
   const n = Array.from({ length: items.length + 1 }, (_, i) => i);
+  const bar = { data: { season, asOf, priceGrid, stock }, href: href("/tulpan/zakaz"), token, t: t.calc.bar };
   return (
     <>
       <Catalog
+        order={<OrderBar {...bar} inline />}
         items={items}
         counts={n.map(t.sorta.count)}
         shows={n.map(t.sorta.show)}
@@ -93,7 +105,7 @@ async function Varieties({ searchParams }: { searchParams: PageProps<"/[lang]/tu
         colors={t.colors}
         types={t.types}
       />
-      <OrderBar data={{ season, asOf, priceGrid, stock }} href={href("/tulpan/zakaz")} token={token} t={t.calc.bar} />
+      <OrderBar {...bar} className="xl:hidden" />
     </>
   );
 }

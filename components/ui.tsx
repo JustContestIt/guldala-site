@@ -11,10 +11,10 @@ const STOCK: Record<StockStatus, string> = {
   none: "bg-surface text-muted",
 };
 
-export function StockBadge({ status, t }: { status: StockStatus; t: Dict["stock"] }) {
+export function StockBadge({ status, t, className = "" }: { status: StockStatus; t: Dict["stock"]; className?: string }) {
   return (
     // a size up: «В наличии: много / мало» has to read at a glance in the catalog (review 12.11.2026, С4)
-    <span className={`inline-flex rounded-full px-3.5 py-1.5 text-base font-semibold ${STOCK[status]}`}>
+    <span className={`inline-flex rounded-full px-3.5 py-1.5 text-base font-semibold ${STOCK[status]} ${className}`}>
       {t.label}: {t[status]}
     </span>
   );
