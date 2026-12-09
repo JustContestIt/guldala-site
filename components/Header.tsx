@@ -17,26 +17,17 @@ export const botanicaNav = (t: Dict, href: (p: string) => string): [string, stri
 // `botanica`: the Botanica landing on botanica.<domain> — its own name and menu, no tulips; paths there are short (/rasteniya)
 export async function Header({ botanica = false }: { botanica?: boolean }) {
   const { lang, t, href } = await getDict();
-  const nav: [string, string][] = botanica
+  const nav: [string, string, IconName?][] = botanica
     ? botanicaNav(t, href)
     : [
-        [href("/tulpan"), t.nav.tulpan],
-        [href("/tulpan/sorta"), t.nav.sorta],
-        [href("/o-nas"), t.nav.about],
-        [href("/voprosy"), t.nav.faq],
-        [href("/kontakty"), t.nav.contacts],
-      ];
-  // the phone menu as in the client's sheet (03.12.2026): every section in full, with an icon; Botanica keeps its short list
-  const phoneNav: [string, string, IconName?][] = botanica
-    ? nav
-    : [
-        [href("/"), t.nav.homePage, "home"],
-        [href("/tulpan/sorta"), t.nav.catalog, "grid"],
-        [href("/tulpan"), t.nav.terms, "list"],
+        [href("/tulpan"), t.nav.tulpan, "list"],
+        [href("/tulpan/sorta"), t.nav.sorta, "grid"],
         [href("/o-nas"), t.nav.about, "leaf"],
-        [href("/voprosy"), t.nav.faqFull, "help"],
+        [href("/voprosy"), t.nav.faq, "help"],
         [href("/kontakty"), t.nav.contacts, "pin"],
       ];
+  // the phone menu: the desktop's names and order with icons, «Главная» on top (09.12.2026); Botanica keeps its short list
+  const phoneNav = botanica ? nav : [[href("/"), t.nav.homePage, "home"] as [string, string, IconName], ...nav];
   const wa = waLink(botanica ? t.wa.botanica : t.wa.hello);
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">

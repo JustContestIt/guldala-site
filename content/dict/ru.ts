@@ -73,11 +73,7 @@ export const ru = {
     about: "О теплице",
     faq: "Частые вопросы",
     contacts: "Контакты",
-    // the phone menu names the sections in full (client sheet 03.12.2026)
     homePage: "Главная",
-    catalog: "Каталог тюльпанов",
-    terms: "Условия оптового заказа",
-    faqFull: "Часто задаваемые вопросы",
     manager: "Связаться с менеджером",
     catalogPdf: "Скачать каталог тюльпанов",
     main: "Основное меню",
