@@ -15,11 +15,9 @@ export default async function ContactsPage() {
   const box = "rounded-2xl border border-line p-6";
   const ext = { target: "_blank", rel: "noopener noreferrer", className: "flex min-h-11 items-center gap-2 hover:text-accent" };
   return (
-    <div className="shell py-10 md:py-14">
-      <div className="flex items-center gap-3">
-        <BackButton href={href("/")} label={t.nav.back} />
-        <h1 className="text-3xl sm:text-5xl">{t.contacts.h1}</h1>
-      </div>
+    <div className="shell pt-16 pb-10 md:pb-14 xl:pt-14">
+      <BackButton href={href("/")} label={t.nav.back} />
+      <h1 className="text-3xl sm:text-5xl">{t.contacts.h1}</h1>
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         <section className={box}>
           <h2 className="text-xl">WhatsApp</h2>

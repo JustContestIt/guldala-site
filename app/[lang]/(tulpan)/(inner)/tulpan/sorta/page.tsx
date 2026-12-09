@@ -23,16 +23,15 @@ export async function generateMetadata() {
 
 export default async function SortaPage({ searchParams }: PageProps<"/[lang]/tulpan/sorta">) {
   const { t, href } = await getDict();
-  // a short head, so the varieties start on the first screen (09.12.2026): «Назад» and the title in one row, one line under it
+  // a short head, so the varieties start on the first screen (09.12.2026): the title and one line under it. Where it tops
+  // the side column but the page has no margins yet (lg..xl) it stands beside «Назад», which floats at that corner
   const head = (
-    <div className="flex items-center gap-3">
+    <div className="min-w-0 flex-1 lg:max-xl:pl-14">
       <BackButton href={href("/")} label={t.nav.back} />
-      <div className="min-w-0">
-        <h1 className="text-xl leading-tight">{t.sorta.h1}</h1>
-        <p className="text-xs text-muted">
-          <WithTerms>{(x) => t.sorta.lead(x)}</WithTerms>
-        </p>
-      </div>
+      <h1 className="text-xl leading-tight">{t.sorta.h1}</h1>
+      <p className="text-xs text-balance text-muted">
+        <WithTerms>{(x) => t.sorta.lead(x)}</WithTerms>
+      </p>
     </div>
   );
   const pdf = (
@@ -52,7 +51,7 @@ export default async function SortaPage({ searchParams }: PageProps<"/[lang]/tul
       <div>
         <Suspense
           fallback={
-            <div className="shell pt-3 sm:pt-4 lg:pt-5">
+            <div className="shell pt-16 lg:pt-2.5 xl:pt-5">
               {head}
               <p className="py-20 text-muted">{t.sorta.loading}</p>
             </div>

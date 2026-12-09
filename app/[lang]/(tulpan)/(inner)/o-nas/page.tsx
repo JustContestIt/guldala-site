@@ -19,13 +19,11 @@ export async function generateMetadata() {
 export default async function AboutPage() {
   const { t, href } = await getDict();
   return (
-    <div className="shell py-10 md:py-14">
+    <div className="shell pt-16 pb-10 md:pb-14 xl:pt-14">
       <div className="grid items-center gap-8 md:grid-cols-2">
         <div>
-          <div className="flex items-center gap-3">
-            <BackButton href={href("/")} label={t.nav.back} />
-            <h1 className="text-3xl sm:text-5xl">{t.about.h1}</h1>
-          </div>
+          <BackButton href={href("/")} label={t.nav.back} />
+          <h1 className="text-3xl sm:text-5xl">{t.about.h1}</h1>
           <p className="mt-3 text-lg text-muted">{t.about.lead}</p>
           <WithTerms>
             {(x) =>

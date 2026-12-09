@@ -63,15 +63,14 @@ async function TulpanBody() {
           className="[grid-area:1/1] min-h-[clamp(420px,56svh,600px)] rounded-none [&_img]:object-[50%_60%] max-sm:[&_img]:origin-[50%_87%] max-sm:[&_img]:scale-200"
         />
         <div className="relative [grid-area:1/1] self-end">
-          <div className="shell py-8">
+          {/* up to xl the card stays clear of «Назад», which floats over the photo's corner */}
+          <div className="shell pt-16 pb-8 xl:pt-8">
             <div className="max-w-xl rounded-3xl bg-white p-6 sm:p-8">
+              <BackButton href={href("/")} label={t.nav.back} />
               <p className="text-sm font-medium text-accent">
                 {t.tulpan.season(season.peakDate.slice(0, 4))} · {season.saleOpen ? t.tulpan.open : t.tulpan.closed}
               </p>
-              <div className="mt-2 flex items-center gap-3">
-                <BackButton href={href("/")} label={t.nav.back} />
-                <h1 className="text-3xl leading-tight sm:text-5xl">{t.tulpan.h1}</h1>
-              </div>
+              <h1 className="mt-2 text-3xl leading-tight sm:text-5xl">{t.tulpan.h1}</h1>
               <p className="mt-3 text-muted">{t.tulpan.lead({ pack: season.packSize, min: season.minStems })}</p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <ButtonLink href={href("/tulpan/sorta")}>{t.tulpan.calcCta}</ButtonLink>

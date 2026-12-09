@@ -45,8 +45,9 @@ async function VarietyBody({ v }: { v: Variety }) {
     .slice(0, 4);
 
   return (
-    <div className="shell pt-4 pb-28 sm:pt-6">
-      <div className="flex items-center gap-3">
+    <div className="shell pt-2 pb-28 xl:pt-6">
+      {/* up to xl the crumbs stand beside «Назад», which floats at the page's corner */}
+      <div className="flex min-h-11 items-center max-xl:pl-14">
         <BackButton href={href("/tulpan/sorta")} label={t.nav.back} />
         <nav aria-label={t.nav.crumbs} className="text-sm text-muted">
           <Link href={href("/tulpan/sorta")} className="hover:text-accent">{t.variety.crumbs}</Link>

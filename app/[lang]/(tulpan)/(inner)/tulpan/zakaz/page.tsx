@@ -17,11 +17,9 @@ export async function generateMetadata() {
 export default async function ZakazPage({ searchParams }: PageProps<"/[lang]/tulpan/zakaz">) {
   const { t, href } = await getDict();
   return (
-    <div className="shell py-10 md:py-14">
-      <div className="flex items-center gap-3">
-        <BackButton href={href("/tulpan/sorta")} label={t.nav.back} />
-        <h1 className="text-3xl sm:text-4xl">{t.calc.h1}</h1>
-      </div>
+    <div className="shell pt-16 pb-10 md:pb-14 xl:pt-14">
+      <BackButton href={href("/tulpan/sorta")} label={t.nav.back} />
+      <h1 className="text-3xl sm:text-4xl">{t.calc.h1}</h1>
       <p className="mt-2 max-w-2xl text-muted">{t.calc.lead}</p>
       <Suspense fallback={<div className="mt-8 h-96 rounded-2xl bg-surface" />}>
         <Loader searchParams={searchParams} />

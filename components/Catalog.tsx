@@ -36,7 +36,8 @@ const update = (change: (f: Filters) => Partial<Filters>) => {
   history.replaceState(null, "", writeFilters({ ...cur, ...change(cur) }, location.search) || location.pathname);
 };
 
-// Cards or rows: in the sticky bar on a phone, at the end of the tabs' row on a wide screen
+// Cards or rows: beside the title on a phone (Nikita 09.12.2026: in the sticky bar it left the search too narrow to read
+// what is typed), at the end of the tabs' row on a wide screen
 function ViewToggle({ t, className = "" }: { t: Pick<Dict["sorta"]["ui"], "view" | "grid" | "list">; className?: string }) {
   const { view } = readFilters(useSearchParams());
   return (
@@ -194,12 +195,16 @@ export function Catalog({ items, counts, shows, t, colors, types, head, pdf, ord
       </p>
       {/* A wide screen has room at the side, not in height: the title and the filters stand in a side column, the tabs' row and
           the varieties beside them, so nothing but the header sits over the varieties (09.12.2026) */}
-      <div className="shell pt-3 sm:pt-4 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-8 lg:gap-y-4 lg:pt-5">
-        <div className="lg:col-start-1 lg:row-start-1">{head}</div>
+      <div className="shell max-lg:flex max-lg:flex-col lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-8 lg:gap-y-4 lg:pt-2.5 xl:pt-5">
+        <div className="max-lg:flex max-lg:items-center max-lg:gap-3 max-lg:pt-3 lg:col-start-1 lg:row-start-1">
+          {head}
+          <ViewToggle t={t} className="lg:hidden" />
+        </div>
 
-        {/* Plain sticky under the sticky header: same height stuck or not, so nothing jumps while scrolling */}
-        <div className="sticky top-16 z-20 -mx-4 mt-3 border-b border-line bg-surface px-4 sm:-mx-6 sm:px-6 lg:hidden">
-          <div className="flex min-h-14 items-center gap-2 sm:gap-3">
+        {/* Plain sticky under the sticky header: same height stuck or not, so nothing jumps while scrolling. It comes first on
+            the page and keeps its left end free: that is where «Назад» floats (components/BackButton.tsx), in line with it */}
+        <div className="sticky top-16 z-20 order-first -mx-4 border-b border-line bg-surface px-4 sm:-mx-6 sm:px-6 lg:hidden">
+          <div className="flex min-h-15 items-center gap-2 pl-13 sm:gap-3 sm:pl-14">
             <button
               type="button"
               onClick={openFilters}
@@ -209,7 +214,6 @@ export function Catalog({ items, counts, shows, t, colors, types, head, pdf, ord
               {active > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs text-white">{active}</span>}
             </button>
             {searchBox(search, "flex-1 sm:max-w-xs")}
-            <ViewToggle t={t} className="ml-auto" />
           </div>
         </div>
 

@@ -10,11 +10,9 @@ export async function generateMetadata() {
 export default async function FaqPage() {
   const { t, href } = await getDict();
   return (
-    <div className="shell py-10 md:py-14">
-      <div className="flex items-center gap-3">
-        <BackButton href={href("/")} label={t.nav.back} />
-        <h1 className="text-3xl sm:text-5xl">{t.home.faqTitle}</h1>
-      </div>
+    <div className="shell pt-16 pb-10 md:pb-14 xl:pt-14">
+      <BackButton href={href("/")} label={t.nav.back} />
+      <h1 className="text-3xl sm:text-5xl">{t.home.faqTitle}</h1>
       <Faq className="mt-8" />
     </div>
   );

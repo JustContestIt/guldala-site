@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/o/[token]"
 // The order lives in the CRM and changes there: read on every visit, never at build time
 export default function OrderPage({ params, searchParams }: PageProps<"/[lang]/o/[token]">) {
   return (
-    <div className="shell max-w-3xl py-10 md:py-14">
+    <div className="shell max-w-3xl pt-16 pb-10 md:pb-14 xl:pt-14">
       <Suspense fallback={<div className="h-96 rounded-3xl bg-surface" />}>
         <Order params={params} searchParams={searchParams} />
       </Suspense>
@@ -54,10 +54,8 @@ async function Order({ params, searchParams }: Pick<PageProps<"/[lang]/o/[token]
   return (
     <>
       <section className="rounded-3xl bg-surface p-6 sm:p-8">
-        <div className="flex items-center gap-3">
-          <BackButton direct href={href("/")} label={t.nav.back} />
-          <p className="text-sm text-muted">{t.meta.order(order.orderNumber)}</p>
-        </div>
+        <BackButton href={href("/")} label={t.nav.back} />
+        <p className="text-sm text-muted">{t.meta.order(order.orderNumber)}</p>
         {awaiting ? (
           <>
             <Refresh seconds={10} />

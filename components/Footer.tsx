@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CATALOG_PDF, CONTACTS, instagramUrl, waLink } from "@/content/site";
+import { BOTANICA_URL, CATALOG_PDF, CONTACTS, instagramUrl, SITE_URL, waLink } from "@/content/site";
 import { getDict } from "@/lib/dict";
 import { botanicaNav } from "./Header";
 import { Icon } from "./icons";
@@ -45,6 +45,10 @@ export async function Footer({ botanica = false }: { botanica?: boolean }) {
           <a href={instagramUrl(instagram)} {...ext}>
             <Icon name="instagram" className="size-4" /> @{instagram}
           </a>
+          {/* the site's own address by the other contacts (Nikita 09.12.2026): it is what a client retypes or passes on */}
+          <Link href={href("/")} className={ext.className}>
+            <Icon name="globe" className="size-4" /> {new URL(botanica ? BOTANICA_URL : SITE_URL).host}
+          </Link>
           <p className="flex items-start gap-2">
             <Icon name="pin" className="mt-0.5 size-4" /> {t.contacts.address}
           </p>
