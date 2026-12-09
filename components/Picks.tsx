@@ -82,17 +82,24 @@ export function ClearPicks() {
   return null;
 }
 
-type StepperT = Pick<Dict["calc"], "add" | "less" | "more" | "unit" | "count" | "max">;
+type StepperT = Pick<Dict["calc"], "add" | "less" | "more" | "unit" | "count" | "max" | "limit" | "limitFull">;
 
-// "В заказ" until the first pack, then − N + with N typeable (50 packs shouldn't take 50 taps); varieties of one color share that color's stock
-export function PickStepper({ slug, group, max, label, t }: { slug: string; group: string[]; max: number; label: string; t: StepperT }) {
+// "В заказ" until the first pack, then − N + with N typeable (50 packs shouldn't take 50 taps); varieties of one color share that color's stock.
+// limit: `max` is the CRM's cap per order (white, Алиям 08.12.2026), in flowers: said under the button from the start, in full at the cap
+export function PickStepper({ slug, group, max, limit, label, t }: { slug: string; group: string[]; max: number; limit?: number; label: string; t: StepperT }) {
   const picks = usePicks();
   const n = picks[slug] ?? 0;
   // only an empty or zero field lives here while typing: a positive number goes straight to the order
   const [draft, setDraft] = useState<string | null>(null);
   const full = group.reduce((a, s) => a + (picks[s] ?? 0), 0) >= max;
+  const note = limit ? (
+    <p className={`mt-1 text-xs ${full ? "text-warn" : "text-muted"}`}>{fmt(full ? t.limitFull : t.limit, { n: num(limit) })}</p>
+  ) : (
+    full && n > 0 && <p className="mt-1 text-xs text-warn">{t.max}</p>
+  );
   if (!n)
     return (
+      <>
       <button
         type="button"
         onClick={() => bump(slug, 1, group, max)}
@@ -101,6 +108,8 @@ export function PickStepper({ slug, group, max, label, t }: { slug: string; grou
       >
         + {t.add}
       </button>
+      {note}
+      </>
     );
   // a container: in a narrow card (two in a row on a phone) the buttons get narrower and «пач.» is left to screen readers
   return (
@@ -137,7 +146,7 @@ export function PickStepper({ slug, group, max, label, t }: { slug: string; grou
           +
         </button>
       </div>
-      {full && <p className="mt-1 text-xs text-warn">{t.max}</p>}
+      {note}
     </div>
   );
 }

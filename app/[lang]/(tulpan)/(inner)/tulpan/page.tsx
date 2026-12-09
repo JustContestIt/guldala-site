@@ -13,7 +13,7 @@ import { groupPhoto } from "@/content/variety-photos";
 import { shadesOf } from "@/content/varieties";
 import { getDict, pageMeta } from "@/lib/dict";
 import { num, tenge } from "@/lib/format";
-import { almatyDay, bandsOn, discounted } from "@/lib/pricing";
+import { almatyDay, bandsOn, discounted, priceOf } from "@/lib/pricing";
 import { getSeason } from "@/lib/season";
 
 export async function generateMetadata() {
@@ -33,12 +33,13 @@ export default function TulpanPage() {
 async function TulpanBody() {
   const { t, href } = await getDict();
   const { season, asOf, priceGrid, stock } = await getSeason();
-  // one price for classic and double and for any prepayment, by the order's size (27.11.2026); the 100 % column
-  // with the season's discount (review 12.11.2026, Ц2)
+  // one price for any prepayment, by the order's size (27.11.2026); doubles at their own fixed price when the season has
+  // one (the December price list, 09.12.2026); the 100 % column with the season's discount (review 12.11.2026, Ц2)
   const bands = bandsOn(priceGrid, almatyDay(new Date(asOf)));
   const base = bands[0]?.pricePerStem ?? 0;
   const off = season.discount?.pct ?? 0;
   const neg = season.negotiableFrom ?? 0;
+  const dbl = season.doublePrice ?? 0;
   const upTo = (i: number) => {
     const next = bands[i + 1]?.minStems ?? (neg > bands[i].minStems ? neg : 0);
     return next ? num(next - 1) : null;
@@ -77,7 +78,13 @@ async function TulpanBody() {
           <div className="self-start rounded-3xl bg-white p-6 sm:p-8">
             <h2 className="text-2xl">{t.tulpan.priceTitle(t.dayMonth(asOf))}</h2>
             <p className="mt-6 font-display text-3xl font-extrabold whitespace-nowrap sm:text-5xl">{tenge(base)}</p>
-            <p className="text-sm text-muted">{t.tulpan.perStem}</p>
+            <p className="text-sm text-muted">{dbl > 0 ? t.tulpan.perStemClassic : t.tulpan.perStem}</p>
+            {dbl > 0 && (
+              <>
+                <p className="mt-4 font-display text-2xl font-extrabold whitespace-nowrap sm:text-3xl">{tenge(dbl)}</p>
+                <p className="text-sm text-muted">{t.tulpan.perStemDouble}</p>
+              </>
+            )}
             <p className="mt-4 text-sm text-muted">{t.tulpan.priceNote(season.discount.pct, season.discount.minDays)}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <ButtonLink href={href("/tulpan/sorta")}>{t.tulpan.calcCta}</ButtonLink>
@@ -91,7 +98,7 @@ async function TulpanBody() {
             <h2 className="text-xl">{t.tulpan.gridTitle}</h2>
             <div className="mt-6 overflow-x-auto">
               <table className="w-full text-right text-sm tabular-nums">
-                <caption className="mb-2 text-left font-semibold">{t.tulpan.gridCaption}</caption>
+                <caption className="mb-2 text-left font-semibold">{dbl > 0 ? t.tulpan.gridCaptionClassic : t.tulpan.gridCaption}</caption>
                 <thead className="text-muted">
                   <tr>
                     <th scope="col" className="py-2 text-left font-normal">{t.tulpan.gridOrder}</th>
@@ -114,8 +121,21 @@ async function TulpanBody() {
                     </tr>
                   )}
                 </tbody>
+                {dbl > 0 && (
+                  <tbody>
+                    <tr>
+                      <th scope="colgroup" colSpan={off > 0 ? 3 : 2} className="pt-6 pb-2 text-left font-semibold">{t.tulpan.gridDoubles}</th>
+                    </tr>
+                    <tr className="border-t border-line">
+                      <th scope="row" className="py-2 pl-2 text-left font-normal">{t.tulpan.gridRange(num(season.minStems), null)}</th>
+                      <td className="py-2 pr-2">{dbl}</td>
+                      {off > 0 && <td className="py-2 pr-2 text-accent-dark">{discounted(dbl, off)}</td>}
+                    </tr>
+                  </tbody>
+                )}
               </table>
             </div>
+            {dbl > 0 && <p className="mt-4 text-sm text-muted">{t.tulpan.gridNote}</p>}
           </div>
         </div>
       </section>
@@ -136,7 +156,7 @@ async function TulpanBody() {
                 />
                 <span className="mt-3 block font-semibold group-hover:text-accent">{t.product(s.color, s.type)}</span>
                 <span className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
-                  <StockBadge status={s.status} t={t.stock} /> {t.pricePerStem(tenge(base))}
+                  <StockBadge status={s.status} t={t.stock} /> {t.pricePerStem(tenge(priceOf(s.type, base, dbl)))}
                 </span>
               </Link>
             </li>

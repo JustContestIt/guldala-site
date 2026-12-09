@@ -7,7 +7,8 @@ export type PrepaymentPct = 40 | 60 | 80 | 100;
 export type PrepayDiscount = { pct: number; minDays: number };
 export type StockStatus = "many" | "few" | "none";
 
-// One price per flower for classic and double and for any prepayment, by the whole order's size: from minStems on (27.11.2026)
+// The classic's price per flower for any prepayment, by the whole order's size: from minStems on (27.11.2026); a double
+// takes it too unless the season has season.doublePrice
 export type PriceRow = {
   periodEnd: string;
   minStems: number;
@@ -20,6 +21,7 @@ export type StockItem = {
   type: TulipType;
   status: StockStatus;
   maxPacks?: number; // only for the calculator stepper, never shown publicly
+  limited?: boolean; // maxPacks is the CRM's limit per order (white, 09.12.2026), not what is left in stock
 };
 
 // Response of GET /public/season/current (docs/crm-contract.md)
@@ -37,6 +39,7 @@ export type SeasonCurrent = {
     discount: PrepayDiscount; // 100 % prepayment at least minDays before pickup takes pct off (review 12.11.2026, Ц2)
     onlinePay?: boolean; // the CRM has a bank for cards: «pay now» = the card button on the order page, not a Kaspi invoice
     negotiableFrom: number; // from this many flowers the price is agreed with Tatiana, no order online; 0 = never
+    doublePrice?: number; // a double (peony-like) tulip costs this at any order size; 0 or none = by priceGrid like a classic
   };
   asOf: string;
   priceGrid: PriceRow[];

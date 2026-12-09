@@ -61,8 +61,9 @@ export async function submitOrder(_: OrderState, fd: FormData): Promise<OrderSta
   if (!phone) errors.push("phone");
   if (kaspiAsked && !kaspi) errors.push("kaspi");
   if (email && !isEmail(email)) errors.push("email"); // optional: without it the confirmation goes by WhatsApp (client sheet 03.12.2026)
-  if (legal !== "person" && !isBin(bin)) errors.push("bin"); // an ИП's ИИН/БИН is 12 digits too
-  if (legal !== "person" && !org) errors.push("org");
+  // only a ТОО names itself: an ИП gives no name or ИИН/БИН («дополнительные данные запрашивать не нужно», Алиям 09.12.2026)
+  if (legal === "too" && !isBin(bin)) errors.push("bin");
+  if (legal === "too" && !org) errors.push("org");
   if (errors.length) return { errors, overStock: q.overStock };
 
   // The same request as a WhatsApp text: the way out when the CRM is unreachable
@@ -74,7 +75,7 @@ export async function submitOrder(_: OrderState, fd: FormData): Promise<OrderSta
     payNow ? "Хочу внести предоплату сейчас, жду счёт Kaspi" : "Бронь без предоплаты",
     `Вывоз ${date} ${slot}, ${method === "self" ? "самовывоз" : "доставка"}`,
     [company, name, phone, email].filter(Boolean).join(", "),
-    legal === "too" ? `ТОО «${org}», БИН ${bin}` : legal === "person" ? "Физлицо" : `ИП «${org}», ИИН/БИН ${bin}`,
+    legal === "too" ? `ТОО «${org}», БИН ${bin}` : legal === "person" ? "Физлицо" : "ИП",
     comment,
   ]
     .filter(Boolean)
@@ -91,7 +92,7 @@ export async function submitOrder(_: OrderState, fd: FormData): Promise<OrderSta
         pickupSlot: slot,
         pickupMethod: method,
         payNow,
-        client: { company, name, phone, email, legalType: legal, bin, orgName: org },
+        client: { company, name, phone, email, legalType: legal, bin: legal === "too" ? bin : "", orgName: legal === "too" ? org : "" },
         comment,
         source: "site",
         prefillToken: text(fd.get("c"), 40),

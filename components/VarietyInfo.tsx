@@ -10,7 +10,7 @@ import { Gallery } from "./Gallery";
 import { Icon } from "./icons";
 import { Photo } from "./Photo";
 import { PickStepper } from "./Picks";
-import { ButtonLink, ColorDot, Ph, StockBadge } from "./ui";
+import { ButtonLink, ColorDot, StockBadge } from "./ui";
 
 // The variety's photos with the credit under them (or a placeholder): in the catalog's window and on its page
 export async function VarietyPhotos({ v, ratio, sizes, priority, className }: { v: Variety; ratio: "4/5" | "1/1"; sizes: string; priority?: boolean; className?: string }) {
@@ -30,13 +30,13 @@ export async function VarietyPhotos({ v, ratio, sizes, priority, className }: { 
 }
 
 // Everything under a variety's name: on its page and in the catalog's window. price: per stem today for the smallest order
-export async function VarietyInfo({ v, status, max, price }: { v: Variety; status: StockStatus; max: number; price: number }) {
+// (a double's own price, if the season has one); limit: the CRM's cap per order for the variety's line, in flowers
+export async function VarietyInfo({ v, status, max, limit, price }: { v: Variety; status: StockStatus; max: number; limit?: number; price: number }) {
   const { t, lang } = await getDict();
   const [shade] = v.shades;
   const rows: [string, ReactNode][] = [
     [t.variety.color, [t.colors[shade], v.shades.length > 1 && t.sorta.ui.twoTone.toLocaleLowerCase(t.locale)].filter(Boolean).join(", ")],
     [t.variety.type, t.types[v.type]],
-    [t.variety.stem, v.height ? t.variety.stemValue(v.height) : <Ph>{t.ph.stem}</Ph>],
   ];
   return (
     <>
@@ -52,7 +52,7 @@ export async function VarietyInfo({ v, status, max, price }: { v: Variety; statu
 
       {status !== "none" && (
         <div className="mt-6 max-w-xs">
-          <PickStepper slug={v.slug} group={groupOf(v)} max={max} label={v.name} t={t.calc} />
+          <PickStepper slug={v.slug} group={groupOf(v)} max={max} limit={limit} label={v.name} t={t.calc} />
         </div>
       )}
 

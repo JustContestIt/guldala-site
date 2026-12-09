@@ -7,11 +7,12 @@ import { SectionTitle } from "@/components/ui";
 import { VarietyCard, VarietyRow } from "@/components/VarietyCard";
 import { VarietyInfo, VarietyPhotos } from "@/components/VarietyInfo";
 import { CATALOG_PDF } from "@/content/site";
-import { isTall, VARIETIES } from "@/content/varieties";
+import { VARIETIES } from "@/content/varieties";
 import { getDict, pageMeta } from "@/lib/dict";
 import { isToken } from "@/lib/orders";
 import { WithTerms } from "@/components/Terms";
-import { almatyDay, basePrice } from "@/lib/pricing";
+import { limitOf } from "@/lib/order";
+import { almatyDay, basePrice, priceOf } from "@/lib/pricing";
 import { getSeason } from "@/lib/season";
 
 export async function generateMetadata() {
@@ -69,7 +70,7 @@ async function Varieties({ searchParams }: { searchParams: PageProps<"/[lang]/tu
   const price = basePrice(priceGrid, almatyDay(new Date(asOf)));
   const items: CatalogItem[] = VARIETIES.map((v) => {
     const line = stock.find((s) => s.color === v.color && s.type === v.type);
-    const p = { v, status: line?.status ?? "none", max: line?.maxPacks ?? 0 };
+    const p = { v, status: line?.status ?? "none", max: line?.maxPacks ?? 0, limit: limitOf(line, season.packSize) };
     const [shade] = v.shades;
     const twoTone = v.shades.length > 1;
     return {
@@ -79,7 +80,6 @@ async function Varieties({ searchParams }: { searchParams: PageProps<"/[lang]/tu
       color: shade,
       type: v.type,
       inStock: p.status !== "none",
-      tall: isTall(v),
       twoTone,
       card: <VarietyCard {...p} />,
       row: <VarietyRow {...p} />,
@@ -87,7 +87,7 @@ async function Varieties({ searchParams }: { searchParams: PageProps<"/[lang]/tu
         <>
           <VarietyPhotos v={v} ratio="1/1" sizes="(min-width: 640px) 512px, 100vw" />
           <h2 className="mt-5 text-2xl">{v.name}</h2>
-          <VarietyInfo {...p} price={price} />
+          <VarietyInfo {...p} price={priceOf(v.type, price, season.doublePrice)} />
         </>
       ),
     };

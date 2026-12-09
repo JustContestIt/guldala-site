@@ -1,5 +1,5 @@
 import type { ColorId, TulipType } from "../content/colors";
-import { discounted, prepayDiscount, pricePerStem } from "./pricing";
+import { discounted, prepayDiscount, priceOf, pricePerStem } from "./pricing";
 import type { PrepaymentPct, SeasonCurrent, StockItem } from "./season";
 
 export type OrderLine = { productId: string; packs: number };
@@ -44,12 +44,18 @@ export function quote(
     known.push({ productId, packs, color: s.color, type: s.type, stems: packs * season.season.packSize });
   }
 
-  // one price for every line, by the size of the whole order (27.11.2026)
+  // classics by the size of the whole order, doubles counted in it (27.11.2026); a double at the season's own price, if any (09.12.2026)
   const all = known.reduce((a, l) => a + l.stems, 0);
   const price = pricePerStem(season.priceGrid, all, day);
   // closed after the last price period, and while the CRM's season is not «open» (it refuses the order then, 08.12.2026)
   const closed = (price === null || !season.season.saleOpen) && known.length > 0;
-  const lines: QuoteLine[] = price === null ? [] : known.map((l) => ({ ...l, pricePerStem: price, sum: l.stems * price }));
+  const lines: QuoteLine[] =
+    price === null
+      ? []
+      : known.map((l) => {
+          const p = priceOf(l.type, price, season.season.doublePrice);
+          return { ...l, pricePerStem: p, sum: l.stems * p };
+        });
   const stems = lines.reduce((a, l) => a + l.stems, 0);
   const subtotal = lines.reduce((a, l) => a + l.sum, 0);
   const negotiableFrom = season.season.negotiableFrom ?? 0;
@@ -72,6 +78,9 @@ export function quote(
     closed,
   };
 }
+
+// «Не больше N шт. в одном заказе» for a line the CRM limits, in flowers; undefined = no limit to tell about
+export const limitOf = (s: Pick<StockItem, "limited" | "maxPacks"> | undefined, pack: number) => (s?.limited ? (s.maxPacks ?? 0) * pack : undefined);
 
 // The catalog order: variety slug → packs. The CRM sells color × type, so varieties of one color add up to one line;
 // the variety names reach Tatiana in the order comment as wishes (spec §14).

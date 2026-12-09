@@ -7,7 +7,8 @@ import { VarietyCard } from "@/components/VarietyCard";
 import { VarietyInfo, VarietyPhotos } from "@/components/VarietyInfo";
 import { VARIETIES, type Variety } from "@/content/varieties";
 import { getDict, pageMeta } from "@/lib/dict";
-import { almatyDay, basePrice } from "@/lib/pricing";
+import { limitOf } from "@/lib/order";
+import { almatyDay, basePrice, priceOf } from "@/lib/pricing";
 import { getSeason } from "@/lib/season";
 
 export function generateStaticParams() {
@@ -58,7 +59,7 @@ async function VarietyBody({ v }: { v: Variety }) {
 
         <div className="self-start lg:sticky lg:top-24">
           <h1 className="text-3xl sm:text-4xl">{v.name}</h1>
-          <VarietyInfo v={v} status={statusOf(v)} max={line(v)?.maxPacks ?? 0} price={price} />
+          <VarietyInfo v={v} status={statusOf(v)} max={line(v)?.maxPacks ?? 0} limit={limitOf(line(v), season.packSize)} price={priceOf(v.type, price, season.doublePrice)} />
         </div>
       </div>
 
@@ -68,7 +69,7 @@ async function VarietyBody({ v }: { v: Variety }) {
           <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
             {similar.map((x) => (
               <li key={x.slug}>
-                <VarietyCard v={x} status={statusOf(x)} max={line(x)?.maxPacks ?? 0} />
+                <VarietyCard v={x} status={statusOf(x)} max={line(x)?.maxPacks ?? 0} limit={limitOf(line(x), season.packSize)} />
               </li>
             ))}
           </ul>

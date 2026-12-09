@@ -13,17 +13,14 @@ import { ButtonLink, SectionTitle } from "@/components/ui";
 import { SHADE_HEX, SHADES } from "@/content/colors";
 import { CONTACTS, instagramUrl, waLink } from "@/content/site";
 import { groupPhoto } from "@/content/variety-photos";
-import { VARIETIES } from "@/content/varieties";
 import { getDict, pageMeta } from "@/lib/dict";
 import { tenge } from "@/lib/format";
 import { almatyDay, bandsOn } from "@/lib/pricing";
 import { cachedSeason } from "@/lib/season";
 
-const WHY_ICONS: IconName[] = ["leaf", "pin", "tag", "box", "card", "calendar"];
+const WHY_ICONS: IconName[] = ["leaf", "pin", "tag", "bag", "card", "calendar"];
 const CRAFT_ICONS: IconName[] = ["drop", "box"];
 const POINT_ICONS: IconName[] = ["box", "truck"];
-// «Стандарт качества»: the stem range of the season's varieties ("40–45" → 40, 45); stemValue is just «N см»
-const heights = VARIETIES.flatMap((v) => v.height?.split("–").map(Number) ?? []);
 const chip = "rounded-full border border-line px-4 py-2 text-sm";
 
 export async function generateMetadata() {
@@ -219,8 +216,7 @@ async function HomeBody() {
               <dl className="mt-3 grid gap-2 text-sm">
                 {(
                   [
-                    [t.home.stem, t.home.stemValue(`${Math.min(...heights)}–${Math.max(...heights)}`)],
-                    [t.home.glass, t.variety.stemValue("8–10")], // Strong Love's flower (Nikita, 26.10.2026)
+                    [t.home.glass, t.home.glassValue],
                     [t.home.bulb, t.home.bulbValue],
                   ] as const
                 ).map(([k, v]) => (

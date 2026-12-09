@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { VARIETY_PHOTOS } from "@/content/variety-photos";
 import { VARIETIES } from "@/content/varieties";
 import { getDict, pageMeta } from "@/lib/dict";
+import { fmt } from "@/lib/i18n";
 import { getPrefill } from "@/lib/orders";
 import { getSeason } from "@/lib/season";
 import { Checkout } from "./Checkout";
@@ -42,6 +43,7 @@ async function Loader({ searchParams }: { searchParams: PageProps<"/[lang]/tulpa
       client={prefill?.client}
       prefillToken={prefill ? c : undefined}
       photos={Object.fromEntries(VARIETIES.map((v) => [v.slug, VARIETY_PHOTOS[v.slug]?.[0]]))}
+      pickupNote={fmt(t.calc.pickupStarts, { date: t.dayMonth(season.pickupFrom), year: season.pickupFrom.slice(0, 4) })}
       discount={season.discount?.pct ? { promo: t.discount.promo(season.discount.pct, season.discount.minDays), line: t.discount.line(season.discount.pct) } : null}
     />
   );

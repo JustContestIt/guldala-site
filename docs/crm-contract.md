@@ -4,15 +4,17 @@
 
 **Ревизия 23.10.2026 (этап B)** — контракт сверен с моделью CRM, расхождения решены так (помечены **B**):
 
-- `productId` — uuid товара из CRM (не `red-classic`). `color` — поле `products.color` (`red`, `white`, `pink`, `yellow`, `purple`, `orange`), `type` — `products.tulip_type`.
+- `productId` — uuid товара из CRM (не `red-classic`). `color` — поле `products.color` (`red`, `white`, `cream`, `pink`, `yellow`, `purple`, `orange`; `cream` — отдельная линия с 09.12.2026, `purple` показывается как «Пурпурные»), `type` — `products.tulip_type`.
 - `pickupMethod: "self"` ↔ `orders.pickup_method = self_pickup`, `"delivery"` ↔ `delivery` (Яндекс Доставка, стоимость по договорённости с продавцом; ревизия 12.11.2026, С3, вместо «своей машины»); `pickupSlot` — строка слота сайта (`"08:00–12:00"`), CRM хранит **начало слота** в `orders.pickup_time` и в `GET /public/orders/{token}` отдаёт `pickup.slot` как `"08:00"`.
 - `prices` убран 27.11.2026: сайт берёт цену дня из `priceGrid` (`lib/pricing.ts` `bandsOn`, `basePrice`).
 - `season.discount` — скидка за 100 % предоплату (ревизия 12.11.2026, Ц2): `pct` % с цены каждой штуки, если от дня цены до даты выдачи не меньше `minDays` дней; при любой другой предоплате или ближе к выдаче — цена сетки. Округление — до тенге за штуку, как в CRM (`lib/calc.ts` `prepayDiscountPct`, `discounted`). `pct = 0` — скидки нет.
 - `priceGrid` (ревизия 27.11.2026, Татьяна: цена по объёму, без разделения на классику и махровые) — по строке на правило `price_rules`: `{ periodEnd: date_to, minStems, pricePerStem }`. Цена одна для всех строк заказа и для любой предоплаты: самый большой `minStems`, до которого дотянул **весь заказ** в штуках; заказ меньше наименьшего — по наименьшему (минимум проверяет `minStems` сезона). Как в CRM: `lib/calc.ts` `findRule`. На сайте период выбирается по `day <= periodEnd` (сетка должна быть без дыр с сегодняшнего дня).
-- `season.negotiableFrom` — с этого числа штук в заказе цена договорная (`settings.negotiable_from_stems`, по умолчанию 50 000; `0` — без порога): сайт такой заказ не отправляет, CRM заказ клиента (`created_by = client`) отклоняет текстом «От N шт цена договорная — напишите нам в WhatsApp».
+- `season.doublePrice` (ревизия 09.12.2026, прайс на декабрь) — цена пионовидных (махровых) за штуку при любом объёме (`settings.double_price_per_stem`); `0` — своей цены нет, махровые идут по `priceGrid`. Объём для цены классических считается по **всему заказу**, классические и махровые вместе. Как в CRM: `lib/calc.ts` `stemPrice`; на сайте `lib/pricing.ts` `priceOf`.
+- `stock[].limited` (ревизия 09.12.2026) — `maxPacks` этой линии ограничен не остатком, а лимитом на один заказ (`settings.white_max_stems`, только цвет `white`; `0` — лимита нет): сайт останавливает «+» на `maxPacks` и пишет «не больше N шт. в одном заказе». CRM заказ клиента сверх лимита отклоняет текстом «Из-за высокого спроса в одном заказе можно приобрести не больше N шт. белых сортов»; оператор может оформить больше.
+- `season.negotiableFrom` — с этого числа штук в заказе цена договорная (`settings.negotiable_from_stems`, по умолчанию 50 000, в сезоне 2027 — 30 000; `0` — без порога): сайт такой заказ не отправляет, CRM заказ клиента (`created_by = client`) отклоняет текстом «От N шт цена договорная — напишите нам в WhatsApp».
 - `stock.status`: `many` при `available ≥ planned × stock_few_below_pct / 100` (настройка сезона, по умолчанию 30 %), `few` при `available > 0`, `none` при 0. `maxPacks = floor(available / pack_size)`; `available` — спека §9 (план + корректировки − брони − выдано), считается запросом, без кэша.
 - `season.id` — uuid сезона; `season.peakHoursFrom` — `settings.peak_hours_from`, может быть `""` (вечерних часов нет).
-- Счёт: в `clients` нет полей БИН и названия организации (спека §6) — `legalType` записывается в `orders.comment_client` первой строкой: `Счёт на ТОО «orgName», БИН bin`, `Счёт на ИП` или `Счёт на физ. лицо` (`person`, ревизия 24.10.2026).
+- Счёт: в `clients` нет полей БИН и названия организации (спека §6) — `legalType` записывается в `orders.comment_client` первой строкой: `Счёт на ТОО «orgName», БИН bin`, `Счёт на ИП` или `Счёт на физ. лицо` (`person`, ревизия 24.10.2026). У ИП название и ИИН/БИН сайт не спрашивает (ревизия 09.12.2026).
 - **Холодильник** (убран 09.11.2026: сайт не шлёт `storage` и не показывает ставку; CRM ещё принимает поле, `storageFee` / `pickup.storage` приходят только у старых заказов) (ревизия 24.10.2026): `season.storageFeePerDay` — ₸ в сутки за заказ (`settings.storage_fee_per_day`); при `storage: true` CRM берёт `storageFeePerDay × дни` от дня создания заказа до `pickupDate` и включает в `total` (предоплата — от всего `total`). Сайт считает то же самое для показа (`lib/order.ts` `storageDays`), CRM — окончательно. В `GET /public/orders/{token}` — `storageFee` и `storageDays`.
 - `invoice.expiresAt` — `null`: CRM отдаёт ожидающий платёж (`payments.status = pending`) с суммой — счёт Kaspi, который Татьяна выставила руками (`provider: "kaspi"`), или оплату картой, которую клиент начал на сайте (`provider: "online"`, спека §20).
 - `events[].type`: `created`, `confirmed` / `prepaid` / `ready` / `issued` / `expired` / `cancelled` (смены статуса), `invoice` (выставлен счёт), `paid` (оплата). Сайт показывает `created / confirmed / invoice / paid` из словаря, остальные — заголовком статуса.
@@ -43,10 +45,11 @@
     discount: { pct: number; minDays: number }; // скидка за 100 % предоплату, settings.full_prepay_discount_pct / full_prepay_min_days
     onlinePay: boolean; // в CRM подключён банк для карт (PAYMENT_PROVIDER): «Оплатить предоплату» = кнопка картой на странице заказа
     negotiableFrom: number; // с этого числа штук цена договорная, заказ только через Татьяну; 0 = без порога
+    doublePrice: number; // цена пионовидных за штуку при любом объёме; 0 = по priceGrid, как классические
   };
   asOf: string;              // ISO, момент расчёта «сегодня»
   priceGrid: { periodEnd: string; minStems: number; pricePerStem: number }[];
-  stock: { productId: string; color: string; type: "classic" | "double"; status: "many" | "few" | "none"; maxPacks: number }[];
+  stock: { productId: string; color: string; type: "classic" | "double"; status: "many" | "few" | "none"; maxPacks: number; limited: boolean }[];
 }
 ```
 

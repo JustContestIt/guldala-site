@@ -82,7 +82,7 @@ export function Catalog({ items, counts, shows, t, colors, types, order }: Props
   }, [f.q]);
 
   const reset = () => {
-    update(() => ({ q: "", colors: [], stock: false, tall: false, twoTone: false }));
+    update(() => ({ q: "", colors: [], stock: false, twoTone: false }));
     if (search.current) search.current.value = "";
   };
   const openFilters = () => {
@@ -206,7 +206,7 @@ export function Catalog({ items, counts, shows, t, colors, types, order }: Props
           <div className="overflow-y-auto overscroll-contain px-4 pb-4">
             <div className="grid gap-6 rounded-2xl bg-surface p-4">
               <div className="grid gap-1">
-                {(["stock", "tall", "twoTone"] as const).map((k) => (
+                {(["stock", "twoTone"] as const).map((k) => (
                   <Switch key={k} on={f[k]} onClick={() => update((c) => ({ [k]: !c[k] }))}>
                     {t[k === "stock" ? "inStock" : k]}
                   </Switch>

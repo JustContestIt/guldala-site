@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { linesFromPicks, parsePicks, prepaymentAmount, quote, serializePicks, slotsFor } from "./order";
+import { limitOf, linesFromPicks, parsePicks, prepaymentAmount, quote, serializePicks, slotsFor } from "./order";
 import { ID, season } from "./season.fixture";
 
 const DAY = "2026-10-21";
@@ -23,6 +23,20 @@ describe("order quote", () => {
     expect(q.lines.map((l) => l.pricePerStem)).toEqual([90, 90]);
     expect(q.total).toBe(1_020 * 90);
     expect(q.negotiable).toBe(false);
+  });
+
+  it("a double at the season's own price, classics by classic + double together, as the CRM does (09.12.2026)", () => {
+    const dec = { ...season, season: { ...season.season, doublePrice: 450 } };
+    const q = quote(dec, [{ productId: ID.red, packs: 30 }, { productId: ID.whiteDouble, packs: 4 }], 40, DAY); // 900 + 120 = 1 020 stems
+    expect(q.lines.map((l) => l.pricePerStem)).toEqual([90, 450]);
+    expect(q.total).toBe(900 * 90 + 120 * 450);
+    expect(quote(dec, [{ productId: ID.whiteDouble, packs: 4 }], 100, DAY)).toMatchObject({ total: 120 * 450, missingStems: 0 }); // doubles alone
+  });
+
+  it("tells the order limit of a line the CRM caps, in flowers", () => {
+    expect(limitOf({ limited: true, maxPacks: 10 }, 30)).toBe(300);
+    expect(limitOf({ maxPacks: 10 }, 30)).toBeUndefined();
+    expect(limitOf(undefined, 30)).toBeUndefined();
   });
 
   it("leaves an order from negotiableFrom on to Tatiana", () => {

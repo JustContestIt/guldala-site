@@ -1,3 +1,4 @@
+import type { TulipType } from "../content/colors";
 import type { PrepayDiscount, PrepaymentPct, PriceRow } from "./season";
 
 export const PREPAYMENTS: PrepaymentPct[] = [40, 60, 80, 100];
@@ -13,6 +14,10 @@ export function bandsOn(grid: PriceRow[], day: string): PriceRow[] {
   const end = ends.find((e) => day <= e) ?? ends.at(-1);
   return grid.filter((r) => r.periodEnd === end).sort((a, b) => a.minStems - b.minStems);
 }
+
+// A flower of `type` when a classic costs `classic`: a double has the season's own fixed price, if it has one
+// (crm lib/calc.ts stemPrice, 09.12.2026)
+export const priceOf = (type: TulipType, classic: number, doublePrice = 0) => (type === "double" && doublePrice > 0 ? doublePrice : classic);
 
 // The price of the smallest order today: what a card shows next to a variety
 export const basePrice = (grid: PriceRow[], day: string) => bandsOn(grid, day)[0]?.pricePerStem ?? 0;
