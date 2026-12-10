@@ -10,7 +10,7 @@ import { tenge } from "@/lib/format";
 import { isLang, localHref } from "@/lib/i18n";
 import { linesFromPicks, parsePicks, quote, slotsFor } from "@/lib/order";
 import { almatyDay, PREPAYMENTS } from "@/lib/pricing";
-import { cachedSeason, type PrepaymentPct } from "@/lib/season";
+import { cachedSeason } from "@/lib/season";
 import { isBin, isEmail, normalizePhone, text } from "@/lib/validate";
 
 export type OrderError = "items" | "stock" | "closed" | "min" | "negotiable" | "date" | "slot" | "name" | "phone" | "kaspi" | "email" | "bin" | "org" | "send";
@@ -21,11 +21,11 @@ export type OrderState = { errors: OrderError[]; overStock?: string[]; waText?: 
 export async function submitOrder(_: OrderState, fd: FormData): Promise<OrderState> {
   if (text(fd.get("website"))) return null; // honeypot: bots fill every field
   const lang = isLang(text(fd.get("lang"))) ? (text(fd.get("lang")) as "ru" | "kz") : "ru";
-  const pct = Number(fd.get("pct")) as PrepaymentPct;
-  // pay: the client pays the prepayment now (a Kaspi invoice, the order is held at once); otherwise a booking for Tatiana to confirm (review 09.11.2026, С9)
-  const payNow = fd.get("pay") === "1";
+  // nothing is paid on the site (10.12.2026): a request for the manager to confirm, priced at the smallest prepayment;
+  // the client names the % later and the manager issues the Kaspi invoice
+  const pct = PREPAYMENTS[0];
   const picks = parsePicks(text(fd.get("picks"), 2000));
-  if (!PREPAYMENTS.includes(pct) || !picks) return { errors: ["items"] };
+  if (!picks) return { errors: ["items"] };
 
   const { season, asOf, priceGrid, stock } = await cachedSeason();
   const { lines, sorts } = linesFromPicks(picks, withStock(stock), stock);
@@ -70,9 +70,8 @@ export async function submitOrder(_: OrderState, fd: FormData): Promise<OrderSta
   const waText = [
     `Заявка с сайта${lang === "kz" ? " (KZ)" : ""}`,
     ...q.lines.map((l) => `${ru.product(l.color, l.type)}: ${l.packs} пач. × ${l.pricePerStem} ₸ = ${tenge(l.sum)}`),
-    q.discount.amount > 0 && `Скидка ${q.discount.pct} % за 100 % предоплату: −${tenge(q.discount.amount)}`,
     `Итого ${tenge(q.total)}, предоплата ${pct} % = ${tenge(q.prepayment)}, остаток ${tenge(q.remainder)}`,
-    payNow ? "Хочу внести предоплату сейчас, жду счёт Kaspi" : "Бронь без предоплаты",
+    "Бронь без предоплаты",
     `Вывоз ${date} ${slot}, ${method === "self" ? "самовывоз" : "доставка"}`,
     [company, name, phone, email].filter(Boolean).join(", "),
     legal === "too" ? `ТОО «${org}», БИН ${bin}` : legal === "person" ? "Физлицо" : "ИП",
@@ -91,7 +90,6 @@ export async function submitOrder(_: OrderState, fd: FormData): Promise<OrderSta
         pickupDate: date,
         pickupSlot: slot,
         pickupMethod: method,
-        payNow,
         client: { company, name, phone, email, legalType: legal, bin: legal === "too" ? bin : "", orgName: legal === "too" ? org : "" },
         comment,
         source: "site",

@@ -15,7 +15,7 @@ import { num, tenge } from "@/lib/format";
 import { fmt, type Lang } from "@/lib/i18n";
 import { limitOf, linesFromPicks, quote, serializePicks, slotsFor } from "@/lib/order";
 import { almatyDay, PREPAYMENTS } from "@/lib/pricing";
-import type { PrepaymentPct, SeasonCurrent } from "@/lib/season";
+import type { SeasonCurrent } from "@/lib/season";
 import { submitOrder } from "./actions";
 
 type Props = {
@@ -27,7 +27,7 @@ type Props = {
   // from ?c=TOKEN (a WhatsApp link): contacts the CRM already knows
   client?: { company: string; name: string; phone: string };
   prefillToken?: string;
-  discount: { promo: string; line: string } | null; // the 100 % discount, worded on the server
+  discount: string | null; // the 100 % discount as an advert, worded on the server
   pickupNote: string; // «Выдача тюльпанов начинается с 24 февраля 2027 года», worded on the server from the CRM's window
   photos: Record<string, StaticImageData | undefined>; // variety slug → its card photo
 };
@@ -35,8 +35,6 @@ type Props = {
 // The order comes from the catalog (variety picks); here it is checked, priced and sent
 export function Checkout({ lang, data, t, labels, catalogHref, client, prefillToken, discount, pickupNote, photos }: Props) {
   const picks = usePicks();
-  const [pickedPct, setPct] = useState<PrepaymentPct>(100);
-  const [payNow, setPayNow] = useState(true); // С9: prepayment now (Kaspi invoice) or a booking without it
   const [date, setDate] = useState("");
   const [slot, setSlot] = useState("");
   const [legal, setLegal] = useState<"ip" | "too" | "person">("ip");
@@ -59,8 +57,9 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
     startTransition(() => action(fd));
   };
 
-  // a booking has no % to pick (the client picks it after the confirmation): it is priced at the smallest prepayment
-  const pct = payNow ? pickedPct : PREPAYMENTS[0];
+  // the order goes without payment (10.12.2026): the client names the % to the bot or the manager after the confirmation,
+  // until then it is priced at the smallest prepayment
+  const pct = PREPAYMENTS[0];
   const day = almatyDay(new Date(data.asOf));
   const all = withStock(data.stock); // with the varieties the seller added on the CRM's Склад
   const lineOf = (v: Variety) => data.stock.find((s) => s.color === v.color && s.type === v.type);
@@ -76,8 +75,6 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
   return (
     <form onSubmit={submit} noValidate data-checked={checked || undefined} className="mt-8 grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
       <input type="hidden" name="lang" value={lang} />
-      <input type="hidden" name="pct" value={pct} />
-      <input type="hidden" name="pay" value={payNow ? "1" : ""} />
       <input type="hidden" name="picks" value={serializePicks(Object.fromEntries(chosen.map((v) => [v.slug, picks[v.slug]])))} />
       {prefillToken && <input type="hidden" name="c" value={prefillToken} />}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
@@ -144,45 +141,13 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
           )}
         </section>
 
-        <fieldset className="rounded-2xl border border-line p-5">
-          <legend className="px-1 text-lg font-semibold">{t.prepayTitle}</legend>
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            {[true, false].map((p) => (
-              <label
-                key={String(p)}
-                className={`grid cursor-pointer gap-1 rounded-xl border p-4 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/40 ${
-                  p === payNow ? "border-accent bg-mint" : "border-line hover:bg-mint"
-                }`}
-              >
-                <span className="flex items-center gap-2 font-semibold">
-                  <input type="radio" name="mode" checked={p === payNow} onChange={() => setPayNow(p)} className="size-5 accent-accent" />
-                  {p ? t.payTitle : t.bookTitle}
-                </span>
-                <span className="text-sm text-muted">{p ? (data.season.onlinePay ? t.payHintCard : t.payHint) : t.bookHint}</span>
-                {/* the 100 % discount as an advert by «Предоплата сейчас» (review 12.11.2026, Ц4) */}
-                {p && discount && <span className="text-base font-bold text-accent">{discount.promo}</span>}
-              </label>
-            ))}
-          </div>
-          {payNow && (
-            <>
-              <p className="mt-4 text-sm font-medium">{t.pctNow}</p>
-              <div className="mt-2 grid grid-cols-4 gap-2">
-                {PREPAYMENTS.map((p) => (
-                  <label
-                    key={p}
-                    className={`flex min-h-11 cursor-pointer items-center justify-center rounded-xl border text-sm font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/40 ${
-                      p === pct ? "border-accent bg-accent text-white" : "border-line hover:bg-mint"
-                    }`}
-                  >
-                    <input type="radio" name="pctChoice" value={p} checked={p === pct} onChange={() => setPct(p)} className="sr-only" />
-                    {p}&nbsp;%
-                  </label>
-                ))}
-              </div>
-            </>
-          )}
-        </fieldset>
+        {/* nothing is paid on the site (10.12.2026): the manager confirms the booking and issues the Kaspi invoice */}
+        <section className="rounded-2xl border border-line p-5" aria-labelledby="pay-title">
+          <h2 id="pay-title" className="text-lg">{t.prepayTitle}</h2>
+          <p className="mt-2 text-sm text-muted">{t.bookHint}</p>
+          {/* the 100 % discount as an advert (review 12.11.2026, Ц4) */}
+          {discount && <p className="mt-2 text-base font-bold text-accent">{discount}</p>}
+        </section>
 
         <fieldset className="grid gap-x-5 gap-y-4 rounded-2xl border border-line p-5 sm:grid-cols-2">
           <legend className="px-1 text-lg font-semibold">{t.pickupTitle}</legend>
@@ -309,24 +274,6 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
             <dt className="text-sm">{fmt(t.flowers, { n: q.stems })}</dt>
             <dd className="font-semibold tabular-nums">{tenge(q.subtotal)}</dd>
           </div>
-          {q.discount.amount > 0 && (
-            <div className="flex items-baseline justify-between gap-3 border-t border-line pt-3 text-accent-dark">
-              <dt className="text-sm font-semibold">{discount?.line}</dt>
-              <dd className="font-semibold tabular-nums">−{tenge(q.discount.amount)}</dd>
-            </div>
-          )}
-          {payNow && (
-            <>
-              <div className="flex items-baseline justify-between gap-3 border-t border-line pt-3">
-                <dt className="text-sm">{fmt(t.prepayNow, { pct })}</dt>
-                <dd className="font-semibold tabular-nums">{tenge(q.prepayment)}</dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-3 border-t border-line pt-3">
-                <dt className="text-sm">{t.rest}</dt>
-                <dd className="font-semibold tabular-nums">{tenge(q.remainder)}</dd>
-              </div>
-            </>
-          )}
         </dl>
 
         <p className="mt-4 text-sm" aria-live="polite">
@@ -362,9 +309,9 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
         ) : null}
 
         <button type="submit" disabled={blocked} className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-5 font-semibold text-white hover:bg-accent-dark disabled:cursor-not-allowed disabled:opacity-40">
-          {pending ? t.sending : payNow ? t.submitPay : t.submitBook}
+          {pending ? t.sending : t.submitBook}
         </button>
-        <p className="mt-3 text-xs text-muted">{payNow ? t.payNote : t.noPay}</p>
+        <p className="mt-3 text-xs text-muted">{t.noPay}</p>
       </aside>
     </form>
   );

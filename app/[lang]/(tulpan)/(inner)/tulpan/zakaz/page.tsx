@@ -46,7 +46,7 @@ async function Loader({ searchParams }: { searchParams: PageProps<"/[lang]/tulpa
       prefillToken={prefill ? c : undefined}
       photos={Object.fromEntries(withStock(stock).map((v) => [v.slug, photosOf(v.slug, photos)[0]]))}
       pickupNote={fmt(t.calc.pickupStarts, { date: t.dayMonth(season.pickupFrom), year: season.pickupFrom.slice(0, 4) })}
-      discount={season.discount?.pct ? { promo: t.discount.promo(season.discount.pct, season.discount.minDays), line: t.discount.line(season.discount.pct) } : null}
+      discount={season.discount?.pct ? t.discount.promo(season.discount.pct, season.discount.minDays) : null}
     />
   );
 }

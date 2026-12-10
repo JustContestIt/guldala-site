@@ -42,7 +42,7 @@ async function Order({ params, searchParams }: Pick<PageProps<"/[lang]/o/[token]
   if (!order) notFound();
   const { t, lang, href } = await getDict();
   const status = t.statuses[order.status];
-  // С9: the client chose to pay now; the Kaspi invoice waits for Tatiana's «Оплачено», a card payment for the bank's callback
+  // the manager issued the Kaspi invoice (10.12.2026) and it waits for their «Оплачено»; a card payment waits for the bank's callback
   const awaiting = order.status === "confirmed" && !!order.invoice;
   const card = order.invoice?.provider === "online";
   const daysLeft = order.holdUntil ? Math.max(0, Math.ceil((Date.parse(order.holdUntil) - Date.parse(order.asOf)) / 86_400_000)) : 0;
