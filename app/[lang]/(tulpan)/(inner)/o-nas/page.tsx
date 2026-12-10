@@ -41,6 +41,15 @@ export default async function AboutPage() {
         <Photo label={t.photos.aboutHero} src={rows} ratio="4/5" priority sizes="(min-width: 768px) 50vw, 100vw" />
       </div>
 
+      {/* Sergey's video about the greenhouse: here only, in a built-in player (Nikita's father, 29.11.2026). The file is
+          the clip from the chat cut to its square picture; nothing loads until the visitor presses play */}
+      <section className="mt-16">
+        <SectionTitle title={t.about.videoTitle} />
+        <video controls playsInline preload="none" poster="/video/teplitsa.jpg" aria-label={t.about.videoTitle} className="aspect-square w-full max-w-xl rounded-2xl bg-night">
+          <source src="/video/teplitsa.mp4" type="video/mp4" />
+        </video>
+      </section>
+
       <section className="mt-16">
         <SectionTitle title={t.about.galleryTitle} />
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
