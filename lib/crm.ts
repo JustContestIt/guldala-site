@@ -1,5 +1,6 @@
 // The CRM's /public/* (docs/crm-contract.md). Server-side only: the shared secret never reaches the browser.
-const url = (path: string) => `${process.env.CRM_URL ?? "http://localhost:3001"}/public${path}`;
+const base = () => process.env.CRM_URL ?? "http://localhost:3001";
+const url = (path: string) => `${base()}/public${path}`;
 const headers = (ip?: string | null) => ({
   "X-Public-Secret": process.env.CRM_PUBLIC_SECRET ?? "",
   "Content-Type": "application/json",
@@ -22,3 +23,6 @@ export async function crmPost<T>(path: string, body: unknown, ip?: string | null
   const { error } = (await res.json().catch(() => ({}))) as { error?: string };
   return { ok: false, error: error ?? `CRM ${res.status}` };
 }
+
+// A variety's photo uploaded on the CRM's Склад: public there (no secret), but the CRM is not on the site's address
+export const crmPhoto = (slug: string, file: string) => fetch(`${base()}/media/${slug}/${file}`);

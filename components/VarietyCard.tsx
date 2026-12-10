@@ -1,8 +1,7 @@
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { SHADE_HEX } from "@/content/colors";
-import { VARIETY_PHOTOS } from "@/content/variety-photos";
-import { groupOf, type Variety } from "@/content/varieties";
+import type { Variety } from "@/content/varieties";
 import { getDict } from "@/lib/dict";
 import { fmt } from "@/lib/i18n";
 import type { StockStatus } from "@/lib/season";
@@ -12,14 +11,14 @@ import { PickStepper } from "./Picks";
 import { ColorDot, StockBadge } from "./ui";
 
 // max: packs left for this variety's color × type (shared by every variety of that color); limit: the CRM's cap per order
-// for that line, in flowers (white, 09.12.2026).
+// for that line, in flowers (white, 09.12.2026); group: the slugs of that line's varieties, the CRM's own ones too;
+// photos: content/variety-photos.ts photosOf.
 // Links go to the variety's page; the catalog catches a plain click and opens the variety in a window instead
-type Props = { v: Variety; status: StockStatus; max: number; limit?: number };
+type Props = { v: Variety; status: StockStatus; max: number; limit?: number; group: string[]; photos: StaticImageData[] };
 
-export async function VarietyCard({ v, status, max, limit }: Props) {
+export async function VarietyCard({ v, status, max, limit, group, photos }: Props) {
   const { lang, t, href } = await getDict();
   const page = href(`/tulpan/sorta/${v.slug}`);
-  const photos = VARIETY_PHOTOS[v.slug] ?? [];
   const [photo] = photos;
   return (
     // two in a row on a phone, so there the card is the photo, the name, the stock and the stepper; tags and the description
@@ -65,7 +64,7 @@ export async function VarietyCard({ v, status, max, limit }: Props) {
         </div>
         {status !== "none" && (
           <div className="mt-auto pt-3 sm:pt-4">
-            <PickStepper slug={v.slug} group={groupOf(v)} max={max} limit={limit} label={v.name} t={t.calc} />
+            <PickStepper slug={v.slug} group={group} max={max} limit={limit} label={v.name} t={t.calc} />
           </div>
         )}
       </div>
@@ -74,10 +73,9 @@ export async function VarietyCard({ v, status, max, limit }: Props) {
 }
 
 // One line of the catalog's list view; on a phone the stock and the stepper wrap to a second line
-export async function VarietyRow({ v, status, max, limit }: Props) {
+export async function VarietyRow({ v, status, max, limit, group, photos: [photo] }: Props) {
   const { t, href } = await getDict();
   const page = href(`/tulpan/sorta/${v.slug}`);
-  const [photo] = VARIETY_PHOTOS[v.slug] ?? [];
   return (
     <article className="flex flex-wrap items-center gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-black/5">
       <Link href={page} tabIndex={-1} aria-hidden="true" className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-mint">
@@ -97,7 +95,7 @@ export async function VarietyRow({ v, status, max, limit }: Props) {
         <StockBadge status={status} t={t.stock} />
         {status !== "none" && (
           <div className="w-40">
-            <PickStepper slug={v.slug} group={groupOf(v)} max={max} limit={limit} label={v.name} t={t.calc} />
+            <PickStepper slug={v.slug} group={group} max={max} limit={limit} label={v.name} t={t.calc} />
           </div>
         )}
       </div>

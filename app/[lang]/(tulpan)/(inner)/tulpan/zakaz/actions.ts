@@ -4,7 +4,7 @@ import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ru } from "@/content/dict/ru";
-import { VARIETIES } from "@/content/varieties";
+import { withStock } from "@/content/varieties";
 import { crmPost } from "@/lib/crm";
 import { tenge } from "@/lib/format";
 import { isLang, localHref } from "@/lib/i18n";
@@ -28,7 +28,7 @@ export async function submitOrder(_: OrderState, fd: FormData): Promise<OrderSta
   if (!PREPAYMENTS.includes(pct) || !picks) return { errors: ["items"] };
 
   const { season, asOf, priceGrid, stock } = await cachedSeason();
-  const { lines, sorts } = linesFromPicks(picks, VARIETIES, stock);
+  const { lines, sorts } = linesFromPicks(picks, withStock(stock), stock);
   const date = text(fd.get("date"), 10);
   const day = almatyDay(new Date(asOf));
   const q = quote({ season, priceGrid, stock }, lines, pct, day, date);

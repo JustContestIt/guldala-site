@@ -10,7 +10,7 @@ import { ColorDot, Field, inputCls } from "@/components/ui";
 import { COLOR_HEX } from "@/content/colors";
 import type { Dict } from "@/content/dict/ru";
 import { waLink } from "@/content/site";
-import { groupOf, VARIETIES } from "@/content/varieties";
+import { groupOf, withStock, type Variety } from "@/content/varieties";
 import { num, tenge } from "@/lib/format";
 import { fmt, type Lang } from "@/lib/i18n";
 import { limitOf, linesFromPicks, quote, serializePicks, slotsFor } from "@/lib/order";
@@ -62,8 +62,9 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
   // a booking has no % to pick (the client picks it after the confirmation): it is priced at the smallest prepayment
   const pct = payNow ? pickedPct : PREPAYMENTS[0];
   const day = almatyDay(new Date(data.asOf));
-  const lineOf = (v: (typeof VARIETIES)[number]) => data.stock.find((s) => s.color === v.color && s.type === v.type);
-  const chosen = VARIETIES.filter((v) => picks[v.slug] && lineOf(v));
+  const all = withStock(data.stock); // with the varieties the seller added on the CRM's Склад
+  const lineOf = (v: Variety) => data.stock.find((s) => s.color === v.color && s.type === v.type);
+  const chosen = all.filter((v) => picks[v.slug] && lineOf(v));
   // no date yet: the 100 % discount shows if the season's last pickup day still allows it; an early date takes it off
   const q = quote(data, linesFromPicks(picks, chosen, data.stock).lines, pct, day, date || data.season.pickupTo);
   const slots = slotsFor(data.season, date, day);
@@ -112,7 +113,7 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
                       </div>
                       <div className="col-start-2 flex items-center gap-1 sm:col-start-3">
                         <div className="w-40">
-                          <PickStepper slug={v.slug} group={groupOf(v)} max={s.maxPacks ?? 0} limit={limitOf(s, data.season.packSize)} label={v.name} t={t} />
+                          <PickStepper slug={v.slug} group={groupOf(v, all)} max={s.maxPacks ?? 0} limit={limitOf(s, data.season.packSize)} label={v.name} t={t} />
                         </div>
                         <button
                           type="button"

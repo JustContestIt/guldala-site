@@ -28,7 +28,7 @@ export async function Photo({
   if (src)
     return (
       <div className={`relative overflow-hidden rounded-2xl bg-mint ${className}`} style={style}>
-        <Image src={src} alt={label} fill priority={priority} sizes={sizes} placeholder="blur" className="object-cover" />
+        <Image src={src} alt={label} fill priority={priority} sizes={sizes} placeholder={src.blurDataURL ? "blur" : "empty"} className="object-cover" />
         {/* watermark over the whole photo: a right-click or long-press hits it, not the image, so no casual "save image". The
             logo in the bottom-right corner as in the catalog PDF, off the flower (Nikita 07.12.2026); on a phone the hero's
             card hides it there.

@@ -63,7 +63,7 @@ export function Gallery({ slides, thumbs, label, t }: { slides: ReactNode[]; thu
                 className="block aspect-square w-full overflow-hidden rounded-xl opacity-70 ring-accent ring-offset-2 hover:opacity-100 aria-pressed:opacity-100 aria-pressed:ring-2"
               >
                 {/* the tap and a long-press go to the button, not the image: no casual "save image" */}
-                <Image src={p} alt="" sizes="80px" placeholder="blur" className="pointer-events-none size-full object-cover" />
+                <Image src={p} alt="" sizes="80px" placeholder={p.blurDataURL ? "blur" : "empty"} className="pointer-events-none size-full object-cover" />
               </button>
             </li>
           ))}

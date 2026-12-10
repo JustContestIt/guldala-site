@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { shadesOf, VARIETIES } from "../content/varieties";
+import { groupOf, shadesOf, slugOf, VARIETIES, withStock } from "../content/varieties";
+import { linesFromPicks } from "./order";
 import { activeFilters, categoryOf, matches, readFilters, writeFilters } from "./catalog";
 
 it("reads only known filter values from the query", () => {
@@ -65,4 +66,23 @@ it("groups the varieties as the client's list of 09.12.2026 does: cream apart fr
   expect(of("purple")).toEqual(["argos", "mosni", "bullit", "fortress"]);
   expect(shadesOf({ color: "white", type: "classic" })).toEqual(["white"]);
   expect(VARIETIES).toHaveLength(28);
+});
+
+it("a name the seller adds on the CRM's Склад is a variety of that line and is ordered with it (Nikita 10.12.2026)", () => {
+  for (const v of VARIETIES) expect(slugOf(v.name)).toBe(v.slug); // the CRM's list of today's names adds nothing
+  expect(withStock([{ color: "white", type: "classic", varieties: VARIETIES.map((v) => v.name) }])).toBe(VARIETIES);
+  const stock = [{ productId: "w", color: "white" as const, type: "classic" as const, varieties: ["Polar Bear", "Royal Virgin", " ", "Белая ночь", "royal  virgin"] }];
+  const all = withStock(stock);
+  expect(all.slice(VARIETIES.length).map((v) => [v.slug, v.name, v.color, v.type])).toEqual([
+    ["royal-virgin", "Royal Virgin", "white", "classic"],
+    ["belaya-noch", "Белая ночь", "white", "classic"],
+  ]);
+  expect(groupOf({ color: "white", type: "classic" }, all)).toEqual(["polar-bear", "mrs-medvedeva", "royal-virgin", "belaya-noch"]);
+  expect(linesFromPicks({ "royal-virgin": 3, "polar-bear": 2 }, all, stock)).toEqual({
+    lines: [{ productId: "w", packs: 5 }],
+    sorts: [
+      { name: "Polar Bear", packs: 2 },
+      { name: "Royal Virgin", packs: 3 },
+    ],
+  });
 });

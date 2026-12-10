@@ -8,7 +8,8 @@ import { SectionTitle } from "@/components/ui";
 import { VarietyCard, VarietyRow } from "@/components/VarietyCard";
 import { VarietyInfo, VarietyPhotos } from "@/components/VarietyInfo";
 import { CATALOG_PDF } from "@/content/site";
-import { VARIETIES } from "@/content/varieties";
+import { groupOf, withStock } from "@/content/varieties";
+import { photosOf } from "@/content/variety-photos";
 import { getDict, pageMeta } from "@/lib/dict";
 import { isToken } from "@/lib/orders";
 import { WithTerms } from "@/components/Terms";
@@ -73,11 +74,13 @@ async function Varieties({ searchParams, ...slots }: { searchParams: PageProps<"
   const { t, href } = await getDict();
   const sp = await searchParams;
   const token = typeof sp.c === "string" && isToken(sp.c) ? sp.c : undefined;
-  const { season, asOf, priceGrid, stock } = await getSeason();
+  const { season, asOf, priceGrid, stock, photos: uploaded } = await getSeason();
   const day = almatyDay(new Date(asOf));
-  const items: CatalogItem[] = VARIETIES.map((v) => {
+  const all = withStock(stock); // with the varieties the seller added on the CRM's Склад
+  const items: CatalogItem[] = all.map((v) => {
     const line = stock.find((s) => s.color === v.color && s.type === v.type);
-    const p = { v, status: line?.status ?? "none", max: line?.maxPacks ?? 0, limit: limitOf(line, season.packSize) };
+    const p = { v, status: line?.status ?? "none", max: line?.maxPacks ?? 0, limit: limitOf(line, season.packSize), group: groupOf(v, all) };
+    const photos = photosOf(v.slug, uploaded);
     const [shade] = v.shades;
     const twoTone = v.shades.length > 1;
     return {
@@ -88,11 +91,11 @@ async function Varieties({ searchParams, ...slots }: { searchParams: PageProps<"
       type: v.type,
       inStock: p.status !== "none",
       twoTone,
-      card: <VarietyCard {...p} />,
-      row: <VarietyRow {...p} />,
+      card: <VarietyCard {...p} photos={photos} />,
+      row: <VarietyRow {...p} photos={photos} />,
       detail: (
         <>
-          <VarietyPhotos v={v} ratio="1/1" sizes="(min-width: 640px) 512px, 100vw" />
+          <VarietyPhotos v={v} photos={photos} ratio="1/1" sizes="(min-width: 640px) 512px, 100vw" />
           <h2 className="mt-5 text-2xl">{v.name}</h2>
           <VarietyInfo {...p} {...tagPrice(priceGrid, day, v.type, season.doublePrice)} />
         </>

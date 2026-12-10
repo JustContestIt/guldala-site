@@ -6,7 +6,8 @@ import { notFound } from "next/navigation";
 import { OrderBar } from "@/components/Picks";
 import { VarietyCard } from "@/components/VarietyCard";
 import { VarietyInfo, VarietyPhotos } from "@/components/VarietyInfo";
-import { VARIETIES, type Variety } from "@/content/varieties";
+import { groupOf, VARIETIES, withStock, type Variety } from "@/content/varieties";
+import { photosOf } from "@/content/variety-photos";
 import { getDict, pageMeta } from "@/lib/dict";
 import { limitOf } from "@/lib/order";
 import { almatyDay, tagPrice } from "@/lib/pricing";
@@ -26,22 +27,26 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/tulpan/sor
 
 export default async function VarietyPage({ params }: PageProps<"/[lang]/tulpan/sorta/[slug]">) {
   const { slug } = await params;
-  const v = VARIETIES.find((x) => x.slug === slug);
-  if (!v) notFound();
   return (
     <Suspense fallback={null}>
-      <VarietyBody v={v} />
+      <VarietyBody slug={slug} />
     </Suspense>
   );
 }
 
-async function VarietyBody({ v }: { v: Variety }) {
+// The variety is looked up with the season at hand: a slug not in content/varieties.ts may be one the seller added on
+// the CRM's Склад (Nikita 10.12.2026)
+async function VarietyBody({ slug }: { slug: string }) {
   const { t, href } = await getDict();
-  const { season, asOf, priceGrid, stock } = await getSeason();
+  const { season, asOf, priceGrid, stock, photos } = await getSeason();
+  const all = withStock(stock);
+  const v = all.find((x) => x.slug === slug);
+  if (!v) notFound();
   const line = (x: Variety) => stock.find((s) => s.color === x.color && s.type === x.type);
   const statusOf = (x: Variety) => line(x)?.status ?? "none";
-  const similar = VARIETIES.filter((x) => x.slug !== v.slug && x.color === v.color)
-    .concat(VARIETIES.filter((x) => x.slug !== v.slug && x.color !== v.color && x.type === v.type))
+  const similar = all
+    .filter((x) => x.slug !== v.slug && x.color === v.color)
+    .concat(all.filter((x) => x.slug !== v.slug && x.color !== v.color && x.type === v.type))
     .slice(0, 4);
 
   return (
@@ -58,12 +63,12 @@ async function VarietyBody({ v }: { v: Variety }) {
 
       <div className="mt-4 grid gap-8 lg:grid-cols-[1.3fr_1fr]">
         <div className="self-start">
-          <VarietyPhotos v={v} priority ratio="4/5" sizes="(min-width: 1024px) 55vw, 100vw" className="max-sm:aspect-[4/3]!" />
+          <VarietyPhotos v={v} photos={photosOf(v.slug, photos)} priority ratio="4/5" sizes="(min-width: 1024px) 55vw, 100vw" className="max-sm:aspect-[4/3]!" />
         </div>
 
         <div className="self-start lg:sticky lg:top-24">
           <h1 className="text-3xl sm:text-4xl">{v.name}</h1>
-          <VarietyInfo v={v} status={statusOf(v)} max={line(v)?.maxPacks ?? 0} limit={limitOf(line(v), season.packSize)} {...tagPrice(priceGrid, almatyDay(new Date(asOf)), v.type, season.doublePrice)} />
+          <VarietyInfo v={v} status={statusOf(v)} max={line(v)?.maxPacks ?? 0} limit={limitOf(line(v), season.packSize)} group={groupOf(v, all)} {...tagPrice(priceGrid, almatyDay(new Date(asOf)), v.type, season.doublePrice)} />
         </div>
       </div>
 
@@ -73,7 +78,7 @@ async function VarietyBody({ v }: { v: Variety }) {
           <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
             {similar.map((x) => (
               <li key={x.slug}>
-                <VarietyCard v={x} status={statusOf(x)} max={line(x)?.maxPacks ?? 0} limit={limitOf(line(x), season.packSize)} />
+                <VarietyCard v={x} status={statusOf(x)} max={line(x)?.maxPacks ?? 0} limit={limitOf(line(x), season.packSize)} group={groupOf(x, all)} photos={photosOf(x.slug, photos)} />
               </li>
             ))}
           </ul>

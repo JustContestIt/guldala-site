@@ -1,8 +1,8 @@
 import { cookies } from "next/headers";
 import { BackButton } from "@/components/BackButton";
 import { Suspense } from "react";
-import { VARIETY_PHOTOS } from "@/content/variety-photos";
-import { VARIETIES } from "@/content/varieties";
+import { photosOf } from "@/content/variety-photos";
+import { withStock } from "@/content/varieties";
 import { getDict, pageMeta } from "@/lib/dict";
 import { fmt } from "@/lib/i18n";
 import { getPrefill } from "@/lib/orders";
@@ -33,7 +33,7 @@ async function Loader({ searchParams }: { searchParams: PageProps<"/[lang]/tulpa
   const { lang, t, href } = await getDict();
   const { c: q } = await searchParams;
   const c = typeof q === "string" ? q : (await cookies()).get("guldala_c")?.value;
-  const [{ season, asOf, priceGrid, stock }, prefill] = await Promise.all([getSeason(), c ? getPrefill(c).catch(() => null) : null]);
+  const [{ season, asOf, priceGrid, stock, photos }, prefill] = await Promise.all([getSeason(), c ? getPrefill(c).catch(() => null) : null]);
   const labels = Object.fromEntries(stock.map((s) => [s.productId, t.product(s.color, s.type)]));
   return (
     <Checkout
@@ -44,7 +44,7 @@ async function Loader({ searchParams }: { searchParams: PageProps<"/[lang]/tulpa
       catalogHref={href("/tulpan/sorta")}
       client={prefill?.client}
       prefillToken={prefill ? c : undefined}
-      photos={Object.fromEntries(VARIETIES.map((v) => [v.slug, VARIETY_PHOTOS[v.slug]?.[0]]))}
+      photos={Object.fromEntries(withStock(stock).map((v) => [v.slug, photosOf(v.slug, photos)[0]]))}
       pickupNote={fmt(t.calc.pickupStarts, { date: t.dayMonth(season.pickupFrom), year: season.pickupFrom.slice(0, 4) })}
       discount={season.discount?.pct ? { promo: t.discount.promo(season.discount.pct, season.discount.minDays), line: t.discount.line(season.discount.pct) } : null}
     />

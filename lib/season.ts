@@ -22,6 +22,7 @@ export type StockItem = {
   status: StockStatus;
   maxPacks?: number; // only for the calculator stepper, never shown publicly
   limited?: boolean; // maxPacks is the CRM's limit per order (white, 09.12.2026), not what is left in stock
+  varieties?: string[]; // the names in the line's «Сорта внутри» on the CRM's Склад: content/varieties.ts withStock
 };
 
 // Response of GET /public/season/current (docs/crm-contract.md)
@@ -44,6 +45,7 @@ export type SeasonCurrent = {
   asOf: string;
   priceGrid: PriceRow[];
   stock: StockItem[];
+  photos?: Record<string, string[]>; // variety slug → its photos uploaded on the CRM's Склад: content/variety-photos.ts photosOf
 };
 
 // The CRM's answer, at most 60 s old (spec §14); submitOrder drops it with updateTag("season")
@@ -58,7 +60,7 @@ export async function cachedSeason(): Promise<SeasonCurrent> {
 
 // The pack and the minimum for texts: the CRM's, or the usual ones in the static shell and while the CRM is out of reach
 export type Terms = { pack: number; min: number };
-export const TERMS: Terms = { pack: 30, min: 150 };
+export const TERMS: Terms = { pack: 20, min: 140 }; // 20 in a pack since 10.12.2026 (stems broke in packs of 30), 140 = 7 packs
 export async function terms(): Promise<Terms> {
   try {
     const s = await getSeason();

@@ -55,9 +55,40 @@ export const VARIETIES: Variety[] = [
   v("icoon", "Icoon", ["orange", "yellow"], "double", "Крупные плотные пионовидные цветки 7–10 см: красно-оранжевые с более светлым краем, с ароматом.", "7–10 см тығыз ірі пион тәрізді гүлдер: шеті ашығырақ қызыл-қызғылт сары, хош иісті."),
 ];
 
+// "Mrs. Medvedeva" → "mrs-medvedeva": the slug of a name typed in the CRM, the same as the ones written above by hand
+// shortcut: only Russian letters are transliterated, another alphabet's name gives "" and is not shown; add its letters here when one comes
+const RU = "абвгдежзиклмнопрстуфхцчшщъыьэюя";
+const LAT = ["a", "b", "v", "g", "d", "e", "zh", "z", "i", "k", "l", "m", "n", "o", "p", "r", "s", "t", "u", "f", "h", "c", "ch", "sh", "sch", "", "y", "", "e", "yu", "ya"];
+export const slugOf = (name: string) =>
+  name
+    .toLowerCase()
+    .normalize("NFKD") // é → e, й → и, ё → е
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[а-я]/g, (c) => LAT[RU.indexOf(c)] ?? "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+
+// The list above plus the names the seller added on the CRM's Склад, in a line's «Сорта внутри» (Nikita 10.12.2026:
+// bulbs can be bought and grown within a season). Such a variety is sold at once, in the line's color and type and from
+// its stock, with a swatch for a photo; its photos and description come when it is written above under the same slug.
+// A name already above stays where this file puts it, whatever line the CRM lists it in.
+export function withStock(stock: { color: ColorId; type: TulipType; varieties?: string[] }[]): Variety[] {
+  const seen = new Set(VARIETIES.map((v) => v.slug));
+  const extra: Variety[] = [];
+  for (const s of stock)
+    for (const name of s.varieties ?? []) {
+      const slug = slugOf(name);
+      if (!slug || seen.has(slug)) continue;
+      seen.add(slug);
+      extra.push({ slug, name: name.slice(0, 60), color: s.color, shades: [s.color], type: s.type, description: { ru: "", kz: "" } });
+    }
+  return extra.length ? [...VARIETIES, ...extra] : VARIETIES;
+}
+
 // Varieties sold as one line (same color × type): they share the stock of that line
-export const groupOf = (x: Pick<Variety, "color" | "type">) =>
-  VARIETIES.filter((y) => y.color === x.color && y.type === x.type).map((y) => y.slug);
+export const groupOf = (x: Pick<Variety, "color" | "type">, all: Variety[] = VARIETIES) =>
+  all.filter((y) => y.color === x.color && y.type === x.type).map((y) => y.slug);
 
 // A line's varieties as catalog filter values: their main shades
 export const shadesOf = (x: Pick<Variety, "color" | "type">) => [

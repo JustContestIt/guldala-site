@@ -1,8 +1,9 @@
+import type { StaticImageData } from "next/image";
 import type { ReactNode } from "react";
 import { SHADE_HEX } from "@/content/colors";
 import { waLink } from "@/content/site";
 import { VARIETY_PHOTOS } from "@/content/variety-photos";
-import { groupOf, type Variety } from "@/content/varieties";
+import type { Variety } from "@/content/varieties";
 import { getDict } from "@/lib/dict";
 import { tenge } from "@/lib/format";
 import type { StockStatus } from "@/lib/season";
@@ -13,9 +14,8 @@ import { PickStepper } from "./Picks";
 import { ButtonLink, ColorDot, StockBadge } from "./ui";
 
 // The variety's photos with the credit under them (or a placeholder): in the catalog's window and on its page
-export async function VarietyPhotos({ v, ratio, sizes, priority, className }: { v: Variety; ratio: "4/5" | "1/1"; sizes: string; priority?: boolean; className?: string }) {
+export async function VarietyPhotos({ v, photos, ratio, sizes, priority, className }: { v: Variety; photos: StaticImageData[]; ratio: "4/5" | "1/1"; sizes: string; priority?: boolean; className?: string }) {
   const { t } = await getDict();
-  const photos = VARIETY_PHOTOS[v.slug] ?? [];
   const slides = photos.length
     ? photos.map((p, n) => (
         <Photo key={p.src} label={n ? `${v.name}, ${n + 1}` : v.name} src={p} priority={priority && !n} ratio={ratio} sizes={sizes} className={className} />
@@ -24,14 +24,15 @@ export async function VarietyPhotos({ v, ratio, sizes, priority, className }: { 
   return (
     <>
       <Gallery slides={slides} thumbs={photos} label={v.name} t={{ prev: t.variety.prevPhoto, next: t.variety.nextPhoto }} />
-      {photos.length > 0 && v.slug !== "cheers" && <p className="mt-2 text-xs text-muted">{t.variety.photoCredit}</p>}
+      {/* the credit is for the photos built into the site, not for the seller's own from the Склад */}
+      {photos.length > 0 && photos === VARIETY_PHOTOS[v.slug] && v.slug !== "cheers" && <p className="mt-2 text-xs text-muted">{t.variety.photoCredit}</p>}
     </>
   );
 }
 
 // Everything under a variety's name: on its page and in the catalog's window. price, from: the tag of lib/pricing.ts tagPrice (a classic's
 // «от» lowest price, a double's own); limit: the CRM's cap per order for the variety's line, in flowers
-export async function VarietyInfo({ v, status, max, limit, price, from }: { v: Variety; status: StockStatus; max: number; limit?: number; price: number; from: boolean }) {
+export async function VarietyInfo({ v, status, max, limit, group, price, from }: { v: Variety; status: StockStatus; max: number; limit?: number; group: string[]; price: number; from: boolean }) {
   const { t, lang } = await getDict();
   const [shade] = v.shades;
   const rows: [string, ReactNode][] = [
@@ -48,11 +49,11 @@ export async function VarietyInfo({ v, status, max, limit, price, from }: { v: V
         <span className="text-sm">{t.variety.priceToday(from ? t.home.priceFromValue(tenge(price)) : tenge(price))}</span>
       </div>
 
-      <p className="mt-4">{v.description[lang]}</p>
+      {v.description[lang] && <p className="mt-4">{v.description[lang]}</p>}
 
       {status !== "none" && (
         <div className="mt-6 max-w-xs">
-          <PickStepper slug={v.slug} group={groupOf(v)} max={max} limit={limit} label={v.name} t={t.calc} />
+          <PickStepper slug={v.slug} group={group} max={max} limit={limit} label={v.name} t={t.calc} />
         </div>
       )}
 

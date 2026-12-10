@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import type { Dict } from "@/content/dict/ru";
 import { CATALOG_PDF, waLink } from "@/content/site";
+import { VARIETIES, withStock } from "@/content/varieties";
 import { getDict } from "@/lib/dict";
+import { getSeason } from "@/lib/season";
 import { Icon, type IconName } from "./icons";
 import { LangSwitch } from "./LangSwitch";
 import { MobileMenu } from "./MobileMenu";
@@ -53,7 +56,11 @@ export async function Header({ botanica = false }: { botanica?: boolean }) {
           <ButtonLink href={wa} variant="soft" className="max-sm:px-3">
             <Icon name="whatsapp" /> <span className="max-sm:sr-only">{t.wa.short}</span>
           </ButtonLink>
-          {!botanica && <CartLink href={href("/tulpan/zakaz")} label={t.nav.cart} unit={t.calc.unit} />}
+          {!botanica && (
+            <Suspense fallback={<CartLink href={href("/tulpan/zakaz")} label={t.nav.cart} unit={t.calc.unit} />}>
+              <Cart href={href("/tulpan/zakaz")} label={t.nav.cart} unit={t.calc.unit} />
+            </Suspense>
+          )}
           <MobileMenu
             nav={phoneNav}
             waHref={wa}
@@ -65,4 +72,14 @@ export async function Header({ botanica = false }: { botanica?: boolean }) {
       </div>
     </header>
   );
+}
+
+// «Заказ» with the varieties the seller added on the CRM's Склад counted in its badge too: the static shell knows only
+// the ones in content/varieties.ts, the rest stream in (as WithTerms does with the pack and the minimum)
+async function Cart(props: { href: string; label: string; unit: string }) {
+  let extra: string[] = [];
+  try {
+    extra = withStock((await getSeason()).stock).slice(VARIETIES.length).map((v) => v.slug);
+  } catch {} // the CRM is out of reach: the badge counts the varieties it knows
+  return <CartLink {...props} extra={extra} />;
 }

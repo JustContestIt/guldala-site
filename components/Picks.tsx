@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Dict } from "@/content/dict/ru";
-import { VARIETIES } from "@/content/varieties";
+import { VARIETIES, withStock } from "@/content/varieties";
 import { num, tenge } from "@/lib/format";
 import { fmt } from "@/lib/i18n";
 import { Icon } from "./icons";
@@ -152,9 +152,10 @@ export function PickStepper({ slug, group, max, limit, label, t }: { slug: strin
 }
 
 // In the header of every tulip page, empty or not; the badge counts packs of varieties still on the site (review 28.11.2026)
-export function CartLink({ href, label, unit }: { href: string; label: string; unit: string }) {
+// `extra`: the slugs of the varieties the CRM added to the list (Header's Cart)
+export function CartLink({ href, label, unit, extra = [] }: { href: string; label: string; unit: string; extra?: string[] }) {
   const picks = usePicks();
-  const n = VARIETIES.reduce((a, v) => a + (picks[v.slug] ?? 0), 0);
+  const n = [...VARIETIES.map((v) => v.slug), ...extra].reduce((a, slug) => a + (picks[slug] ?? 0), 0);
   return (
     <Link
       href={href}
@@ -196,7 +197,7 @@ export function OrderBar({
   useEffect(() => {
     if (token) document.cookie = `guldala_c=${token}; path=/; max-age=2592000; samesite=lax`;
   }, [token]);
-  const { lines } = linesFromPicks(picks, VARIETIES, data.stock);
+  const { lines } = linesFromPicks(picks, withStock(data.stock), data.stock);
   if (!lines.length) return null;
   // the full price, no «от»: the 100 % discount shows at the checkout once the date allows it (review 12.11.2026, Ц3)
   const q = quote(data, lines, PREPAYMENTS[0], almatyDay(new Date(data.asOf)));
