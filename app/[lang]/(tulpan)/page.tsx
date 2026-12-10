@@ -11,7 +11,7 @@ import { Photo } from "@/components/Photo";
 import { WithTerms } from "@/components/Terms";
 import { ButtonLink, SectionTitle } from "@/components/ui";
 import { SHADE_HEX, SHADES } from "@/content/colors";
-import { CONTACTS, instagramUrl, waLink } from "@/content/site";
+import { CONTACTS, instagramUrl, SITE_URL, waLink } from "@/content/site";
 import { groupPhoto } from "@/content/variety-photos";
 import { getDict, pageMeta } from "@/lib/dict";
 import { tenge } from "@/lib/format";
@@ -259,6 +259,12 @@ async function HomeBody() {
                 <a href={instagramUrl(CONTACTS.instagramTulpan)} {...ext}>
                   <Icon name="instagram" className="size-4 text-accent" /> @{CONTACTS.instagramTulpan}
                 </a>
+              </li>
+              {/* the site's address here too, as in the footer (Nikita's father, 10.12.2026) */}
+              <li>
+                <Link href={href("/")} className={ext.className}>
+                  <Icon name="globe" className="size-4 text-accent" /> {new URL(SITE_URL).host}
+                </Link>
               </li>
               <li className="text-muted">{t.footer.pickup(t.contacts.hours)}</li>
             </ul>
