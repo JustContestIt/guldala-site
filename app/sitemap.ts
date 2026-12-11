@@ -9,6 +9,7 @@ const PATHS = [
   "/tulpan/sorta",
   ...VARIETIES.map((v) => `/tulpan/sorta/${v.slug}`),
   "/tulpan/zakaz",
+  "/korporativnye-bukety",
   "/o-nas",
   "/voprosy",
   "/kontakty",

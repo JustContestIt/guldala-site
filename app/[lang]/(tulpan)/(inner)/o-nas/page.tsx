@@ -1,15 +1,22 @@
+import flowers from "@/assets/about-flowers.jpg";
+import landscape from "@/assets/about-landscape.jpg";
+import cutting from "@/assets/cutting.jpg";
 import greenhouse from "@/assets/greenhouse-wide.jpg";
 import { BackButton } from "@/components/BackButton";
 import rows from "@/assets/greenhouse-rows.jpg";
+import loading from "@/assets/loading.jpg";
 import packs from "@/assets/packs.jpg";
+import planting from "@/assets/planting-trays.jpg";
 import { Photo } from "@/components/Photo";
 import { WithTerms } from "@/components/Terms";
 import { ButtonLink, SectionTitle } from "@/components/ui";
 import { getDict, pageMeta } from "@/lib/dict";
 
-// Photos in the order of t.photos.gallery; the rest are still placeholders. The bulbs-in-soil photo is gone: we grow
-// on hydroponics (review 28.11.2026), the trays on racks stand in until a photo of the planting in trays comes
-const GALLERY = [greenhouse, undefined, packs, undefined];
+// Photos in the order of t.photos.gallery and t.about.directions. about-flowers, about-landscape, cutting, loading and
+// planting-trays are generated pictures (11.12.2026): the client allowed any sample photos until they send real ones
+// (Алиям, 10.12.2026)
+const GALLERY = [greenhouse, cutting, packs, loading];
+const DIRECTIONS = [flowers, landscape];
 
 export async function generateMetadata() {
   const { t } = await getDict();
@@ -25,9 +32,34 @@ export default async function AboutPage() {
           <BackButton href={href("/")} label={t.nav.back} />
           <h1 className="text-3xl sm:text-5xl">{t.about.h1}</h1>
           <p className="mt-3 text-lg text-muted">{t.about.lead}</p>
+          {t.about.text.map((p) => (
+            <p key={p} className="mt-4">
+              {p}
+            </p>
+          ))}
+        </div>
+        <Photo label={t.photos.aboutHero} src={rows} ratio="4/5" priority sizes="(min-width: 768px) 50vw, 100vw" />
+      </div>
+
+      <section className="mt-16">
+        <SectionTitle title={t.about.directionsTitle} />
+        <div className="grid gap-8 md:grid-cols-2">
+          {t.about.directions.map((d, i) => (
+            <article key={d.title}>
+              <Photo label={d.photo} src={DIRECTIONS[i]} ratio="3/2" sizes="(min-width: 768px) 50vw, 100vw" />
+              <h3 className="mt-4 text-xl">{d.title}</h3>
+              <p className="mt-2 text-muted">{d.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-16 grid items-center gap-8 md:grid-cols-2">
+        <div>
+          <h2 className="text-2xl sm:text-3xl">{t.about.tulipTitle}</h2>
           <WithTerms>
             {(x) =>
-              t.about.text(x).map((p) => (
+              t.about.tulipText(x).map((p) => (
                 <p key={p} className="mt-4">
                   {p}
                 </p>
@@ -38,8 +70,8 @@ export default async function AboutPage() {
             {t.home.ctaSorts}
           </ButtonLink>
         </div>
-        <Photo label={t.photos.aboutHero} src={rows} ratio="4/5" priority sizes="(min-width: 768px) 50vw, 100vw" />
-      </div>
+        <Photo label={t.about.planting} src={planting} ratio="3/2" sizes="(min-width: 768px) 50vw, 100vw" />
+      </section>
 
       {/* Sergey's video about the greenhouse: here only, in a built-in player (Nikita's father, 29.11.2026). The file is
           the clip from the chat cut to its square picture; nothing loads until the visitor presses play */}

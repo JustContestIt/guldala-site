@@ -12,6 +12,7 @@ export async function Footer({ botanica = false }: { botanica?: boolean }) {
     : [
         [href("/tulpan"), t.footer.tulpan],
         [href("/tulpan/sorta"), t.nav.sorta],
+        [href("/korporativnye-bukety"), t.nav.bouquets],
         [href("/o-nas"), t.nav.about],
         [href("/kontakty"), t.nav.contacts],
       ];
