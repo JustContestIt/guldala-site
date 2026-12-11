@@ -162,7 +162,8 @@ export function CartLink({ href, label, unit, extra = [] }: { href: string; labe
       className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold ${n > 0 ? "bg-accent text-white hover:bg-accent-dark" : "bg-mint text-accent-dark hover:bg-line"}`}
     >
       <Icon name="bag" />
-      <span className="max-[379px]:sr-only">{label}</span>
+      {/* a filled order on a phone: the number says it, and the Kazakh «Тапсырыс» fits beside RU / KZ (12.12.2026) */}
+      <span className={n > 0 ? "max-sm:sr-only" : "max-[379px]:sr-only"}>{label}</span>
       {n > 0 && (
         <span className="grid h-6 min-w-6 place-items-center rounded-full bg-white px-1.5 text-xs text-accent-dark tabular-nums">
           {n}

@@ -35,7 +35,7 @@ export async function Header({ botanica = false }: { botanica?: boolean }) {
   const wa = waLink(botanica ? t.wa.botanica : t.wa.hello);
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
-      <div className="shell flex h-16 items-center gap-6 xl:gap-8">
+      <div className="shell flex h-16 items-center gap-3 lg:gap-6 xl:gap-8">
         {/* RU · KZ beside the name on a phone, out of the menu (Nikita 12.12.2026); on a computer it stays by WhatsApp */}
         <div className="flex items-center gap-2">
           <Link href={href("/")} className="font-display text-xl font-extrabold tracking-tight">
