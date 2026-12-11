@@ -18,7 +18,7 @@ export function SentNotice({ title, text, ok }: { title: string; text: string; o
       ref={ref}
       aria-labelledby="sent-title"
       onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
-      className="m-auto w-[calc(100%-1.5rem)] max-w-md rounded-3xl bg-white p-6 text-ink shadow-xl backdrop:bg-[#15231b80] sm:p-8"
+      className="pop m-auto w-[calc(100%-1.5rem)] max-w-md rounded-3xl bg-white p-6 text-ink shadow-xl backdrop:bg-[#15231b80] sm:p-8"
     >
       <span aria-hidden="true" className="grid size-12 place-items-center rounded-full bg-mint text-accent">
         <Icon name="check" className="size-6" strokeWidth={2.2} />

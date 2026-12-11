@@ -16,6 +16,9 @@
   --color-warn: #6b4600;
   --color-up-bg: #fbe9ec;
   --color-up: #8e2434;
+  /* stronger than Tailwind's own ease-out: a quick start and a soft landing */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @theme inline {
@@ -45,6 +48,56 @@
 html:has(dialog[open]) {
   overflow: hidden;
   scrollbar-gutter: stable;
+}
+
+/* Windows (a variety, the filters, «Заявка отправлена») fade in slightly grown; on a phone the filters' sheet rises from the
+   bottom. The way out is animated only where a closing window stays on top (Chrome): elsewhere it would drop into the page */
+.pop {
+  --pop-from: scale(0.96);
+  --pop-fade: 0;
+  transition:
+    opacity 0.2s var(--ease-out),
+    transform 0.2s var(--ease-out);
+}
+.pop::backdrop {
+  transition: opacity 0.2s var(--ease-out);
+}
+@starting-style {
+  .pop[open] {
+    opacity: var(--pop-fade);
+    transform: var(--pop-from);
+  }
+  .pop[open]::backdrop {
+    opacity: 0;
+  }
+}
+@supports (overlay: auto) {
+  .pop,
+  .pop::backdrop {
+    transition-property: opacity, transform, overlay, display;
+    transition-behavior: allow-discrete;
+  }
+  .pop:not([open]) {
+    opacity: var(--pop-fade);
+    transform: var(--pop-from);
+  }
+  .pop:not([open])::backdrop {
+    opacity: 0;
+  }
+}
+@media (width < 40rem) {
+  .pop-sheet {
+    --pop-from: translateY(100%);
+    --pop-fade: 1;
+    transition-duration: 0.3s;
+    transition-timing-function: var(--ease-drawer);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pop {
+    --pop-from: none;
+    --pop-fade: 0;
+  }
 }
 
 @layer base {

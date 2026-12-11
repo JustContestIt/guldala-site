@@ -27,7 +27,7 @@ const LABEL = "text-xs font-semibold tracking-wide text-muted uppercase";
 const CHIP =
   "inline-flex items-center gap-2 rounded-full border border-line bg-white text-sm aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white";
 // a literal color: older Safari doesn't pass the theme variables to ::backdrop
-const DIALOG = "bg-white p-0 text-ink shadow-xl backdrop:bg-[#15231b80]";
+const DIALOG = "pop bg-white p-0 text-ink shadow-xl backdrop:bg-[#15231b80]";
 
 // A change starts from the live address, not from this render: two quick taps both count.
 // Next.js picks the new address up in useSearchParams; nothing goes to the server
@@ -101,7 +101,9 @@ export function Catalog({ items, counts, shows, t, colors, types, head, pdf, ord
   const click = (x: CatalogItem) => (e: MouseEvent) => {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !(e.target as Element).closest("a")) return;
     e.preventDefault();
-    setOpen(x);
+    // the window keeps its last variety while it fades out, so the same one again only reopens
+    if (x === open) peek.current?.showModal();
+    else setOpen(x);
   };
 
   // Classic / peony-like: text tabs with a line under the chosen one, the PDF and (wide screen) the view in the same row.
@@ -274,7 +276,7 @@ export function Catalog({ items, counts, shows, t, colors, types, head, pdf, ord
         aria-labelledby="catalog-filters"
         onClick={closeOnBackdrop}
         onClose={filtersClosed}
-        className={`${DIALOG} m-0 mt-auto max-h-[92svh] w-full max-w-none rounded-t-3xl sm:m-auto sm:max-w-md sm:rounded-3xl`}
+        className={`${DIALOG} pop-sheet m-0 mt-auto max-h-[92svh] w-full max-w-none rounded-t-3xl sm:m-auto sm:max-w-md sm:rounded-3xl`}
       >
         <div className="flex max-h-[inherit] flex-col">
           <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-3">
@@ -301,7 +303,6 @@ export function Catalog({ items, counts, shows, t, colors, types, head, pdf, ord
       <dialog
         ref={peek}
         aria-label={open?.name}
-        onClose={() => setOpen(undefined)}
         onClick={closeOnBackdrop}
         className={`${DIALOG} m-auto max-h-[calc(100svh-2rem)] w-[calc(100%-1.5rem)] max-w-lg overflow-hidden rounded-3xl`}
       >

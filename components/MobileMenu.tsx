@@ -28,10 +28,20 @@ export function MobileMenu({
         onClick={() => setOpen(!open)}
         className="grid size-11 place-items-center rounded-xl bg-mint text-accent-dark hover:bg-line"
       >
-        <Icon name={open ? "close" : "menu"} className="size-6" strokeWidth={2.4} />
+        {/* three bars that fold into a cross */}
+        <span aria-hidden="true" className={`${BAR} ${open ? "rotate-45" : "-translate-y-1.5"}`} />
+        <span aria-hidden="true" className={`${BAR} ${open ? "opacity-0" : ""}`} />
+        <span aria-hidden="true" className={`${BAR} ${open ? "-rotate-45" : "translate-y-1.5"}`} />
       </button>
-      {open && (
-        <nav id="mobile-menu" aria-label={labels.menu} className="absolute inset-x-0 top-16 border-b border-line bg-white">
+      {/* Always in the page, so it can slide down from under the header and back; closed, it takes no clicks or focus */}
+      <nav
+        id="mobile-menu"
+        aria-label={labels.menu}
+        className={`absolute inset-x-0 top-16 overflow-hidden transition-[visibility] duration-300 ${open ? "" : "invisible"}`}
+      >
+        <div
+          className={`border-b border-line bg-white transition-[translate,opacity] duration-300 ease-out ${open ? "" : "-translate-y-full motion-reduce:translate-y-0 motion-reduce:opacity-0"}`}
+        >
           <ul className="shell">
             {nav.map(([href, label, icon]) => (
               <li key={href}>
@@ -66,8 +76,11 @@ export function MobileMenu({
               </a>
             )}
           </div>
-        </nav>
-      )}
+        </div>
+      </nav>
     </div>
   );
 }
+
+const BAR =
+  "col-start-1 row-start-1 h-[2.4px] w-4 rounded-full bg-current transition-[translate,rotate,opacity] duration-300 ease-out motion-reduce:transition-none";
