@@ -36,9 +36,13 @@ export async function Header({ botanica = false }: { botanica?: boolean }) {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
       <div className="shell flex h-16 items-center gap-6 xl:gap-8">
-        <Link href={href("/")} className="font-display text-xl font-extrabold tracking-tight">
-          {botanica ? "Guldala Botanica" : "Guldala"}
-        </Link>
+        {/* RU · KZ beside the name on a phone, out of the menu (Nikita 12.12.2026); on a computer it stays by WhatsApp */}
+        <div className="flex items-center gap-2">
+          <Link href={href("/")} className="font-display text-xl font-extrabold tracking-tight">
+            {botanica ? "Guldala Botanica" : "Guldala"}
+          </Link>
+          <LangSwitch lang={lang} label={t.nav.lang} className="lg:hidden" />
+        </div>
         {/* six sections since «Букеты» (11.12.2026): one line each, tighter up to xl, or the Kazakh names wrapped at 1024 px */}
         <nav aria-label={t.nav.main} className="hidden lg:block">
           <ul className="flex gap-4 text-sm xl:gap-6">
@@ -68,8 +72,7 @@ export async function Header({ botanica = false }: { botanica?: boolean }) {
             nav={phoneNav}
             waHref={wa}
             pdf={botanica ? undefined : [CATALOG_PDF, t.nav.catalogPdf]}
-            lang={lang}
-            labels={{ menu: t.nav.menu, open: t.nav.open, close: t.nav.close, lang: t.nav.lang, wa: botanica ? t.wa.button : t.nav.manager }}
+            labels={{ menu: t.nav.menu, open: t.nav.open, close: t.nav.close, wa: botanica ? t.wa.button : t.nav.manager }}
           />
         </div>
       </div>

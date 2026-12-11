@@ -8,7 +8,7 @@ import { SectionTitle } from "@/components/ui";
 import { VarietyCard, VarietyRow } from "@/components/VarietyCard";
 import { VarietyInfo, VarietyPhotos } from "@/components/VarietyInfo";
 import { CATALOG_PDF } from "@/content/site";
-import { groupOf, withStock } from "@/content/varieties";
+import { groupOf, lineOf, withStock } from "@/content/varieties";
 import { photosOf } from "@/content/variety-photos";
 import { getDict, pageMeta } from "@/lib/dict";
 import { isToken } from "@/lib/orders";
@@ -78,8 +78,8 @@ async function Varieties({ searchParams, ...slots }: { searchParams: PageProps<"
   const day = almatyDay(new Date(asOf));
   const all = withStock(stock); // with the varieties the seller added on the CRM's Склад
   const items: CatalogItem[] = all.map((v) => {
-    const line = stock.find((s) => s.color === v.color && s.type === v.type);
-    const p = { v, status: line?.status ?? "none", max: line?.maxPacks ?? 0, limit: limitOf(line, season.packSize), group: groupOf(v, all) };
+    const line = lineOf(v, stock);
+    const p = { v, status: line?.status ?? "none", max: line?.maxPacks ?? 0, limit: limitOf(line, season.packSize), group: groupOf(v, all, stock) };
     const photos = photosOf(v.slug, uploaded);
     const [shade] = v.shades;
     const twoTone = v.shades.length > 1;

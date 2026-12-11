@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { groupOf, shadesOf, slugOf, VARIETIES, withStock } from "../content/varieties";
+import { groupOf, lineOf, shadesOf, slugOf, VARIETIES, withStock } from "../content/varieties";
 import { linesFromPicks } from "./order";
 import { activeFilters, categoryOf, matches, readFilters, writeFilters } from "./catalog";
 
@@ -77,7 +77,7 @@ it("a name the seller adds on the CRM's Склад is a variety of that line and
     ["royal-virgin", "Royal Virgin", "white", "classic"],
     ["belaya-noch", "Белая ночь", "white", "classic"],
   ]);
-  expect(groupOf({ color: "white", type: "classic" }, all)).toEqual(["polar-bear", "mrs-medvedeva", "royal-virgin", "belaya-noch"]);
+  expect(groupOf({ slug: "polar-bear", color: "white", type: "classic" }, all, stock)).toEqual(["polar-bear", "mrs-medvedeva", "royal-virgin", "belaya-noch"]);
   expect(linesFromPicks({ "royal-virgin": 3, "polar-bear": 2 }, all, stock)).toEqual({
     lines: [{ productId: "w", packs: 5 }],
     sorts: [
@@ -85,4 +85,19 @@ it("a name the seller adds on the CRM's Склад is a variety of that line and
       { name: "Royal Virgin", packs: 3 },
     ],
   });
+});
+
+it("a variety the Склад keeps as its own product takes its own stock and its own order line (Nikita 12.12.2026)", () => {
+  const stock = [
+    { productId: "y", color: "yellow" as const, type: "classic" as const, varieties: ["Strong Gold", "Novi Sun"] }, // the old line still lists it
+    { productId: "n", color: "yellow" as const, type: "classic" as const, varieties: ["Novi Sun"] },
+  ];
+  const all = withStock(stock);
+  const of = (slug: string) => lineOf({ slug, color: "yellow", type: "classic" }, stock)?.productId;
+  expect([of("strong-gold"), of("novi-sun"), of("golden-apeldoorn")]).toEqual(["y", "n", "y"]); // a name on no product: the color's first
+  expect(groupOf(all.find((v) => v.slug === "novi-sun")!, all, stock)).toEqual(["novi-sun"]);
+  expect(linesFromPicks({ "strong-gold": 2, "novi-sun": 3 }, all, stock).lines).toEqual([
+    { productId: "y", packs: 2 },
+    { productId: "n", packs: 3 },
+  ]);
 });

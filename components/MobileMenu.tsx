@@ -2,23 +2,19 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { Lang } from "@/lib/i18n";
 import { Icon, type IconName } from "./icons";
-import { LangSwitch } from "./LangSwitch";
 
-type Labels = { menu: string; open: string; close: string; lang: string; wa: string };
+type Labels = { menu: string; open: string; close: string; wa: string };
 
 export function MobileMenu({
   nav,
   waHref,
-  lang,
   labels,
   pdf,
 }: {
   nav: [string, string, IconName?][];
   waHref: string;
   pdf?: [href: string, label: string];
-  lang: Lang;
   labels: Labels;
 }) {
   const [open, setOpen] = useState(false);
@@ -69,9 +65,6 @@ export function MobileMenu({
                 <Icon name="download" /> {pdf[1]}
               </a>
             )}
-            <div className="flex justify-center">
-              <LangSwitch lang={lang} label={labels.lang} />
-            </div>
           </div>
         </nav>
       )}

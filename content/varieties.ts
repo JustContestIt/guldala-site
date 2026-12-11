@@ -1,7 +1,7 @@
 import type { Lang } from "@/lib/i18n";
 import type { ColorId, Shade, TulipType } from "./colors";
 
-// Stock status is not stored here: it comes from the season source by color × type
+// Stock status is not stored here: it comes from the season source, the variety's product (lineOf)
 export type Variety = {
   slug: string;
   name: string;
@@ -86,9 +86,22 @@ export function withStock(stock: { color: ColorId; type: TulipType; varieties?: 
   return extra.length ? [...VARIETIES, ...extra] : VARIETIES;
 }
 
-// Varieties sold as one line (same color × type): they share the stock of that line
-export const groupOf = (x: Pick<Variety, "color" | "type">, all: Variety[] = VARIETIES) =>
-  all.filter((y) => y.color === x.color && y.type === x.type).map((y) => y.slug);
+type Line = { color: ColorId; type: TulipType; varieties?: string[] };
+
+// A variety's product on the CRM's Склад: a color × type may have several, one variety each with its own stock (Nikita
+// 12.12.2026), so a product that lists the name in «Сорта внутри» comes first, the one with the fewest names if the old
+// line still lists it too; else the first of its color × type
+export function lineOf<S extends Line>(v: Pick<Variety, "slug" | "color" | "type">, stock: S[]): S | undefined {
+  const same = stock.filter((s) => s.color === v.color && s.type === v.type);
+  const named = same.filter((s) => s.varieties?.some((n) => slugOf(n) === v.slug));
+  return named.sort((a, b) => a.varieties!.length - b.varieties!.length)[0] ?? same[0];
+}
+
+// Varieties sold from one product: they share its stock
+export function groupOf(x: Pick<Variety, "slug" | "color" | "type">, all: Variety[], stock: Line[]) {
+  const line = lineOf(x, stock);
+  return all.filter((y) => (line ? lineOf(y, stock) === line : y.color === x.color && y.type === x.type)).map((y) => y.slug);
+}
 
 // A line's varieties as catalog filter values: their main shades
 export const shadesOf = (x: Pick<Variety, "color" | "type">) => [

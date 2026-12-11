@@ -41,6 +41,11 @@ async function TulpanBody() {
   const off = season.discount?.pct ?? 0;
   const neg = season.negotiableFrom ?? 0;
   const dbl = season.doublePrice ?? 0;
+  // a color × type may be several products on the Склад, a variety each (12.12.2026): one card for it, with its best stock
+  const RANK = { many: 2, few: 1, none: 0 } as const;
+  const lines = stock
+    .filter((s, i) => stock.findIndex((x) => x.color === s.color && x.type === s.type) === i)
+    .map((s) => ({ ...s, status: stock.filter((x) => x.color === s.color && x.type === s.type).reduce((a, x) => (RANK[x.status] > RANK[a] ? x.status : a), s.status) }));
   // one number per type: «от 320 ₸» for a classic (the grid beside it has the rest), a double's own price
   const tag = (type: TulipType) => {
     const { price, from } = tagPrice(priceGrid, day, type, dbl);
@@ -150,7 +155,7 @@ async function TulpanBody() {
       <section className="shell py-12 md:py-16">
         <SectionTitle title={t.tulpan.colorsTitle} lead={t.tulpan.colorsLead} />
         <ul className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-3">
-          {stock.map((s) => (
+          {lines.map((s) => (
             <li key={s.productId} className="w-[62%] shrink-0 snap-start sm:w-[34%] lg:w-[23%]">
               <Link href={href(`/tulpan/sorta?color=${shadesOf(s).join(",") || s.color}&type=${s.type}`)} className="group block">
                 {/* our own pack photo for red classics; other lines show a variety's field shot (its second photo) */}

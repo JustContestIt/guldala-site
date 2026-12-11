@@ -1,4 +1,5 @@
 import type { ColorId, TulipType } from "../content/colors";
+import { lineOf } from "../content/varieties";
 import { discounted, prepayDiscount, priceOf, pricePerStem } from "./pricing";
 import type { PrepaymentPct, SeasonCurrent, StockItem } from "./season";
 
@@ -82,17 +83,17 @@ export function quote(
 // «Не больше N шт. в одном заказе» for a line the CRM limits, in flowers; undefined = no limit to tell about
 export const limitOf = (s: Pick<StockItem, "limited" | "maxPacks"> | undefined, pack: number) => (s?.limited ? (s.maxPacks ?? 0) * pack : undefined);
 
-// The catalog order: variety slug → packs. The CRM sells color × type, so varieties of one color add up to one line;
-// the variety names reach Tatiana in the order comment as wishes (spec §14).
+// The catalog order: variety slug → packs. The CRM sells products: a variety goes to its own one (lineOf), varieties of one
+// product add up to one line; the variety names reach Tatiana in the order comment (spec §14).
 export type Picks = Record<string, number>;
 type VarietyRef = { slug: string; name: string; color: ColorId; type: TulipType };
 
-export function linesFromPicks(picks: Picks, varieties: VarietyRef[], stock: Pick<StockItem, "productId" | "color" | "type">[]) {
+export function linesFromPicks(picks: Picks, varieties: VarietyRef[], stock: Pick<StockItem, "productId" | "color" | "type" | "varieties">[]) {
   const packs = new Map<string, number>();
   const sorts: { name: string; packs: number }[] = [];
   for (const v of varieties) {
     const n = picks[v.slug];
-    const s = n ? stock.find((x) => x.color === v.color && x.type === v.type) : undefined;
+    const s = n ? lineOf(v, stock) : undefined;
     if (!s) continue;
     packs.set(s.productId, (packs.get(s.productId) ?? 0) + n);
     sorts.push({ name: v.name, packs: n });

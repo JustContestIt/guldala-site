@@ -25,13 +25,14 @@ export async function VarietyCard({ v, status, max, limit, group, photos }: Prop
     // are in the variety's window. Smaller cards show more of the season at once (09.12.2026)
     <article className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
       <div className="relative">
+        {/* square like the photos everywhere: 4:3 cut the buds off on a computer (Nikita 12.12.2026) */}
         <Link href={page} tabIndex={-1} aria-hidden="true">
           <Photo
             label={photo ? v.name : t.photos.varietyCard}
             src={photo}
             swatch={SHADE_HEX[v.shades[0]]}
             sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
-            className="aspect-square rounded-none! sm:aspect-[4/3]"
+            className="aspect-square rounded-none!"
           />
         </Link>
         {/* clients didn't see that a variety has more photos than the one in the card (Artyom 27.11.2026): a green label on the photo */}
