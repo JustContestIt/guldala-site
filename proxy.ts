@@ -17,8 +17,6 @@ export function route(host: string, path: string, botanicaUrl: string): { rewrit
   return { rewrite: `/ru${path === "/" ? "" : path}` };
 }
 
-// shortcut: after visiting /kz pages the client router may guess /o-nas is lang "o-nas" — that prefetch 404s,
-// the click still opens the right page; if it starts to matter, move Russian under /ru as well
 export function proxy(request: NextRequest) {
   const r = route(request.headers.get("host") ?? "", request.nextUrl.pathname, BOTANICA_URL);
   if (!r) return NextResponse.next();
