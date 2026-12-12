@@ -5,6 +5,7 @@ import { BackButton } from "@/components/BackButton";
 import { Icon } from "@/components/icons";
 import { GreenhouseMap } from "@/components/GreenhouseMap";
 import { ClearPicks } from "@/components/Picks";
+import { ShareButton } from "@/components/ShareButton";
 import { ButtonLink } from "@/components/ui";
 import { waLink } from "@/content/site";
 import { getDict } from "@/lib/dict";
@@ -13,7 +14,6 @@ import { getOrder, type OrderStatus } from "@/lib/orders";
 import { payByCard } from "./actions";
 import { Refresh } from "./Refresh";
 import { SentNotice } from "./SentNotice";
-import { ShareButton } from "./ShareButton";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/o/[token]">): Promise<Metadata> {
   const { token } = await params;

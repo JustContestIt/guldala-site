@@ -45,7 +45,9 @@ async function TulpanBody() {
   const RANK = { many: 2, few: 1, none: 0 } as const;
   const lines = stock
     .filter((s, i) => stock.findIndex((x) => x.color === s.color && x.type === s.type) === i)
-    .map((s) => ({ ...s, status: stock.filter((x) => x.color === s.color && x.type === s.type).reduce((a, x) => (RANK[x.status] > RANK[a] ? x.status : a), s.status) }));
+    .map((s) => ({ ...s, status: stock.filter((x) => x.color === s.color && x.type === s.type).reduce((a, x) => (RANK[x.status] > RANK[a] ? x.status : a), s.status) }))
+    // classics first, then doubles, each in the Склад's order: the Склад mixed them (12.12.2026)
+    .sort((a, b) => Number(a.type === "double") - Number(b.type === "double"));
   // one number per type: «от 320 ₸» for a classic (the grid beside it has the rest), a double's own price
   const tag = (type: TulipType) => {
     const { price, from } = tagPrice(priceGrid, day, type, dbl);
@@ -113,7 +115,7 @@ async function TulpanBody() {
                 <caption className="mb-2 text-left font-semibold">{dbl > 0 ? t.tulpan.gridCaptionClassic : t.tulpan.gridCaption}</caption>
                 <thead className="text-muted">
                   <tr>
-                    <th scope="col" className="py-2 text-left font-normal">{t.tulpan.gridOrder}</th>
+                    <th scope="col" className="py-2 pl-2 text-left font-normal">{t.tulpan.gridOrder}</th>
                     <th scope="col" className="py-2 pr-2 font-normal whitespace-nowrap">{t.tulpan.gridPrice}</th>
                     {off > 0 && <th scope="col" className="py-2 pr-2 font-normal whitespace-nowrap">{t.tulpan.gridDiscount(off)}</th>}
                   </tr>
@@ -154,20 +156,23 @@ async function TulpanBody() {
 
       <section className="shell py-12 md:py-16">
         <SectionTitle title={t.tulpan.colorsTitle} lead={t.tulpan.colorsLead} />
-        <ul className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-3">
+        {/* swipe on phones and tablets; on a computer all colours at once, five a row: a mouse can't swipe (12.12.2026) */}
+        <ul className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-3 lg:grid lg:grid-cols-5 lg:gap-y-8 lg:overflow-visible">
           {lines.map((s) => (
-            <li key={s.productId} className="w-[62%] shrink-0 snap-start sm:w-[34%] lg:w-[23%]">
-              <Link href={href(`/tulpan/sorta?color=${shadesOf(s).join(",") || s.color}&type=${s.type}`)} className="group block">
+            <li key={s.productId} className="w-[62%] shrink-0 snap-start sm:w-[34%] lg:w-auto">
+              <Link href={href(`/tulpan/sorta?color=${shadesOf(s).join(",") || s.color}&type=${s.type}`)} className="group flex h-full flex-col">
                 {/* our own pack photo for red classics; other lines show a variety's field shot (its second photo) */}
                 <Photo
                   label={t.photos.pack(t.product(s.color, s.type))}
                   src={s.color === "red" && s.type === "classic" ? packs : groupPhoto((v) => v.color === s.color && v.type === s.type, 1)}
                   ratio="4/5"
                   swatch={COLOR_HEX[s.color]}
-                  sizes="(min-width: 1024px) 23vw, (min-width: 640px) 34vw, 62vw"
+                  sizes="(min-width: 1024px) 18vw, (min-width: 640px) 34vw, 62vw"
                 />
                 <span className="mt-3 block font-semibold group-hover:text-accent">{t.product(s.color, s.type)}</span>
-                <span className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
+                {/* in the computer's grid at the card's bottom: a two-line name doesn't push its row's labels out of line.
+                    Not in the phone's strip: it stretches every card to the tallest one */}
+                <span className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted lg:mt-auto lg:pt-1">
                   <StockBadge status={s.status} t={t.stock} /> {t.pricePerStem(tag(s.type))}
                 </span>
               </Link>

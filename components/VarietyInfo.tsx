@@ -11,6 +11,7 @@ import { Gallery } from "./Gallery";
 import { Icon } from "./icons";
 import { Photo } from "./Photo";
 import { PickStepper } from "./Picks";
+import { ShareButton } from "./ShareButton";
 import { ButtonLink, ColorDot, StockBadge } from "./ui";
 
 // The variety's photos with the credit under them (or a placeholder): in the catalog's window and on its page
@@ -33,7 +34,7 @@ export async function VarietyPhotos({ v, photos, ratio, sizes, priority, classNa
 // Everything under a variety's name: on its page and in the catalog's window. price, from: the tag of lib/pricing.ts tagPrice (a classic's
 // «от» lowest price, a double's own); limit: the CRM's cap per order for the variety's line, in flowers
 export async function VarietyInfo({ v, status, max, limit, group, price, from }: { v: Variety; status: StockStatus; max: number; limit?: number; group: string[]; price: number; from: boolean }) {
-  const { t, lang } = await getDict();
+  const { t, lang, href } = await getDict();
   const [shade] = v.shades;
   const rows: [string, ReactNode][] = [
     [t.variety.color, [t.colors[shade], v.shades.length > 1 && t.sorta.ui.twoTone.toLocaleLowerCase(t.locale)].filter(Boolean).join(", ")],
@@ -72,6 +73,8 @@ export async function VarietyInfo({ v, status, max, limit, group, price, from }:
         <ButtonLink href={waLink(t.wa.variety(t.product(v.color, v.type)))} variant="secondary">
           <Icon name="whatsapp" /> {t.variety.ask}
         </ButtonLink>
+        {/* the variety's own page even from the catalog's window: there is no other way to it (Nikita 13.12.2026) */}
+        <ShareButton label={t.variety.share} copied={t.variety.copied} title={t.meta.variety(v.name, t.product(v.color, v.type))} url={href(`/tulpan/sorta/${v.slug}`)} />
       </div>
     </>
   );

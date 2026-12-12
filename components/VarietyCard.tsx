@@ -60,16 +60,12 @@ export async function VarietyCard({ v, status, max, limit, group, photos }: Prop
           </p>
         )}
         <p className="mt-2 line-clamp-2 text-sm text-muted max-sm:hidden">{v.description[lang]}</p>
-        {/* only the stock that says something: «В наличии» stood on 21 cards of 28 (Nikita 12.12.2026). Right above the button,
-            so the labels of one row stand on one line however long the descriptions are */}
+        {/* right above the button, so the labels of one row stand on one line however long the descriptions are (12.12.2026);
+            «В наличии» too: taken off 12.12, back by Nikita's word 13.12 */}
         <div className="mt-auto pt-3 sm:pt-4">
-          {status === "many" ? (
-            <span className="sr-only">{t.stock.many}</span>
-          ) : (
-            <p className="mb-2">
-              <StockBadge status={status} t={t.stock} />
-            </p>
-          )}
+          <p className="mb-2">
+            <StockBadge status={status} t={t.stock} />
+          </p>
           {status !== "none" && <PickStepper slug={v.slug} group={group} max={max} limit={limit} label={v.name} t={t.calc} />}
         </div>
       </div>
@@ -98,7 +94,7 @@ export async function VarietyRow({ v, status, max, limit, group, photos: [photo]
       </div>
       {/* at the right edge, so the button stands in one place with or without a label beside it */}
       <div className="flex w-full items-center justify-between gap-3 sm:ml-auto sm:w-auto">
-        {status === "many" ? <span className="sr-only">{t.stock.many}</span> : <StockBadge status={status} t={t.stock} />}
+        <StockBadge status={status} t={t.stock} />
         {status !== "none" && (
           <div className="ml-auto w-40 shrink-0">
             <PickStepper slug={v.slug} group={group} max={max} limit={limit} label={v.name} t={t.calc} />
