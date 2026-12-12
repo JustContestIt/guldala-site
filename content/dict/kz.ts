@@ -113,7 +113,7 @@ export const kz: Dict = {
   colors: COLORS,
   types: { classic: "Классикалық", double: "Пион тәрізді (қос күлтелі)" },
   product: (c: ColorId, type: TulipType) => (type === "double" ? `${COLORS[c]}, пион тәрізді (қос күлтелі)` : COLORS[c]),
-  stock: { label: "Қолда", many: "көп", few: "аз", none: "жоқ" },
+  stock: { many: "Қолда бар", few: "Саны шектеулі", none: "Қолда жоқ" },
   photo: { aria: "Фото орны", tag: "ФОТО" },
   // «-ден» made the big prices overflow on a phone (Nikita, 26.10.2026)
   pricePerStem: (p: string) => `данасы ${p}`,

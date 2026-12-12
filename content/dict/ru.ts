@@ -106,7 +106,7 @@ export const ru = {
   colors: COLORS,
   types: { classic: "Классические", double: "Пионовидные (махровые)" },
   product: (c: ColorId, type: TulipType) => (type === "double" ? `${COLORS[c]} пионовидные (махровые)` : COLORS[c]),
-  stock: { label: "Наличие", many: "много", few: "мало", none: "нет" },
+  stock: { many: "В наличии", few: "Ограниченное количество", none: "Нет в наличии" }, // by free stems in the CRM: >2 000, one pack to 2 000, less (client 12.12.2026)
   photo: { aria: "Место для фото", tag: "ФОТО" },
   pricePerStem: (p: string) => `${p}/шт`,
   // the 100 % prepayment discount (review 12.11.2026, Ц4); worded on the server, the checkout gets plain strings
