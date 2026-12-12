@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { SHADE_HEX, SHADES, TULIP_TYPES } from "@/content/colors";
 import type { Dict } from "@/content/dict/ru";
 import { activeFilters, categoryOf, matches, readFilters, writeFilters, type Facets, type Filters } from "@/lib/catalog";
@@ -74,10 +75,6 @@ export function Catalog({ items, counts, shows, t, colors, types, head, pdf, ord
   const shown = items.filter((x) => matches(x, { ...f, type }));
   const active = activeFilters({ ...f, q: "" }); // the badge counts what is behind the button; the search is out in the bar
 
-  useEffect(() => {
-    if (open) peek.current?.showModal();
-  }, [open]);
-
   // The search box isn't bound to the address while typing (the address catches up a moment later), so it follows the
   // address only when someone else changed it: the header's «Сорта» link, «Сбросить»
   useEffect(() => {
@@ -101,9 +98,11 @@ export function Catalog({ items, counts, shows, t, colors, types, head, pdf, ord
   const click = (x: CatalogItem) => (e: MouseEvent) => {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !(e.target as Element).closest("a")) return;
     e.preventDefault();
-    // the window keeps its last variety while it fades out, so the same one again only reopens
-    if (x === open) peek.current?.showModal();
-    else setOpen(x);
+    // The variety goes into the window first, then it opens. Not from an Effect on `open`: with cacheComponents a page left
+    // for another one is kept hidden (Activity), its Effects run again when it comes back and reopened the last variety.
+    // The window keeps its last variety while it fades out, so the same one again only reopens
+    flushSync(() => setOpen(x));
+    peek.current?.showModal();
   };
 
   // Classic / peony-like: text tabs with a line under the chosen one, the PDF and (wide screen) the view in the same row.

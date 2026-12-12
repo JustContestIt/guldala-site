@@ -7,8 +7,11 @@ import { Icon } from "@/components/icons";
 // ?new=1 leaves the address, so a reload or a shared link neither shows this again nor empties a basket
 export function SentNotice({ title, text, ok }: { title: string; text: string; ok: string }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const shown = useRef(false); // the page kept hidden (cacheComponents' Activity) runs Effects again when it comes back
   useEffect(() => {
-    if (!ref.current?.open) ref.current?.showModal();
+    if (shown.current) return;
+    shown.current = true;
+    ref.current?.showModal();
     const url = new URL(location.href);
     url.searchParams.delete("new");
     history.replaceState(history.state, "", url);
