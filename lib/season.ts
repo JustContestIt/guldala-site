@@ -45,7 +45,6 @@ export type SeasonCurrent = {
   asOf: string;
   priceGrid: PriceRow[];
   stock: StockItem[];
-  photos?: Record<string, string[]>; // variety slug → its photos uploaded on the CRM's Склад: content/variety-photos.ts photosOf
 };
 
 // The CRM's answer, at most 60 s old (spec §14); submitOrder drops it with updateTag("season")

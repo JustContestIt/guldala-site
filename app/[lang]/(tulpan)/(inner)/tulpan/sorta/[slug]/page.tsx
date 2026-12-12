@@ -38,7 +38,7 @@ export default async function VarietyPage({ params }: PageProps<"/[lang]/tulpan/
 // the CRM's Склад (Nikita 10.12.2026)
 async function VarietyBody({ slug }: { slug: string }) {
   const { t, href } = await getDict();
-  const { season, asOf, priceGrid, stock, photos } = await getSeason();
+  const { season, asOf, priceGrid, stock } = await getSeason();
   const all = withStock(stock);
   const v = all.find((x) => x.slug === slug);
   if (!v) notFound();
@@ -63,7 +63,7 @@ async function VarietyBody({ slug }: { slug: string }) {
 
       <div className="mt-4 grid gap-8 lg:grid-cols-[1.3fr_1fr]">
         <div className="self-start">
-          <VarietyPhotos v={v} photos={photosOf(v.slug, photos)} priority ratio="1/1" sizes="(min-width: 1024px) 55vw, 100vw" className="max-sm:aspect-[4/3]!" />
+          <VarietyPhotos v={v} photos={photosOf(v.slug)} priority ratio="1/1" sizes="(min-width: 1024px) 55vw, 100vw" className="max-sm:aspect-[4/3]!" />
         </div>
 
         <div className="self-start lg:sticky lg:top-24">
@@ -78,7 +78,7 @@ async function VarietyBody({ slug }: { slug: string }) {
           <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
             {similar.map((x) => (
               <li key={x.slug}>
-                <VarietyCard v={x} status={statusOf(x)} max={line(x)?.maxPacks ?? 0} limit={limitOf(line(x), season.packSize)} group={groupOf(x, all, stock)} photos={photosOf(x.slug, photos)} />
+                <VarietyCard v={x} status={statusOf(x)} max={line(x)?.maxPacks ?? 0} limit={limitOf(line(x), season.packSize)} group={groupOf(x, all, stock)} photos={photosOf(x.slug)} />
               </li>
             ))}
           </ul>

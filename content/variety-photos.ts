@@ -111,11 +111,8 @@ export const VARIETY_PHOTOS: Record<string, StaticImageData[]> = {
   "tresor": [tresor1, tresor2, tresor3],
 };
 
-// A variety's photos: the ones uploaded on the CRM's Склад (SeasonCurrent.photos, served by app/media) when there are any,
-// otherwise the ones built into the site. An uploaded photo has no blur preview, and its real size is unknown: every
-// place crops a photo into its own box (object-cover), so the size here is only a stand-in.
-export const photosOf = (slug: string, crm: Record<string, string[]> = {}): StaticImageData[] =>
-  crm[slug]?.length ? crm[slug].map((file) => ({ src: `/media/${slug}/${file}`, width: 1200, height: 1200 })) : (VARIETY_PHOTOS[slug] ?? []);
+// A variety's photos built into the site (uploading them on the CRM's Склад was taken out, Nikita 12.12.2026)
+export const photosOf = (slug: string): StaticImageData[] => VARIETY_PHOTOS[slug] ?? [];
 
 // A variety's photo for a whole group (a color tile, a stock line): the first matching variety that has photos
 export const groupPhoto = (match: (v: Variety) => boolean, n = 0) => {

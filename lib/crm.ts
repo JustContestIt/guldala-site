@@ -24,5 +24,3 @@ export async function crmPost<T>(path: string, body: unknown, ip?: string | null
   return { ok: false, error: error ?? `CRM ${res.status}` };
 }
 
-// A variety's photo uploaded on the CRM's Склад: public there (no secret), but the CRM is not on the site's address
-export const crmPhoto = (slug: string, file: string) => fetch(`${base()}/media/${slug}/${file}`);

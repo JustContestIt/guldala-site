@@ -74,13 +74,13 @@ async function Varieties({ searchParams, ...slots }: { searchParams: PageProps<"
   const { t, href } = await getDict();
   const sp = await searchParams;
   const token = typeof sp.c === "string" && isToken(sp.c) ? sp.c : undefined;
-  const { season, asOf, priceGrid, stock, photos: uploaded } = await getSeason();
+  const { season, asOf, priceGrid, stock } = await getSeason();
   const day = almatyDay(new Date(asOf));
   const all = withStock(stock); // with the varieties the seller added on the CRM's Склад
   const items: CatalogItem[] = all.map((v) => {
     const line = lineOf(v, stock);
     const p = { v, status: line?.status ?? "none", max: line?.maxPacks ?? 0, limit: limitOf(line, season.packSize), group: groupOf(v, all, stock) };
-    const photos = photosOf(v.slug, uploaded);
+    const photos = photosOf(v.slug);
     const [shade] = v.shades;
     const twoTone = v.shades.length > 1;
     return {
