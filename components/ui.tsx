@@ -5,16 +5,21 @@ import type { StockStatus } from "@/lib/season";
 
 // Client-safe building blocks: no dictionary lookups here, texts come in as props
 
-const STOCK: Record<StockStatus, string> = {
-  many: "bg-mint text-accent-dark",
-  few: "bg-warn-bg text-warn",
-  none: "bg-surface text-muted",
+// [dot, chip]: a traffic-light dot like IKEA's and Shopify's stock lines, on a light chip
+const STOCK: Record<StockStatus, [string, string]> = {
+  many: ["bg-accent", "bg-mint/70 text-accent-dark"],
+  few: ["bg-[#e0a100]", "bg-warn-bg text-warn"],
+  none: ["bg-muted/40", "bg-surface text-muted"],
 };
 
-export function StockBadge({ status, t, className = "" }: { status: StockStatus; t: Dict["stock"]; className?: string }) {
+export function StockBadge({ status, t, className = "text-sm" }: { status: StockStatus; t: Dict["stock"]; className?: string }) {
+  const [dot, text] = STOCK[status];
   return (
-    // a size up: the stock has to read at a glance in the catalog (review 12.11.2026, С4)
-    <span className={`inline-flex rounded-full px-3.5 py-1.5 text-base font-semibold ${STOCK[status]} ${className}`}>
+    // a small square-ish chip with a dot, not the big round pill: that one looked like a button beside «+ В заказ» and
+    // «Ограниченное количество» broke into a two-line blob on a phone; the bare dot got lost under the description
+    // (Nikita 12.12.2026, variant B). The dot sits on the first line when the words wrap
+    <span className={`inline-flex items-start gap-2 rounded-lg px-2.5 py-1 leading-snug font-semibold ${text} ${className}`}>
+      <span aria-hidden="true" className={`mt-[0.4em] size-[0.6em] shrink-0 rounded-full ${dot}`} />
       {t[status]}
     </span>
   );

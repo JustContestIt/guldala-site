@@ -61,7 +61,7 @@ export async function VarietyCard({ v, status, max, limit, group, photos }: Prop
         )}
         <p className="mt-2 line-clamp-2 text-sm text-muted max-sm:hidden">{v.description[lang]}</p>
         <div className="mt-2 sm:mt-3">
-          <StockBadge status={status} t={t.stock} className="max-sm:px-2.5 max-sm:py-1 max-sm:text-xs" />
+          <StockBadge status={status} t={t.stock} />
         </div>
         {status !== "none" && (
           <div className="mt-auto pt-3 sm:pt-4">

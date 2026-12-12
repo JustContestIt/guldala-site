@@ -45,7 +45,7 @@ export async function VarietyInfo({ v, status, max, limit, group, price, from }:
         <ColorDot hex={SHADE_HEX[shade]} className="size-4" /> {t.colors[shade]} · {t.types[v.type].toLocaleLowerCase(t.locale)}
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <StockBadge status={status} t={t.stock} />
+        <StockBadge status={status} t={t.stock} className="text-base" />
         <span className="text-sm">{t.variety.priceToday(from ? t.home.priceFromValue(tenge(price)) : tenge(price))}</span>
       </div>
 
