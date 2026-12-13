@@ -18,8 +18,16 @@ export function loadMetrika() {
   w.ym.l = Date.now();
   const s = document.createElement("script");
   s.async = true;
-  s.src = "https://mc.yandex.ru/metrika/tag.js";
+  s.src = `https://mc.yandex.ru/metrika/tag.js?id=${YM_ID}`; // with ssr:true Yandex builds tag.js for this counter's settings
   document.head.append(s);
-  // Webvisor keeps form fields hidden unless the counter's settings say otherwise
-  ym("init", { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: true });
+  // Webvisor shows typed phone/name/ИИН as stars only with «Записывать все поля» off in the counter's Webvisor settings
+  ym("init", {
+    ssr: true,
+    webvisor: true,
+    clickmap: true,
+    referrer: document.referrer,
+    url: location.href,
+    accurateTrackBounce: true,
+    trackLinks: true,
+  });
 }

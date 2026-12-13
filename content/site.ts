@@ -16,7 +16,7 @@ export const GEO = { latitude: 43.353729, longitude: 77.078248 };
 const ll = `${GEO.longitude},${GEO.latitude}`; // longitude first, as Yandex wants
 
 // Yandex Metrica counter number (metrika.yandex.ru, the client's account); 0 = no counter on the site
-export const YM_ID = 0;
+export const YM_ID = 115062964;
 
 export const MAP = {
   gis: "https://go.2gis.com/OhBXy",
