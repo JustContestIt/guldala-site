@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Icon } from "@/components/icons";
+import { ym } from "@/lib/metrika";
 
 // Right after the checkout (?new=1): the letter about the request has gone to the client's e-mail (13.11.2026).
 // ?new=1 leaves the address, so a reload or a shared link neither shows this again nor empties a basket
@@ -12,6 +13,7 @@ export function SentNotice({ title, text, ok }: { title: string; text: string; o
     if (shown.current) return;
     shown.current = true;
     ref.current?.showModal();
+    ym("reachGoal", "order"); // the site's request is in: Metrica's goal «order» (a JavaScript event)
     const url = new URL(location.href);
     url.searchParams.delete("new");
     history.replaceState(history.state, "", url);

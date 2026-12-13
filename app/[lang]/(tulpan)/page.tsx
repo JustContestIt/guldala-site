@@ -5,13 +5,14 @@ import rows from "@/assets/greenhouse-rows.jpg";
 import greenhouse from "@/assets/greenhouse-wide.jpg";
 import { Faq } from "@/components/Faq";
 import { GreenhouseMap } from "@/components/GreenhouseMap";
+import { JsonLd } from "@/components/JsonLd";
 import { Icon, type IconName } from "@/components/icons";
 import { OrderSteps } from "@/components/OrderSteps";
 import { Photo } from "@/components/Photo";
 import { WithTerms } from "@/components/Terms";
 import { ButtonLink, SectionTitle } from "@/components/ui";
 import { SHADE_HEX, SHADES } from "@/content/colors";
-import { CONTACTS, instagramUrl, SITE_URL, waLink } from "@/content/site";
+import { CONTACTS, GEO, instagramUrl, MAP, SITE_URL, waLink } from "@/content/site";
 import { groupPhoto } from "@/content/variety-photos";
 import { getDict, pageMeta } from "@/lib/dict";
 import { tenge } from "@/lib/format";
@@ -25,7 +26,8 @@ const chip = "rounded-full border border-line px-4 py-2 text-sm";
 
 export async function generateMetadata() {
   const { t } = await getDict();
-  return pageMeta("/", t.meta.site, t.meta.siteDesc);
+  // t.meta.site already ends with the name: without `absolute` the layout's template added « · Guldala» once more
+  return { ...(await pageMeta("/", t.meta.site, t.meta.siteDesc)), title: { absolute: t.meta.site } };
 }
 
 export default function Home() {
@@ -52,6 +54,20 @@ async function HomeBody() {
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@type": "WholesaleStore",
+          name: "Guldala",
+          description: t.meta.siteDesc,
+          url: SITE_URL,
+          image: SITE_URL + greenhouse.src,
+          telephone: CONTACTS.phone,
+          address: { "@type": "PostalAddress", streetAddress: "ул. Мамыр, 1", addressLocality: "с. Бесагаш", addressRegion: "Алматинская область", addressCountry: "KZ" },
+          geo: { "@type": "GeoCoordinates", ...GEO },
+          hasMap: MAP.gis,
+          sameAs: [instagramUrl(CONTACTS.instagramTulpan)],
+        }}
+      />
       <section className="relative">
         {/* on a phone the card covers most of it, so the photo is zoomed 1.5× towards the tulip rows: drawn ~4.5 screens wide */}
         <Photo

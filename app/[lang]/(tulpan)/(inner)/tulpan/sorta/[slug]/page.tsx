@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BackButton } from "@/components/BackButton";
+import { JsonLd } from "@/components/JsonLd";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,6 +8,7 @@ import { OrderBar } from "@/components/Picks";
 import { VarietyCard } from "@/components/VarietyCard";
 import { VarietyInfo, VarietyPhotos } from "@/components/VarietyInfo";
 import { groupOf, lineOf, VARIETIES, withStock, type Variety } from "@/content/varieties";
+import { SITE_URL } from "@/content/site";
 import { photosOf } from "@/content/variety-photos";
 import { getDict, pageMeta } from "@/lib/dict";
 import { limitOf } from "@/lib/order";
@@ -37,7 +39,7 @@ export default async function VarietyPage({ params }: PageProps<"/[lang]/tulpan/
 // The variety is looked up with the season at hand: a slug not in content/varieties.ts may be one the seller added on
 // the CRM's Склад (Nikita 10.12.2026)
 async function VarietyBody({ slug }: { slug: string }) {
-  const { t, href } = await getDict();
+  const { lang, t, href } = await getDict();
   const { season, asOf, priceGrid, stock } = await getSeason();
   const all = withStock(stock);
   const v = all.find((x) => x.slug === slug);
@@ -48,9 +50,21 @@ async function VarietyBody({ slug }: { slug: string }) {
     .filter((x) => x.slug !== v.slug && x.color === v.color)
     .concat(all.filter((x) => x.slug !== v.slug && x.color !== v.color && x.type === v.type))
     .slice(0, 4);
+  // for search engines: the price per flower the order starts from («от» when a bigger order pays less) and the stock
+  const tag = tagPrice(priceGrid, almatyDay(new Date(asOf)), v.type, season.doublePrice);
+  const offer = { priceCurrency: "KZT", url: SITE_URL + href(`/tulpan/sorta/${v.slug}`), availability: `https://schema.org/${{ many: "InStock", few: "LimitedAvailability", none: "OutOfStock" }[statusOf(v)]}` };
 
   return (
     <div className="shell pt-2 pb-28 xl:pt-6">
+      <JsonLd
+        data={{
+          "@type": "Product",
+          name: `${v.name}, ${t.product(v.color, v.type).toLowerCase()}`,
+          description: v.description[lang],
+          image: photosOf(v.slug).map((p) => SITE_URL + p.src),
+          ...(tag.price > 0 && { offers: tag.from ? { "@type": "AggregateOffer", lowPrice: tag.price, ...offer } : { "@type": "Offer", price: tag.price, ...offer } }),
+        }}
+      />
       {/* up to xl the crumbs stand beside «Назад», which floats at the page's corner */}
       <div className="flex min-h-11 items-center max-xl:pl-14">
         <BackButton href={href("/tulpan/sorta")} label={t.nav.back} />

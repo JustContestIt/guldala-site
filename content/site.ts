@@ -11,8 +11,13 @@ export const CONTACTS = {
   instagramBotanica: "guldala.botanica",
 };
 
-// The greenhouse, ул. Мамыр, 1, с. Бесагаш: its point from 2GIS (Nikita, 25.10.2026), longitude first as Yandex wants
-const ll = "77.078248,43.353729";
+// The greenhouse, ул. Мамыр, 1, с. Бесагаш: its point from 2GIS (Nikita, 25.10.2026)
+export const GEO = { latitude: 43.353729, longitude: 77.078248 };
+const ll = `${GEO.longitude},${GEO.latitude}`; // longitude first, as Yandex wants
+
+// Yandex Metrica counter number (metrika.yandex.ru, the client's account); 0 = no counter on the site
+export const YM_ID = 0;
+
 export const MAP = {
   gis: "https://go.2gis.com/OhBXy",
   yandex: `https://yandex.kz/maps/?ll=${ll}&z=16&pt=${ll}`,
