@@ -254,12 +254,14 @@ export function OrderBar({
   if (!lines.length) return null;
   // the full price, no «от»: the 100 % discount shows at the checkout once the date allows it (review 12.11.2026, Ц3)
   const q = quote(data, lines, PREPAYMENTS[0], almatyDay(new Date(data.asOf)));
-  const warn = q.missingStems || q.negotiable;
+  const warn = q.white || q.missingStems || q.negotiable;
   const sum = (
     <>
       <p className="font-semibold">{fmt(t.packs, { n: q.stems / data.season.packSize, stems: q.stems })}</p>
       <p className={inline ? (warn ? "text-[#ffd98a]" : "text-white/75") : warn ? "text-warn lg:text-[#ffd98a]" : "text-muted lg:text-white/75"}>
-        {q.missingStems
+        {q.white
+          ? fmt(t.white, { pct: q.white.pct })
+          : q.missingStems
           ? fmt(t.toMin, { n: q.missingStems, min: data.season.minStems })
           : q.negotiable
             ? fmt(t.negotiable, { n: num(data.season.negotiableFrom) })
