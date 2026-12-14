@@ -42,7 +42,7 @@ export const ru = {
     },
     sorta: {
       title: "Голландские сорта тюльпанов оптом, сезон 2027",
-      description: "Каталог голландских сортов тюльпанов: классические и пионовидные махровые, семь цветов, наличие на сегодня. Соберите оптовый заказ по фото.",
+      description: "Каталог голландских сортов тюльпанов: классические и пионовидные, семь цветов, наличие на сегодня. Соберите оптовый заказ по фото.",
     },
     variety: (name: string, label: string) => `${name}: ${label.toLowerCase()} тюльпаны оптом`,
     zakaz: {
@@ -104,8 +104,8 @@ export const ru = {
   },
 
   colors: COLORS,
-  types: { classic: "Классические", double: "Пионовидные (махровые)" },
-  product: (c: ColorId, type: TulipType) => (type === "double" ? `${COLORS[c]} пионовидные (махровые)` : COLORS[c]),
+  types: { classic: "Классические", double: "Пионовидные" },
+  product: (c: ColorId, type: TulipType) => (type === "double" ? `${COLORS[c]} пионовидные` : COLORS[c]),
   stock: { many: "В наличии", few: "Ограниченное количество", none: "Нет в наличии" }, // by free stems in the CRM: >2 000, one pack to 2 000, less (client 12.12.2026)
   photo: { aria: "Место для фото", tag: "ФОТО" },
   pricePerStem: (p: string) => `${p}/шт`,
@@ -125,7 +125,7 @@ export const ru = {
   photos: {
     homeHero: "Ряды тюльпанов в теплице Guldala",
     colorCloseup: (label: string) => `${label.toLowerCase()} тюльпаны крупно`,
-    doublesCloseup: "пионовидные махровые тюльпаны крупно",
+    doublesCloseup: "пионовидные тюльпаны крупно",
     tulpanHero: "Тюльпаны в ящиках по сортам, теплица Guldala",
     pack: (label: string) => `${label.toLowerCase()}, пачка`,
     greenhouse: "Ряды тюльпанов в теплице в Бесагаше",
@@ -158,7 +158,7 @@ export const ru = {
     ctaPricesShort: "Смотреть цены",
     whyTitle: "Почему берут у нас",
     why: (x: Terms) => [
-      { title: "Голландские луковицы высокого качества", text: "Выращиваем тюльпаны из голландских луковиц калибра 12+. Широкий ассортимент классических и пионовидных (махровых) сортов с крупными бутонами, насыщенными оттенками и привлекательным товарным видом." },
+      { title: "Голландские луковицы высокого качества", text: "Выращиваем тюльпаны из голландских луковиц калибра 12+. Широкий ассортимент классических и пионовидных сортов с крупными бутонами, насыщенными оттенками и привлекательным товарным видом." },
       { title: "Растут рядом с Алматы", text: "Без длительной транспортировки из Европы. Выращиваем тюльпаны в Бесагаше и передаём вам свежие цветы напрямую из теплицы." },
       { title: "Больше заказ, ниже цена", text: `Опт ${from(x.min)}. В каждой пачке ${x.pack} ${plural(x.pack, "тюльпан", "тюльпана", "тюльпанов")}, минимальный заказ ${packsOf(minPacks(x))}. Можно комбинировать разные цвета и сорта. Чем больше объём заказа, тем выгоднее цена.` },
       // instead of «Опт от 150 штук», which repeated the card above; the text is Алиям's (09.12.2026)
@@ -168,7 +168,7 @@ export const ru = {
     ],
     colorsTitle: "Цвета сезона",
     colorsLead: "Выберите цвет, чтобы посмотреть сорта с фото и описанием.",
-    doubles: "Пионовидные (махровые)",
+    doubles: "Пионовидные",
     // hydroponics and the five-layer boxes (review 28.11.2026); icons in the home page's CRAFT_ICONS
     craftTitle: "Как выращиваем и упаковываем",
     craft: [
@@ -228,17 +228,17 @@ export const ru = {
     priceTitle: (date: string) => `Цена сегодня, ${date}`,
     perStem: "за штуку",
     perStemClassic: "классические, цена за штуку зависит от объёма заказа",
-    perStemDouble: "пионовидные (махровые), одна цена при любом объёме",
+    perStemDouble: "пионовидные, одна цена при любом объёме",
     priceNote: (pct: number, days: number) =>
       `${pct > 0 ? `За 100 % предоплату скидка ${pct} %, если до вывоза ${days} ${plural(days, "день", "дня", "дней")} и больше. ` : ""}Цена фиксируется в день, когда мы подтверждаем бронь.`,
     calcCta: "Выбрать сорта и заказать",
     gridTitle: "Цена по объёму заказа",
     gridPrice: "Цена",
     gridDiscount: (pct: number) => `100 %: −${pct} %`,
-    gridCaption: "Классические и пионовидные (махровые), ₸ за штуку",
+    gridCaption: "Классические и пионовидные, ₸ за штуку",
     // the season has the doubles' own price (the December price list, 09.12.2026)
     gridCaptionClassic: "Классические, ₸ за штуку",
-    gridDoubles: "Пионовидные (махровые), ₸ за штуку",
+    gridDoubles: "Пионовидные, ₸ за штуку",
     gridNote: "Цена классических зависит от объёма всего заказа, пионовидные тоже входят в этот объём. У пионовидных цена одна при любом объёме, их можно заказать и без классических.",
     gridOrder: "Заказ",
     gridRange: (from: string, to: string | null) => (to ? `${from}–${to} шт` : `от ${from} шт`),
@@ -329,6 +329,15 @@ export const ru = {
     count: "{label}: сколько пачек",
     addMore: "Добавить ещё сорта",
     toCatalog: "Выбрать сорта",
+    // the price ladder in a variety's card and at the checkout (14.12.2026)
+    ladder: {
+      title: "Цена за штуку по объёму заказа",
+      range: "{from}–{to} шт",
+      from: "от {from} шт",
+      negotiable: "договорная",
+      you: "ваш заказ",
+      next: "Ещё {n} шт — и цена {price} за штуку",
+    },
     bar: { packs: "{n} пач. · {stems} шт", sum: "{sum}", toMin: "до минимума ещё {n} шт", white: "белые — только с другими цветами, до {pct} % заказа", negotiable: "от {n} шт цена договорная", checkout: "Оформить бронь / заказ" },
     pickupTitle: "Получение",
     date: "Дата вывоза",

@@ -6,11 +6,14 @@ import { VARIETY_PHOTOS } from "@/content/variety-photos";
 import type { Variety } from "@/content/varieties";
 import { getDict } from "@/lib/dict";
 import { tenge } from "@/lib/format";
+import { almatyDay, bandsOn } from "@/lib/pricing";
+import { getSeason } from "@/lib/season";
 import type { StockStatus } from "@/lib/season";
 import { Gallery } from "./Gallery";
 import { Icon } from "./icons";
 import { Photo } from "./Photo";
 import { PickStepper } from "./Picks";
+import { PriceLadder } from "./PriceLadder";
 import { ShareButton } from "./ShareButton";
 import { ButtonLink, ColorDot, StockBadge } from "./ui";
 
@@ -35,6 +38,8 @@ export async function VarietyPhotos({ v, photos, ratio, sizes, priority, classNa
 // «от» lowest price, a double's own); limit: the CRM's cap per order for the variety's line, in flowers
 export async function VarietyInfo({ v, status, max, limit, pack, group, price, from }: { v: Variety; status: StockStatus; max: number; limit?: number; pack: number; group: string[]; price: number; from: boolean }) {
   const { t, lang, href } = await getDict();
+  const { season, asOf, priceGrid } = await getSeason();
+  const ladder = v.type === "classic" || !season.doublePrice;
   const [shade] = v.shades;
   const rows: [string, ReactNode][] = [
     [t.variety.color, [t.colors[shade], v.shades.length > 1 && t.sorta.ui.twoTone.toLocaleLowerCase(t.locale)].filter(Boolean).join(", ")],
@@ -57,6 +62,8 @@ export async function VarietyInfo({ v, status, max, limit, pack, group, price, f
           <PickStepper slug={v.slug} group={group} max={max} limit={limit} pack={pack} label={v.name} t={t.calc} />
         </div>
       )}
+
+      {ladder && <PriceLadder bands={bandsOn(priceGrid, almatyDay(new Date(asOf)))} neg={season.negotiableFrom ?? 0} pack={pack} t={t.calc.ladder} className="mt-6 max-w-sm" />}
 
       <dl className="mt-6 grid gap-2 text-sm">
         {rows.map(([k, val]) => (

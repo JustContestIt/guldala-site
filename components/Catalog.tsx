@@ -105,19 +105,23 @@ export function Catalog({ items, counts, shows, t, colors, types, head, pdf, ord
     peek.current?.showModal();
   };
 
-  // Classic / peony-like: text tabs with a line under the chosen one, the PDF and (wide screen) the view in the same row.
-  // On a phone the row stands under the bar with the filters and the search (Nikita 09.12.2026)
+  // Classic / peony-like: a switch like the view toggle, the chosen half filled (Nikita 14.12.2026: «более выделенными»; were text
+  // tabs of 09.12.2026), the PDF and (wide screen) the view in the same row. On a phone it takes the
+  // row's width, the counts go under 380 px; the row stands under the bar with the filters and the search
   const tabs = (
-    <div role="group" aria-label={t.type} className="-mb-px flex min-w-0 gap-3 overflow-x-auto [scrollbar-width:none] sm:gap-6">
+    <div role="group" aria-label={t.type} className="flex min-w-0 flex-1 rounded-full bg-white p-1 shadow-sm ring-1 ring-black/5 lg:flex-none">
       {TULIP_TYPES.map((k) => (
         <button
           key={k}
           type="button"
           aria-pressed={type === k}
           onClick={() => update(() => ({ type: k }))}
-          className="min-h-11 shrink-0 border-b-2 border-transparent text-[13px] font-semibold whitespace-nowrap text-muted hover:text-ink aria-pressed:border-accent aria-pressed:text-accent-dark sm:text-[15px]"
+          className="group inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-[13px] font-semibold whitespace-nowrap text-muted transition-colors hover:text-ink aria-pressed:bg-accent aria-pressed:text-white sm:gap-2 sm:px-5 sm:text-[15px] lg:flex-none"
         >
-          {types[k]} <span className="font-normal opacity-70 max-[399px]:hidden">{items.filter((x) => matches(x, { ...f, type: k })).length}</span>
+          <span className="truncate">{types[k]}</span>
+          <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-surface px-1 text-[11px] tabular-nums group-aria-pressed:bg-white/20 max-[379px]:hidden sm:h-6 sm:min-w-6 sm:px-1.5 sm:text-xs">
+            {items.filter((x) => matches(x, { ...f, type: k })).length}
+          </span>
         </button>
       ))}
     </div>
@@ -218,9 +222,9 @@ export function Catalog({ items, counts, shows, t, colors, types, head, pdf, ord
           </div>
         </div>
 
-        <div className="flex items-end gap-2 sm:gap-3 lg:col-start-2 lg:row-start-1 lg:border-b lg:border-line">
+        <div className="flex items-center gap-2 max-lg:py-2 sm:gap-3 lg:col-start-2 lg:row-start-1">
           {tabs}
-          <div className="ml-auto flex shrink-0 items-center gap-2 max-lg:py-1.5 lg:pb-2">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             {pdf}
             <ViewToggle t={t} className="max-lg:hidden" />
           </div>

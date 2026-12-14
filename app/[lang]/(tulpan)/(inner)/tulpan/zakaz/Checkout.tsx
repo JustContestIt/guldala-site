@@ -6,6 +6,7 @@ import { startTransition, useActionState, useEffect, useRef, useState, type Form
 import { Icon } from "@/components/icons";
 import { PhoneInput } from "@/components/PhoneInput";
 import { PickStepper, setPick, usePicks } from "@/components/Picks";
+import { PriceLadder } from "@/components/PriceLadder";
 import { ColorDot, Field, inputCls } from "@/components/ui";
 import { COLOR_HEX } from "@/content/colors";
 import type { Dict } from "@/content/dict/ru";
@@ -14,7 +15,7 @@ import { groupOf, lineOf as productOf, withStock, type Variety } from "@/content
 import { num, tenge } from "@/lib/format";
 import { fmt, type Lang } from "@/lib/i18n";
 import { limitOf, linesFromPicks, quote, serializePicks, slotsFor } from "@/lib/order";
-import { almatyDay, PREPAYMENTS } from "@/lib/pricing";
+import { almatyDay, bandsOn, PREPAYMENTS } from "@/lib/pricing";
 import type { SeasonCurrent } from "@/lib/season";
 import { submitOrder } from "./actions";
 
@@ -22,7 +23,7 @@ type Props = {
   lang: Lang;
   data: Pick<SeasonCurrent, "season" | "asOf" | "priceGrid" | "stock">;
   t: Dict["calc"];
-  labels: Record<string, string>; // productId → "Красные махровые"
+  labels: Record<string, string>; // productId → "Красные пионовидные"
   catalogHref: string;
   // from ?c=TOKEN (a WhatsApp link): contacts the CRM already knows
   client?: { company: string; name: string; phone: string };
@@ -287,6 +288,9 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
             <dd className="font-semibold tabular-nums">{tenge(q.subtotal)}</dd>
           </div>
         </dl>
+        {q.lines.some((l) => l.type === "classic" || !data.season.doublePrice) && (
+          <PriceLadder bands={bandsOn(data.priceGrid, almatyDay(new Date(data.asOf)))} neg={data.season.negotiableFrom ?? 0} pack={data.season.packSize} stems={q.stems} t={t.ladder} className="mt-4" />
+        )}
 
         <p className="mt-4 text-sm" aria-live="polite">
           {q.closed ? (
