@@ -11,7 +11,8 @@ import { Checkout } from "./Checkout";
 
 export async function generateMetadata() {
   const { t } = await getDict();
-  return pageMeta("/tulpan/zakaz", t.meta.zakaz.title, t.meta.zakaz.description);
+  // an empty order form is no answer to a search: the catalog and prices pages are the ones to find (14.12.2026)
+  return { ...(await pageMeta("/tulpan/zakaz", t.meta.zakaz.title, t.meta.zakaz.description)), robots: { index: false } };
 }
 
 export default async function ZakazPage({ searchParams }: PageProps<"/[lang]/tulpan/zakaz">) {
