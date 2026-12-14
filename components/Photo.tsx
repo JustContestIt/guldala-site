@@ -1,4 +1,4 @@
-import Image, { type StaticImageData } from "next/image";
+import Image, { getImageProps, type StaticImageData } from "next/image";
 import watermark from "@/assets/watermark.png";
 import { getDict } from "@/lib/dict";
 
@@ -7,6 +7,7 @@ import { getDict } from "@/lib/dict";
 export async function Photo({
   label,
   src,
+  phone,
   sizes = "100vw",
   priority,
   ratio,
@@ -16,6 +17,7 @@ export async function Photo({
 }: {
   label: string;
   src?: StaticImageData;
+  phone?: { src: StaticImageData; sizes: string }; // its own crop under 640 px (Tailwind's sm), so a phone loads only what it shows
   sizes?: string; // how wide the photo is drawn, so the browser picks a sharp enough file
   priority?: boolean; // the first screen's photo: loaded at once
   ratio?: "4/5" | "3/2" | "1/1";
@@ -25,10 +27,31 @@ export async function Photo({
 }) {
   const { t } = await getDict();
   const style = ratio ? { aspectRatio: ratio } : undefined;
-  if (src)
+  if (src) {
+    const img = (
+      <Image
+        src={src}
+        alt={label}
+        fill
+        // a preload link cannot tell a phone from a computer: with a phone crop it would fetch the big photo too
+        preload={priority && !phone}
+        loading={priority ? "eager" : undefined}
+        fetchPriority={priority ? "high" : undefined}
+        sizes={sizes}
+        placeholder={src.blurDataURL ? "blur" : "empty"}
+        className="object-cover"
+      />
+    );
     return (
       <div className={`relative overflow-hidden rounded-2xl bg-mint ${className}`} style={style}>
-        <Image src={src} alt={label} fill priority={priority} sizes={sizes} placeholder={src.blurDataURL ? "blur" : "empty"} className="object-cover" />
+        {phone ? (
+          <picture>
+            <source media="(width < 40rem)" srcSet={getImageProps({ src: phone.src, alt: "", fill: true, sizes: phone.sizes }).props.srcSet} sizes={phone.sizes} />
+            {img}
+          </picture>
+        ) : (
+          img
+        )}
         {/* watermark over the whole photo: a right-click or long-press hits it, not the image, so no casual "save image". The
             logo in the bottom-right corner as in the catalog PDF, off the flower (Nikita 07.12.2026); on a phone the hero's
             card hides it there.
@@ -42,6 +65,7 @@ export async function Photo({
         </span>
       </div>
     );
+  }
   return (
     <div
       role="img"

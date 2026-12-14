@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import rows from "@/assets/greenhouse-rows.jpg";
+import greenhousePhone from "@/assets/greenhouse-phone.jpg";
 import greenhouse from "@/assets/greenhouse-wide.jpg";
 import { Faq } from "@/components/Faq";
 import { GreenhouseMap } from "@/components/GreenhouseMap";
@@ -69,13 +70,16 @@ async function HomeBody() {
         }}
       />
       <section className="relative">
-        {/* on a phone the card covers most of it, so the photo is zoomed 1.5× towards the tulip rows: drawn ~4.5 screens wide */}
+        {/* on a phone the card covers most of it, so the phone gets the tulip rows only: the square that the whole photo zoomed
+            1.5× from its bottom showed there before (14.12.2026: a phone loaded all 355 KB for ~15 % of the picture). Drawn
+            with cover at 30 % across it shows the same as before for any phone up to a square screen */}
         <Photo
           label={t.photos.homeHero}
           src={greenhouse}
+          phone={{ src: greenhousePhone, sizes: "200vw" }}
           priority
-          sizes="(max-width: 639px) 450vw, 100vw"
-          className="absolute! inset-0 rounded-none [&_img]:object-[30%_50%] max-sm:[&_img]:origin-[30%_100%] max-sm:[&_img]:scale-150"
+          sizes="100vw"
+          className="absolute! inset-0 rounded-none [&_img]:object-[30%_50%]"
         />
         {/* the section is the first screen under the header, the card stands at its bottom and fits whole (09.12.2026: on a
             1366×657 laptop and a small phone it was cut off). Lighter since the same day (Nikita: too much text on a phone, air
