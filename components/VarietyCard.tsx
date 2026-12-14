@@ -14,9 +14,9 @@ import { ColorDot, StockBadge } from "./ui";
 // for that line, in flowers (white, 09.12.2026); group: the slugs of that line's varieties, the CRM's own ones too;
 // photos: content/variety-photos.ts photosOf.
 // Links go to the variety's page; the catalog catches a plain click and opens the variety in a window instead
-type Props = { v: Variety; status: StockStatus; max: number; limit?: number; group: string[]; photos: StaticImageData[] };
+type Props = { v: Variety; status: StockStatus; max: number; limit?: number; pack: number; group: string[]; photos: StaticImageData[] };
 
-export async function VarietyCard({ v, status, max, limit, group, photos }: Props) {
+export async function VarietyCard({ v, status, max, limit, pack, group, photos }: Props) {
   const { lang, t, href } = await getDict();
   const page = href(`/tulpan/sorta/${v.slug}`);
   const [photo] = photos;
@@ -66,7 +66,7 @@ export async function VarietyCard({ v, status, max, limit, group, photos }: Prop
           <p className="mb-2">
             <StockBadge status={status} t={t.stock} />
           </p>
-          {status !== "none" && <PickStepper slug={v.slug} group={group} max={max} limit={limit} label={v.name} t={t.calc} />}
+          {status !== "none" && <PickStepper slug={v.slug} group={group} max={max} limit={limit} pack={pack} label={v.name} t={t.calc} />}
         </div>
       </div>
     </article>
@@ -74,7 +74,7 @@ export async function VarietyCard({ v, status, max, limit, group, photos }: Prop
 }
 
 // One line of the catalog's list view; on a phone the stock and the stepper wrap to a second line
-export async function VarietyRow({ v, status, max, limit, group, photos: [photo] }: Props) {
+export async function VarietyRow({ v, status, max, limit, pack, group, photos: [photo] }: Props) {
   const { t, href } = await getDict();
   const page = href(`/tulpan/sorta/${v.slug}`);
   return (
@@ -97,7 +97,7 @@ export async function VarietyRow({ v, status, max, limit, group, photos: [photo]
         <StockBadge status={status} t={t.stock} />
         {status !== "none" && (
           <div className="ml-auto w-40 shrink-0">
-            <PickStepper slug={v.slug} group={group} max={max} limit={limit} label={v.name} t={t.calc} />
+            <PickStepper slug={v.slug} group={group} max={max} limit={limit} pack={pack} label={v.name} t={t.calc} />
           </div>
         )}
       </div>

@@ -79,6 +79,13 @@ describe("order quote", () => {
     expect(quote(season, [{ productId: ID.red, packs: 4 }], 100, DAY).closed).toBe(false);
   });
 
+  it("stops white above the CRM's share of the order (call 14.12.2026), counts nothing when there is no share", () => {
+    const tenPct = { ...season, season: { ...season.season, whiteMaxPct: 10 } };
+    expect(quote(tenPct, [{ productId: ID.white, packs: 1 }, { productId: ID.red, packs: 4 }], 100, DAY).white).toEqual({ stems: 30, pct: 10 });
+    expect(quote(tenPct, [{ productId: ID.white, packs: 1 }, { productId: ID.red, packs: 9 }], 100, DAY).white).toBeNull(); // 30 of 300
+    expect(quote(season, [{ productId: ID.white, packs: 4 }], 100, DAY).white).toBeNull();
+  });
+
   it("adds varieties of one color into one line and keeps their names", () => {
     const varieties = [
       { slug: "strong-love", name: "Strong Love", color: "red", type: "classic" },

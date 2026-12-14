@@ -11,6 +11,7 @@ import { waLink } from "@/content/site";
 import { getDict } from "@/lib/dict";
 import { tenge, time } from "@/lib/format";
 import { getOrder, type OrderStatus } from "@/lib/orders";
+import { cachedSeason } from "@/lib/season";
 import { payByCard } from "./actions";
 import { Refresh } from "./Refresh";
 import { SentNotice } from "./SentNotice";
@@ -41,6 +42,8 @@ async function Order({ params, searchParams }: Pick<PageProps<"/[lang]/o/[token]
   const order = await getOrder(token);
   if (!order) notFound();
   const { t, lang, href } = await getDict();
+  // «вторая часть оплаты — до 15 февраля» (call 14.12.2026): the day is the season's; no CRM answer, the line says «при получении»
+  const due = (await cachedSeason().catch(() => null))?.season.balanceDue?.split("-").reverse().join(".") ?? null;
   const status = t.statuses[order.status];
   // the manager issued the Kaspi invoice (10.12.2026) and it waits for their «Оплачено»; a card payment waits for the bank's callback
   const awaiting = order.status === "confirmed" && !!order.invoice;
@@ -86,7 +89,7 @@ async function Order({ params, searchParams }: Pick<PageProps<"/[lang]/o/[token]
       </section>
 
       {isNew && <ClearPicks />}
-      {isNew && <SentNotice title={t.order.sentTitle} text={t.order.sentText} ok={t.order.sentOk} />}
+      {isNew && <SentNotice title={t.order.sentTitle} text={t.order.sentText} wa={waLink(t.meta.order(order.orderNumber))} ok={t.order.sentOk} close={t.order.sentClose} />}
       {isNew && order.status === "new" && (
         <section className={`mt-6 ${box}`}>
           <h2 className="text-lg">{t.order.kaspiTitle}</h2>
@@ -144,7 +147,7 @@ async function Order({ params, searchParams }: Pick<PageProps<"/[lang]/o/[token]
             <div className="flex justify-between gap-4"><dt>{t.order.prepay(order.prepaymentPct)}</dt><dd className="tabular-nums">{tenge(order.prepaymentDue)}</dd></div>
           )}
           {/* what is left to pay at pickup once the prepayment still due is in */}
-          <div className="flex justify-between gap-4"><dt>{t.order.rest}</dt><dd className="tabular-nums">{tenge(Math.max(0, order.total - order.paid - order.prepaymentDue))}</dd></div>
+          <div className="flex justify-between gap-4"><dt>{t.order.rest(due)}</dt><dd className="tabular-nums">{tenge(Math.max(0, order.total - order.paid - order.prepaymentDue))}</dd></div>
         </dl>
       </section>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Dict } from "@/content/dict/ru";
 import { VARIETIES, withStock } from "@/content/varieties";
 import { num, tenge } from "@/lib/format";
@@ -82,21 +82,50 @@ export function ClearPicks() {
   return null;
 }
 
-type StepperT = Pick<Dict["calc"], "add" | "less" | "more" | "unit" | "count" | "max" | "limit" | "limitFull">;
+type StepperT = Pick<Dict["calc"], "add" | "less" | "more" | "unit" | "count" | "max" | "limit" | "limitFull" | "packsStems">;
+
+// − / + held down keep counting after a pause (user test 13.12.2026); a held − stops at one pack, only a tap takes the last one.
+// The tap itself is the button's click, so a keyboard works as before and a hold doesn't add one more on release
+function useRepeat() {
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const repeated = useRef(false);
+  const stop = () => clearTimeout(timer.current);
+  useEffect(() => stop, []);
+  return (step: () => boolean, tap: () => void) => ({
+    onPointerDown: () => {
+      repeated.current = false;
+      const tick = (ms: number) => {
+        timer.current = setTimeout(() => {
+          repeated.current = true;
+          if (step()) tick(Math.max(60, ms * 0.85));
+        }, ms);
+      };
+      tick(450);
+    },
+    onPointerUp: stop,
+    onPointerLeave: stop,
+    onPointerCancel: stop,
+    onContextMenu: (e: { preventDefault: () => void }) => e.preventDefault(), // a long press on a phone opens no menu
+    onClick: () => (repeated.current ? (repeated.current = false) : tap()),
+  });
+}
 
 // "В заказ" until the first pack, then − N + with N typeable (50 packs shouldn't take 50 taps); varieties of one color share that color's stock.
-// limit: `max` is the CRM's cap per order (white, Алиям 08.12.2026), in flowers: said under the button from the start, in full at the cap
-export function PickStepper({ slug, group, max, limit, label, t }: { slug: string; group: string[]; max: number; limit?: number; label: string; t: StepperT }) {
+// limit: `max` is the CRM's cap per order (white, Алиям 08.12.2026), in flowers: said under the button from the start, in full at the cap.
+// pack: flowers in a pack, so the line under it says what the number counts (a phone card has no room for «пач.»)
+export function PickStepper({ slug, group, max, limit, pack, label, t }: { slug: string; group: string[]; max: number; limit?: number; pack: number; label: string; t: StepperT }) {
   const picks = usePicks();
   const n = picks[slug] ?? 0;
   // only an empty or zero field lives here while typing: a positive number goes straight to the order
   const [draft, setDraft] = useState<string | null>(null);
+  const repeat = useRepeat();
   const full = group.reduce((a, s) => a + (picks[s] ?? 0), 0) >= max;
   const note = limit ? (
     <p className={`mt-1 text-xs ${full ? "text-warn" : "text-muted"}`}>{fmt(full ? t.limitFull : t.limit, { n: num(limit) })}</p>
   ) : (
     full && n > 0 && <p className="mt-1 text-xs text-warn">{t.max}</p>
   );
+  const hold = "touch-manipulation select-none [-webkit-touch-callout:none]";
   if (!n)
     return (
       <>
@@ -108,6 +137,7 @@ export function PickStepper({ slug, group, max, limit, label, t }: { slug: strin
       >
         + {t.add}
       </button>
+      <p className="mt-1 text-xs text-muted tabular-nums">{fmt(t.packsStems, { n: 1, stems: num(pack) })}</p>
       {note}
       </>
     );
@@ -115,7 +145,15 @@ export function PickStepper({ slug, group, max, limit, label, t }: { slug: strin
   return (
     <div className="@container">
       <div className="flex items-center justify-between rounded-xl border border-accent">
-        <button type="button" onClick={() => bump(slug, -1, group, max)} aria-label={fmt(t.less, { label })} className="grid h-11 w-10 shrink-0 place-items-center text-lg @max-[10rem]:w-8">
+        <button
+          type="button"
+          {...repeat(
+            () => (read()[slug] ?? 0) > 1 && (bump(slug, -1, group, max), true),
+            () => bump(slug, -1, group, max),
+          )}
+          aria-label={fmt(t.less, { label })}
+          className={`grid h-11 w-10 shrink-0 place-items-center text-lg @max-[10rem]:w-8 ${hold}`}
+        >
           −
         </button>
         {/* 16px text: iOS zooms the page into smaller inputs */}
@@ -142,10 +180,24 @@ export function PickStepper({ slug, group, max, limit, label, t }: { slug: strin
           />
           <span className="@max-[10rem]:sr-only">{t.unit}</span>
         </label>
-        <button type="button" onClick={() => bump(slug, 1, group, max)} disabled={full} aria-label={fmt(t.more, { label })} className="grid h-11 w-10 shrink-0 place-items-center text-lg disabled:opacity-30 @max-[10rem]:w-8">
+        <button
+          type="button"
+          {...repeat(
+            () => {
+              const before = read()[slug] ?? 0;
+              bump(slug, 1, group, max);
+              return (read()[slug] ?? 0) > before;
+            },
+            () => bump(slug, 1, group, max),
+          )}
+          disabled={full}
+          aria-label={fmt(t.more, { label })}
+          className={`grid h-11 w-10 shrink-0 place-items-center text-lg disabled:opacity-30 @max-[10rem]:w-8 ${hold}`}
+        >
           +
         </button>
       </div>
+      <p className="mt-1 text-xs text-muted tabular-nums">{fmt(t.packsStems, { n, stems: num(n * pack) })}</p>
       {note}
     </div>
   );

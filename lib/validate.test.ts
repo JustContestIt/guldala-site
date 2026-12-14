@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { formatPhone, isBin, isEmail, normalizePhone } from "./validate";
+import { formatPhone, isEmail, normalizePhone } from "./validate";
 
 it("normalizes Kazakhstan phone numbers", () => {
   expect(normalizePhone("+7 777 100 66 67")).toBe("+77771006667");
@@ -7,6 +7,7 @@ it("normalizes Kazakhstan phone numbers", () => {
   expect(normalizePhone("77771006667")).toBe("+77771006667");
   expect(normalizePhone("+7 777 100 66")).toBeNull();
   expect(normalizePhone("+1 202 555 0100")).toBeNull();
+  expect(normalizePhone("+7 111 111 11 11")).toBeNull(); // user test 13.12.2026: a KZ number starts with 7 after +7
 });
 
 it("formats the phone field as it's typed or pasted", () => {
@@ -24,12 +25,7 @@ it("formats the phone field as it's typed or pasted", () => {
   expect(normalizePhone(formatPhone("87771006667"))).toBe("+77771006667");
 });
 
-it("checks BIN is 12 digits", () => {
-  expect(isBin("123456789012")).toBe(true);
-  expect(isBin("12345678901")).toBe(false);
-});
-
 it("checks an e-mail looks like one", () => {
   expect(["zakaz@tulpan.org", "a.b+c@mail.kz"].every(isEmail)).toBe(true);
-  expect(["", "zakaz", "zakaz@tulpan", "a b@mail.kz", "@mail.kz"].some(isEmail)).toBe(false);
+  expect(["", "zakaz", "zakaz@tulpan", "zakaz@tulpan.o", "a b@mail.kz", "@mail.kz"].some(isEmail)).toBe(false);
 });

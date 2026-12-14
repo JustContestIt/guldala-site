@@ -82,7 +82,7 @@ async function VarietyBody({ slug }: { slug: string }) {
 
         <div className="self-start lg:sticky lg:top-24">
           <h1 className="text-3xl sm:text-4xl">{v.name}</h1>
-          <VarietyInfo v={v} status={statusOf(v)} max={line(v)?.maxPacks ?? 0} limit={limitOf(line(v), season.packSize)} group={groupOf(v, all, stock)} {...tagPrice(priceGrid, almatyDay(new Date(asOf)), v.type, season.doublePrice)} />
+          <VarietyInfo v={v} status={statusOf(v)} max={line(v)?.maxPacks ?? 0} limit={limitOf(line(v), season.packSize)} pack={season.packSize} group={groupOf(v, all, stock)} {...tagPrice(priceGrid, almatyDay(new Date(asOf)), v.type, season.doublePrice)} />
         </div>
       </div>
 
@@ -92,7 +92,7 @@ async function VarietyBody({ slug }: { slug: string }) {
           <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
             {similar.map((x) => (
               <li key={x.slug}>
-                <VarietyCard v={x} status={statusOf(x)} max={line(x)?.maxPacks ?? 0} limit={limitOf(line(x), season.packSize)} group={groupOf(x, all, stock)} photos={photosOf(x.slug)} />
+                <VarietyCard v={x} status={statusOf(x)} max={line(x)?.maxPacks ?? 0} limit={limitOf(line(x), season.packSize)} pack={season.packSize} group={groupOf(x, all, stock)} photos={photosOf(x.slug)} />
               </li>
             ))}
           </ul>

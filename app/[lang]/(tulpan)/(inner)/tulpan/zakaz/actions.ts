@@ -11,9 +11,9 @@ import { isLang, localHref } from "@/lib/i18n";
 import { linesFromPicks, parsePicks, quote, slotsFor } from "@/lib/order";
 import { almatyDay, PREPAYMENTS } from "@/lib/pricing";
 import { cachedSeason } from "@/lib/season";
-import { isBin, isEmail, normalizePhone, text } from "@/lib/validate";
+import { isEmail, normalizePhone, text } from "@/lib/validate";
 
-export type OrderError = "items" | "stock" | "closed" | "min" | "negotiable" | "date" | "slot" | "name" | "phone" | "kaspi" | "email" | "bin" | "org" | "send";
+export type OrderError = "items" | "stock" | "closed" | "min" | "negotiable" | "date" | "slot" | "name" | "phone" | "kaspi" | "email" | "org" | "white" | "send";
 // message: the CRM's own refusal text (Russian), shown as is
 export type OrderState = { errors: OrderError[]; overStock?: string[]; waText?: string; message?: string } | null;
 
@@ -44,8 +44,8 @@ export async function submitOrder(_: OrderState, fd: FormData): Promise<OrderSta
   const name = text(fd.get("name"));
   const phone = normalizePhone(text(fd.get("phone"), 30));
   const email = text(fd.get("email"));
-  const legal = fd.get("legal") === "too" ? "too" : fd.get("legal") === "person" ? "person" : "ip";
-  const bin = text(fd.get("bin"), 20).replace(/\s/g, "");
+  // «физ. лицо» or «юр. лицо» and its name, nothing more (call 14.12.2026): the manager asks the rest herself
+  const legal = fd.get("legal") === "legal" ? "legal" : "person";
   const org = text(fd.get("org"));
 
   const errors: OrderError[] = [];
@@ -53,7 +53,8 @@ export async function submitOrder(_: OrderState, fd: FormData): Promise<OrderSta
   if (q.closed) errors.push("closed");
   if (q.overStock.length) errors.push("stock");
   if (q.missingStems > 0) errors.push("min");
-  if (q.negotiable) errors.push("negotiable"); // from negotiableFrom on the price is agreed with Tatiana (27.11.2026)
+  if (q.negotiable) errors.push("negotiable");
+  if (q.white) errors.push("white"); // at most 10 % white (call 14.12.2026), the CRM refuses it too // from negotiableFrom on the price is agreed with Tatiana (27.11.2026)
   const slots = slotsFor(season, date, day);
   if (!slots.length) errors.push("date");
   else if (!slots.includes(slot)) errors.push("slot");
@@ -61,9 +62,7 @@ export async function submitOrder(_: OrderState, fd: FormData): Promise<OrderSta
   if (!phone) errors.push("phone");
   if (kaspiAsked && !kaspi) errors.push("kaspi");
   if (email && !isEmail(email)) errors.push("email"); // optional: without it the confirmation goes by WhatsApp (client sheet 03.12.2026)
-  // only a ТОО names itself: an ИП gives no name or ИИН/БИН («дополнительные данные запрашивать не нужно», Алиям 09.12.2026)
-  if (legal === "too" && !isBin(bin)) errors.push("bin");
-  if (legal === "too" && !org) errors.push("org");
+  if (legal === "legal" && !org) errors.push("org");
   if (errors.length) return { errors, overStock: q.overStock };
 
   // The same request as a WhatsApp text: the way out when the CRM is unreachable
@@ -74,7 +73,7 @@ export async function submitOrder(_: OrderState, fd: FormData): Promise<OrderSta
     "Бронь без предоплаты",
     `Вывоз ${date} ${slot}, ${method === "self" ? "самовывоз" : "доставка"}`,
     [company, name, phone, email].filter(Boolean).join(", "),
-    legal === "too" ? `ТОО «${org}», БИН ${bin}` : legal === "person" ? "Физлицо" : "ИП",
+    legal === "legal" ? `Юр. лицо «${org}»` : "Физ. лицо",
     comment,
   ]
     .filter(Boolean)
@@ -90,7 +89,7 @@ export async function submitOrder(_: OrderState, fd: FormData): Promise<OrderSta
         pickupDate: date,
         pickupSlot: slot,
         pickupMethod: method,
-        client: { company, name, phone, email, legalType: legal, bin: legal === "too" ? bin : "", orgName: legal === "too" ? org : "" },
+        client: { company, name, phone, email, legalType: legal, bin: "", orgName: legal === "legal" ? org : "" },
         comment,
         source: "site",
         prefillToken: text(fd.get("c"), 40),

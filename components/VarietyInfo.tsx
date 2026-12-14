@@ -33,7 +33,7 @@ export async function VarietyPhotos({ v, photos, ratio, sizes, priority, classNa
 
 // Everything under a variety's name: on its page and in the catalog's window. price, from: the tag of lib/pricing.ts tagPrice (a classic's
 // «от» lowest price, a double's own); limit: the CRM's cap per order for the variety's line, in flowers
-export async function VarietyInfo({ v, status, max, limit, group, price, from }: { v: Variety; status: StockStatus; max: number; limit?: number; group: string[]; price: number; from: boolean }) {
+export async function VarietyInfo({ v, status, max, limit, pack, group, price, from }: { v: Variety; status: StockStatus; max: number; limit?: number; pack: number; group: string[]; price: number; from: boolean }) {
   const { t, lang, href } = await getDict();
   const [shade] = v.shades;
   const rows: [string, ReactNode][] = [
@@ -54,7 +54,7 @@ export async function VarietyInfo({ v, status, max, limit, group, price, from }:
 
       {status !== "none" && (
         <div className="mt-6 max-w-xs">
-          <PickStepper slug={v.slug} group={group} max={max} limit={limit} label={v.name} t={t.calc} />
+          <PickStepper slug={v.slug} group={group} max={max} limit={limit} pack={pack} label={v.name} t={t.calc} />
         </div>
       )}
 

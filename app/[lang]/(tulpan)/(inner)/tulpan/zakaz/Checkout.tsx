@@ -2,7 +2,7 @@
 
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import { startTransition, useActionState, useState, type FormEvent } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
 import { PhoneInput } from "@/components/PhoneInput";
 import { PickStepper, setPick, usePicks } from "@/components/Picks";
@@ -37,16 +37,29 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
   const picks = usePicks();
   const [date, setDate] = useState("");
   const [slot, setSlot] = useState("");
-  const [legal, setLegal] = useState<"ip" | "too" | "person">("ip");
+  const [legal, setLegal] = useState<"person" | "legal">("person"); // «физ. лицо» by default (call 14.12.2026)
   const [kaspiOther, setKaspiOther] = useState(false); // who pays by Kaspi isn't always who writes in WhatsApp (client sheet 03.12.2026)
   const [state, action, pending] = useActionState(submitOrder, null);
   const [checked, setChecked] = useState(false);
+  // what is still empty or wrong after a submit, named again under the button: the jump to the first field alone went
+  // unnoticed on a phone and read as «the order went through» (user test 13.12.2026)
+  const [missing, setMissing] = useState<string[]>([]);
+  const formRef = useRef<HTMLFormElement>(null);
+  const recheck = () => {
+    const bad = formRef.current?.querySelectorAll<HTMLInputElement>("input:invalid, textarea:invalid") ?? [];
+    setMissing([...new Set([...bad].map((el) => el.name))]);
+  };
+  useEffect(() => {
+    if (checked) recheck(); // the date and the hour are state, not typing
+  }, [checked, date, slot, legal, kaspiOther]);
+  const fieldName: Record<string, string> = { date: t.date, slot: t.slot, name: t.name, phone: t.phone, email: "E-mail", kaspiPhone: t.kaspiPhone, org: t.org };
   // Submit by hand: <form action> would reset every field even when the server only returns validation errors.
   // The browser's own bubbles are off (noValidate): empty or wrong fields turn red with a line under them, the first one in view
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     setChecked(true);
+    recheck();
     const bad = form.querySelector<HTMLElement>("input:invalid, select:invalid, textarea:invalid");
     if (bad) {
       bad.scrollIntoView({ block: "center" });
@@ -70,10 +83,11 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
   // a line's price: classics by the whole order's size, doubles at the season's own (09.12.2026)
   const priceOfLine = (productId: string) => q.lines.find((l) => l.productId === productId)?.pricePerStem ?? null;
   const firstDay = day > data.season.pickupFrom ? day : data.season.pickupFrom;
-  const blocked = pending || !q.lines.length || q.missingStems > 0 || q.closed || q.negotiable || q.overStock.length > 0;
+  const blocked = pending || !q.lines.length || q.missingStems > 0 || q.closed || q.negotiable || q.overStock.length > 0 || !!q.white;
+  const due = data.season.balanceDue?.split("-").reverse().join("."); // «15.02.2027»
 
   return (
-    <form onSubmit={submit} noValidate data-checked={checked || undefined} className="mt-8 grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
+    <form ref={formRef} onSubmit={submit} onInput={() => checked && recheck()} noValidate data-checked={checked || undefined} className="mt-8 grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
       <input type="hidden" name="lang" value={lang} />
       <input type="hidden" name="picks" value={serializePicks(Object.fromEntries(chosen.map((v) => [v.slug, picks[v.slug]])))} />
       {prefillToken && <input type="hidden" name="c" value={prefillToken} />}
@@ -110,7 +124,7 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
                       </div>
                       <div className="col-start-2 flex items-center gap-1 sm:col-start-3">
                         <div className="w-40">
-                          <PickStepper slug={v.slug} group={groupOf(v, all, data.stock)} max={s.maxPacks ?? 0} limit={limitOf(s, data.season.packSize)} label={v.name} t={t} />
+                          <PickStepper slug={v.slug} group={groupOf(v, all, data.stock)} max={s.maxPacks ?? 0} limit={limitOf(s, data.season.packSize)} pack={data.season.packSize} label={v.name} t={t} />
                         </div>
                         <button
                           type="button"
@@ -144,7 +158,10 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
         {/* nothing is paid on the site (10.12.2026): the manager confirms the booking and issues the Kaspi invoice */}
         <section className="rounded-2xl border border-line p-5" aria-labelledby="pay-title">
           <h2 id="pay-title" className="text-lg">{t.prepayTitle}</h2>
-          <p className="mt-2 text-sm text-muted">{t.bookHint}</p>
+          <p className="mt-2 text-sm text-muted">
+            {t.bookHint}
+            {due && ` ${fmt(t.restBy, { date: due })}`}
+          </p>
           {/* the 100 % discount as an advert (review 12.11.2026, Ц4) */}
           {discount && <p className="mt-2 text-base font-bold text-accent">{discount}</p>}
         </section>
@@ -184,7 +201,7 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
                       key={s}
                       className={`flex min-h-11 cursor-pointer items-center justify-center rounded-xl border font-semibold tabular-nums has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/40 ${
                         slots.length > 3 ? "last:odd:col-span-2" : ""
-                      } ${s === slot ? "border-accent bg-accent text-white" : "border-line bg-white hover:bg-mint"}`}
+                      } ${s === slot ? "border-accent bg-accent text-white" : "border-line bg-white hover:bg-mint in-data-checked:group-has-invalid/field:border-up"}`}
                     >
                       <input type="radio" name="slot" value={s} required checked={s === slot} onChange={() => setSlot(s)} className="sr-only" />
                       {s}
@@ -222,7 +239,7 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
             <PhoneInput defaultValue={client?.phone} />
           </Field>
           <Field label={t.email} hint={t.emailHint} error={t.errors.email} optional>
-            <input type="email" name="email" maxLength={200} pattern="[^\s@]+@[^\s@]+\.[^\s@]+" autoComplete="email" inputMode="email" className={inputCls} />
+            <input type="email" name="email" maxLength={200} pattern="[^\s@]+@[^\s@]+\.[^\s@.]{2,}" autoComplete="email" inputMode="email" className={inputCls} />
           </Field>
           <label className="flex min-h-11 items-center gap-3 text-sm sm:col-span-2">
             <input type="checkbox" checked={!kaspiOther} onChange={(e) => setKaspiOther(!e.target.checked)} className="size-5 accent-accent" />
@@ -236,24 +253,19 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
           <fieldset className="grid gap-1.5 text-sm sm:col-span-2">
             <legend className="mb-1.5 font-medium">{t.legal}</legend>
             <div className="flex flex-wrap gap-x-4">
-              {(["ip", "too", "person"] as const).map((l) => (
+              {(["person", "legal"] as const).map((l) => (
                 <label key={l} className="flex min-h-11 items-center gap-2">
                   <input type="radio" name="legal" value={l} checked={legal === l} onChange={() => setLegal(l)} className="size-5 accent-accent" />
-                  {t[l]}
+                  {l === "person" ? t.person : t.legalEntity}
                 </label>
               ))}
             </div>
           </fieldset>
-          {/* only a ТОО names itself; an ИП is asked nothing more (Алиям 09.12.2026) */}
-          {legal === "too" && (
-            <>
-              <Field label={t.bin} error={t.errors.bin}>
-                <input name="bin" required inputMode="numeric" pattern="\d{12}" maxLength={12} className={inputCls} />
-              </Field>
-              <Field label={t.org} error={t.errors.org}>
-                <input name="org" required maxLength={200} className={inputCls} />
-              </Field>
-            </>
+          {/* a legal entity names itself and nothing more; the manager gets word of it and asks the rest (call 14.12.2026) */}
+          {legal === "legal" && (
+            <Field label={t.org} error={t.errors.org}>
+              <input name="org" required maxLength={200} autoComplete="organization" className={inputCls} />
+            </Field>
           )}
           <div className="sm:col-span-2">
             <Field label={t.comment}>
@@ -285,6 +297,8 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
             <span className="text-warn">{fmt(t.toMin, { n: q.missingStems, min: data.season.minStems })}</span>
           ) : q.negotiable ? (
             <span className="text-warn">{fmt(t.negotiable, { n: num(data.season.negotiableFrom) })}</span>
+          ) : q.white ? (
+            <span className="text-warn">{fmt(t.whiteOver, { pct: q.white.pct, n: num(q.white.stems), all: num(q.stems) })}</span>
           ) : null}
         </p>
 
@@ -296,7 +310,7 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
                 <li key={e}>
                   {e === "stock"
                     ? fmt(t.errors.stock, { labels: (state.overStock ?? []).map((id) => labels[id]).join(", ") })
-                    : fmt(t.errors[e], { min: data.season.minStems })}
+                    : fmt(t.errors[e], { min: data.season.minStems, pct: data.season.whiteMaxPct ?? 0 })}
                 </li>
               ))}
             </ul>
@@ -311,6 +325,11 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
         <button type="submit" disabled={blocked} className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-5 font-semibold text-white hover:bg-accent-dark disabled:cursor-not-allowed disabled:opacity-40">
           {pending ? t.sending : t.submitBook}
         </button>
+        {checked && missing.length > 0 && (
+          <p role="alert" className="mt-3 text-sm font-medium text-up">
+            {fmt(t.errors.missing, { fields: missing.map((n) => fieldName[n] ?? n).join(", ") })}
+          </p>
+        )}
         <p className="mt-3 text-xs text-muted">{t.noPay}</p>
       </aside>
     </form>
@@ -328,7 +347,7 @@ function PickupCalendar({ min, max, value, onChange, t }: { min: string; max: st
   // an arrow with no month behind it is hidden, not greyed: its place stays, so the month's name keeps the middle
   const arrow = "grid size-10 place-items-center rounded-full hover:bg-mint disabled:invisible";
   return (
-    <div className="rounded-xl border border-line bg-white p-3">
+    <div className="rounded-xl border border-line bg-white p-3 in-data-checked:group-has-invalid/field:border-up">
       <div className="flex items-center justify-between">
         <button type="button" onClick={() => shift(-1)} disabled={ym <= min.slice(0, 7)} aria-label={t.prevMonth} className={arrow}>
           <Icon name="chevron" className="size-4.5 rotate-90" strokeWidth={2.2} />

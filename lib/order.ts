@@ -19,6 +19,7 @@ export type Quote = {
   overStock: string[];
   unknown: string[];
   closed: boolean;
+  white: { stems: number; pct: number } | null; // white over the CRM's share of the order (10 %, call 14.12.2026): no order online
 };
 
 export const prepaymentAmount = (total: number, pct: number) => Math.ceil((total * pct) / 100);
@@ -77,7 +78,15 @@ export function quote(
     overStock,
     unknown,
     closed,
+    white: whiteOver(known, season.season.whiteMaxPct ?? 0),
   };
+}
+
+// white flowers above pct % of all the order's flowers → how many, else null; the CRM refuses such an order the same way
+function whiteOver(lines: { color: string; stems: number }[], pct: number) {
+  const white = lines.filter((l) => l.color === "white").reduce((a, l) => a + l.stems, 0);
+  const all = lines.reduce((a, l) => a + l.stems, 0);
+  return pct > 0 && white * 100 > all * pct ? { stems: white, pct } : null;
 }
 
 // «Не больше N шт. в одном заказе» for a line the CRM limits, in flowers; undefined = no limit to tell about

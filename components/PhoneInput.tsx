@@ -1,6 +1,6 @@
 "use client";
 
-import type { FormEvent } from "react";
+import type { ClipboardEvent, FormEvent } from "react";
 import { formatPhone } from "@/lib/validate";
 import { inputCls } from "./ui";
 
@@ -18,6 +18,16 @@ export function PhoneInput({ name = "phone", defaultValue = "" }: { name?: strin
     for (let d = 0; i < el.value.length && d < before; i++) if (/\d/.test(el.value[i])) d++;
     el.setSelectionRange(i, i);
   };
+  // A whole number pasted after the «+7 » already in the field became «+7 +7 777…» and lost its last digits, still valid but
+  // someone else's number (user test 13.12.2026): a paste with all ten digits replaces the field
+  const onPaste = (e: ClipboardEvent<HTMLInputElement>) => {
+    const pasted = e.clipboardData.getData("text");
+    if (pasted.replace(/\D/g, "").length < 10) return;
+    e.preventDefault();
+    const el = e.currentTarget;
+    el.value = formatPhone(pasted) || PREFIX;
+    el.dispatchEvent(new Event("input", { bubbles: true })); // the form's own checks see the change
+  };
   return (
     <input
       name={name}
@@ -26,7 +36,7 @@ export function PhoneInput({ name = "phone", defaultValue = "" }: { name?: strin
       inputMode="tel"
       autoComplete="tel"
       placeholder="+7 7__ ___ __ __"
-      pattern="\+7 ?\d{3} ?\d{3} ?\d{2} ?\d{2}"
+      pattern="\+7 ?7\d{2} ?\d{3} ?\d{2} ?\d{2}"
       defaultValue={formatPhone(defaultValue)}
       onFocus={(e) => {
         if (!e.currentTarget.value) e.currentTarget.value = PREFIX;
@@ -35,6 +45,7 @@ export function PhoneInput({ name = "phone", defaultValue = "" }: { name?: strin
         if (e.currentTarget.value === PREFIX) e.currentTarget.value = "";
       }}
       onInput={onInput}
+      onPaste={onPaste}
       className={inputCls}
     />
   );

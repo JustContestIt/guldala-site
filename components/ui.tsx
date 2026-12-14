@@ -92,10 +92,10 @@ export function Field({ label, children, hint, error, optional }: { label: strin
       </span>
       {children}
       {hint && <span className="text-xs text-muted">{hint}</span>}
-      {error && <span className="hidden text-xs font-medium text-up in-data-checked:group-has-invalid/field:block">{error}</span>}
+      {error && <span className="hidden text-xs font-medium text-up group-has-user-invalid/field:block in-data-checked:group-has-invalid/field:block">{error}</span>}
     </label>
   );
 }
 
 export const inputCls =
-  "min-h-11 w-full rounded-xl border border-line bg-white px-3 text-base text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 in-data-checked:invalid:border-up in-data-checked:invalid:bg-up-bg";
+  "min-h-11 w-full rounded-xl border border-line bg-white px-3 text-base text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 user-invalid:border-up user-invalid:bg-up-bg in-data-checked:invalid:border-up in-data-checked:invalid:bg-up-bg";

@@ -87,7 +87,8 @@ async function HomeBody() {
             which on a computer stand beside the prices, so the card is as wide as its title and no wider.
             From lg the section is only as tall as the card (Nikita 09.12.2026 evening: on a big screen the stretch of roof
             between the header and the card was an empty gap), so the season's colors start on the first screen */}
-        <div className="shell relative flex min-h-[calc(100svh-4rem)] items-end py-3 sm:py-10 lg:min-h-0">
+        {/* on a phone the card stands high, a strip of tulips above it, not most of a screen of roof (call 14.12.2026, photo 12) */}
+        <div className="shell relative flex items-end pt-28 pb-3 sm:min-h-[calc(100svh-4rem)] sm:py-10 lg:min-h-0">
           <div className="w-full max-w-xl rounded-3xl bg-white p-4 shadow-sm sm:p-8 lg:max-w-[46rem] lg:[@media(min-height:50rem)]:[zoom:1.15] lg:[@media(min-height:62rem)]:[zoom:1.3] lg:[@media(min-height:75rem)]:[zoom:1.45]">
             <h1 className="text-[1.75rem] leading-tight sm:text-5xl lg:text-[2.625rem]">{t.home.h1}</h1>
             <p className="mt-2 text-sm text-muted sm:mt-3 sm:text-base">{t.home.lead}</p>

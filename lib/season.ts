@@ -41,6 +41,8 @@ export type SeasonCurrent = {
     onlinePay?: boolean; // the CRM has a bank for cards: «pay now» = the card button on the order page, not a Kaspi invoice
     negotiableFrom: number; // from this many flowers the price is agreed with Tatiana, no order online; 0 = never
     doublePrice?: number; // a double (peony-like) tulip costs this at any order size; 0 or none = by priceGrid like a classic
+    whiteMaxPct?: number; // white is at most this % of an order's flowers; 0 or none = no limit (call 14.12.2026)
+    balanceDue?: string | null; // YYYY-MM-DD the rest after the prepayment is paid by, none = at pickup (call 14.12.2026)
   };
   asOf: string;
   priceGrid: PriceRow[];
