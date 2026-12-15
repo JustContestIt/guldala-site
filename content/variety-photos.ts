@@ -1,7 +1,6 @@
 import type { StaticImageData } from "next/image";
 import { VARIETIES, type Variety } from "./varieties";
 import argos1 from "@/assets/varieties/argos_1.jpg";
-import argos2 from "@/assets/varieties/argos_2.jpg";
 import argos3 from "@/assets/varieties/argos_3.jpg";
 import argos4 from "@/assets/varieties/argos_4.jpg";
 import argos5 from "@/assets/varieties/argos_5.jpg";
@@ -81,7 +80,7 @@ import tresor3 from "@/assets/varieties/tresor_3.jpg";
 // Haakman Flowerbulbs' photos, used with their permission (Nikita, 25.10.2026). The close-up of the bud goes first:
 // it is the card's photo. Varieties without photos keep the placeholder
 export const VARIETY_PHOTOS: Record<string, StaticImageData[]> = {
-  "argos": [argos1, argos2, argos3, argos4, argos5],
+  "argos": [argos1, argos3, argos4, argos5], // _1 is Haakman's other close-up in the old cover's lilac: the old one is on mir-tulpanov.kz too (15.12.2026)
   "avant-garde": [avantGarde1, avantGarde2, avantGarde3],
   "barre-alta": [barreAlta1, barreAlta2, barreAlta3],
   "body-builder": [bodyBuilder1],
