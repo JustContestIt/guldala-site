@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { BackButton } from "@/components/BackButton";
 import rows from "@/assets/greenhouse-rows.jpg";
-import packs from "@/assets/packs.jpg";
 import { Suspense } from "react";
 import { Faq } from "@/components/Faq";
 import { Icon } from "@/components/icons";
@@ -161,10 +160,11 @@ async function TulpanBody() {
           {lines.map((s) => (
             <li key={s.productId} className="w-[62%] shrink-0 snap-start sm:w-[34%] lg:w-auto">
               <Link href={href(`/tulpan/sorta?color=${shadesOf(s).join(",") || s.color}&type=${s.type}`)} className="group flex h-full flex-col">
-                {/* our own pack photo for red classics; other lines show a variety's field shot (its second photo) */}
+                {/* a variety's cover for every line: one bud on a blurred field, the same style everywhere (Nikita 15.12.2026);
+                    the pack photo and the field shots beside the close-ups looked like different sites */}
                 <Photo
-                  label={t.photos.pack(t.product(s.color, s.type))}
-                  src={s.color === "red" && s.type === "classic" ? packs : groupPhoto((v) => v.color === s.color && v.type === s.type, 1)}
+                  label={t.product(s.color, s.type)}
+                  src={groupPhoto((v) => v.color === s.color && v.type === s.type)}
                   ratio="4/5"
                   swatch={COLOR_HEX[s.color]}
                   sizes="(min-width: 1024px) 18vw, (min-width: 640px) 34vw, 62vw"

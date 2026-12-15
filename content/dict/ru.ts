@@ -106,7 +106,9 @@ export const ru = {
   colors: COLORS,
   types: { classic: "Классические", double: "Пионовидные" },
   product: (c: ColorId, type: TulipType) => (type === "double" ? `${COLORS[c]} пионовидные` : COLORS[c]),
-  stock: { many: "В наличии", few: "Ограниченное количество", none: "Нет в наличии" }, // by free stems in the CRM: >2 000, one pack to 2 000, less (client 12.12.2026)
+  // by free stems in the CRM: >2 000, one pack to 2 000, less (client 12.12.2026); fewNote on a tap of «Ограниченное количество»:
+  // the CRM's threshold, a rough idea, never the exact number (Nikita 15.12.2026)
+  stock: { many: "В наличии", few: "Ограниченное количество", none: "Нет в наличии", fewNote: (n: string) => `Осталось меньше ${n} шт. Успейте заказать.` },
   photo: { aria: "Место для фото", tag: "ФОТО" },
   pricePerStem: (p: string) => `${p}/шт`,
   // the 100 % prepayment discount (review 12.11.2026, Ц4); worded on the server, the checkout gets plain strings
@@ -127,7 +129,6 @@ export const ru = {
     colorCloseup: (label: string) => `${label.toLowerCase()} тюльпаны крупно`,
     doublesCloseup: "пионовидные тюльпаны крупно",
     tulpanHero: "Тюльпаны в ящиках по сортам, теплица Guldala",
-    pack: (label: string) => `${label.toLowerCase()}, пачка`,
     greenhouse: "Ряды тюльпанов в теплице в Бесагаше",
     varietyCard: "бутон сорта крупно",
     bud: "бутон крупно",
@@ -558,7 +559,7 @@ export const ru = {
     kindsTitle: "Варианты оформления",
     kinds: [
       { title: "Букеты в индивидуальной упаковке", text: "Каждый букет в своей упаковке с лентой, от одного тюльпана до больших букетов." },
-      { title: "Композиции в подарочных сумочках", text: "Тюльпаны с зеленью в подарочной сумочке: удобно вручать и нести." },
+      { title: "Композиции в подарочных сумочках", text: "Тюльпаны в подарочной сумочке: удобно вручать и нести." },
       { title: "Композиции в шляпных коробках", text: "Тюльпаны в круглой шляпной коробке для особых поздравлений." },
     ],
     discuss: "Обсудить заказ в WhatsApp",

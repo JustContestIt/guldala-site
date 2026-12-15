@@ -23,7 +23,11 @@ export type StockItem = {
   maxPacks?: number; // only for the calculator stepper, never shown publicly
   limited?: boolean; // maxPacks is the CRM's limit per order (white, 09.12.2026), not what is left in stock
   varieties?: string[]; // the names in the line's «Сорта внутри» on the CRM's Склад: content/varieties.ts withStock
+  number?: number | null; // the variety's catalog number, «09 Strong Love» everywhere (Nikita 15.12.2026); a product is one variety
 };
+
+// Every numbered product, on sale or not, by number: the PDF catalog's list, stock never changes it (15.12.2026)
+export type CatalogVariety = { number: number; name: string; color: ColorId; type: TulipType; varieties: string[] };
 
 // Response of GET /public/season/current (docs/crm-contract.md)
 export type SeasonCurrent = {
@@ -43,10 +47,12 @@ export type SeasonCurrent = {
     doublePrice?: number; // a double (peony-like) tulip costs this at any order size; 0 or none = by priceGrid like a classic
     whiteMaxPct?: number; // white is at most this % of an order's flowers; 0 or none = no limit (call 14.12.2026)
     balanceDue?: string | null; // YYYY-MM-DD the rest after the prepayment is paid by, none = at pickup (call 14.12.2026)
+    stockManyAbove?: number; // «В наличии» above this many free flowers; «Ограниченное количество» says «меньше N шт» on a tap (15.12.2026)
   };
   asOf: string;
   priceGrid: PriceRow[];
   stock: StockItem[];
+  catalog?: CatalogVariety[];
 };
 
 // The CRM's answer, at most 60 s old (spec §14); submitOrder drops it with updateTag("season")

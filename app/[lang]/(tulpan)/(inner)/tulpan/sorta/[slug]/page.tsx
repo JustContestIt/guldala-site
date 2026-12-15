@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { OrderBar } from "@/components/Picks";
+import { VarietyNo } from "@/components/ui";
 import { VarietyCard } from "@/components/VarietyCard";
 import { VarietyInfo, VarietyPhotos } from "@/components/VarietyInfo";
 import { groupOf, lineOf, VARIETIES, withStock, type Variety } from "@/content/varieties";
@@ -81,7 +82,10 @@ async function VarietyBody({ slug }: { slug: string }) {
         </div>
 
         <div className="self-start lg:sticky lg:top-24">
-          <h1 className="text-3xl sm:text-4xl">{v.name}</h1>
+          <h1 className="text-3xl sm:text-4xl">
+            <VarietyNo n={v.no} />
+            {v.name}
+          </h1>
           <VarietyInfo v={v} status={statusOf(v)} max={line(v)?.maxPacks ?? 0} limit={limitOf(line(v), season.packSize)} pack={season.packSize} group={groupOf(v, all, stock)} {...tagPrice(priceGrid, almatyDay(new Date(asOf)), v.type, season.doublePrice)} />
         </div>
       </div>
@@ -92,7 +96,7 @@ async function VarietyBody({ slug }: { slug: string }) {
           <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
             {similar.map((x) => (
               <li key={x.slug}>
-                <VarietyCard v={x} status={statusOf(x)} max={line(x)?.maxPacks ?? 0} limit={limitOf(line(x), season.packSize)} pack={season.packSize} group={groupOf(x, all, stock)} photos={photosOf(x.slug)} />
+                <VarietyCard v={x} status={statusOf(x)} max={line(x)?.maxPacks ?? 0} limit={limitOf(line(x), season.packSize)} pack={season.packSize} group={groupOf(x, all, stock)} photos={photosOf(x.slug)} below={season.stockManyAbove} />
               </li>
             ))}
           </ul>

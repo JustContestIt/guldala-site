@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { groupOf, lineOf, shadesOf, slugOf, VARIETIES, withStock } from "../content/varieties";
+import { groupOf, lineOf, shadesOf, slugOf, VARIETIES, varietyNo, withStock } from "../content/varieties";
 import { linesFromPicks } from "./order";
 import { activeFilters, categoryOf, matches, readFilters, writeFilters } from "./catalog";
 
@@ -70,7 +70,7 @@ it("groups the varieties as the client's list of 09.12.2026 does: cream apart fr
 
 it("a name the seller adds on the CRM's Склад is a variety of that line and is ordered with it (Nikita 10.12.2026)", () => {
   for (const v of VARIETIES) expect(slugOf(v.name)).toBe(v.slug); // the CRM's list of today's names adds nothing
-  expect(withStock([{ color: "white", type: "classic", varieties: VARIETIES.map((v) => v.name) }])).toBe(VARIETIES);
+  expect(withStock([{ color: "white", type: "classic", varieties: VARIETIES.map((v) => v.name) }])).toEqual(VARIETIES);
   const stock = [{ productId: "w", color: "white" as const, type: "classic" as const, varieties: ["Polar Bear", "Royal Virgin", " ", "Белая ночь", "royal  virgin"] }];
   const all = withStock(stock);
   expect(all.slice(VARIETIES.length).map((v) => [v.slug, v.name, v.color, v.type])).toEqual([
@@ -100,4 +100,17 @@ it("a variety the Склад keeps as its own product takes its own stock and it
     { productId: "y", packs: 2 },
     { productId: "n", packs: 3 },
   ]);
+});
+
+it("a variety takes the catalog number of the product that names it, «09» as the PDF writes it (Nikita 15.12.2026)", () => {
+  const all = withStock([
+    { color: "red", type: "classic", varieties: ["Strong Love"], number: 9 },
+    { color: "red", type: "classic", varieties: ["First Star"], number: null },
+  ]);
+  expect(all.find((v) => v.slug === "strong-love")?.no).toBe(9);
+  expect(all.find((v) => v.slug === "first-star")?.no).toBeUndefined();
+  const stock = [{ productId: "s", color: "red" as const, type: "classic" as const, varieties: ["Strong Love"], number: 9 }];
+  expect(linesFromPicks({ "strong-love": 2 }, withStock(stock), stock).sorts).toEqual([{ name: "09 Strong Love", packs: 2 }]);
+  expect(varietyNo(9)).toBe("09");
+  expect(varietyNo(28)).toBe("28");
 });

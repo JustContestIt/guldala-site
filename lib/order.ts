@@ -1,5 +1,5 @@
 import type { ColorId, TulipType } from "../content/colors";
-import { lineOf } from "../content/varieties";
+import { lineOf, varietyNo } from "../content/varieties";
 import { discounted, prepayDiscount, priceOf, pricePerStem } from "./pricing";
 import type { PrepaymentPct, SeasonCurrent, StockItem } from "./season";
 
@@ -95,7 +95,7 @@ export const limitOf = (s: Pick<StockItem, "limited" | "maxPacks"> | undefined, 
 // The catalog order: variety slug → packs. The CRM sells products: a variety goes to its own one (lineOf), varieties of one
 // product add up to one line; the variety names reach Tatiana in the order comment (spec §14).
 export type Picks = Record<string, number>;
-type VarietyRef = { slug: string; name: string; color: ColorId; type: TulipType };
+type VarietyRef = { slug: string; name: string; color: ColorId; type: TulipType; no?: number };
 
 export function linesFromPicks(picks: Picks, varieties: VarietyRef[], stock: Pick<StockItem, "productId" | "color" | "type" | "varieties">[]) {
   const packs = new Map<string, number>();
@@ -105,7 +105,7 @@ export function linesFromPicks(picks: Picks, varieties: VarietyRef[], stock: Pic
     const s = n ? lineOf(v, stock) : undefined;
     if (!s) continue;
     packs.set(s.productId, (packs.get(s.productId) ?? 0) + n);
-    sorts.push({ name: v.name, packs: n });
+    sorts.push({ name: v.no ? `${varietyNo(v.no)} ${v.name}` : v.name, packs: n }); // «09 Strong Love»: the shelf number
   }
   return { lines: [...packs].map(([productId, n]): OrderLine => ({ productId, packs: n })), sorts };
 }

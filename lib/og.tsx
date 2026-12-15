@@ -11,7 +11,7 @@ export const varietyPhoto = (slug: string) => `assets/varieties/${slug}_1.jpg`;
 
 const PHOTO_W = 600;
 // not traced: a dynamic path would pull the whole project into the standalone build; the Dockerfile copies assets/ itself
-const fromRoot = (path: string) => join(/* turbopackIgnore: true */ process.cwd(), path);
+export const fromRoot = (path: string) => join(/* turbopackIgnore: true */ process.cwd(), path);
 
 // Link preview: the text on the brand green at left, our photos at right (four make a 2×2 grid), no photos = text only.
 // Sent as JPEG: WhatsApp drops previews heavier than ~300 KB and a PNG with a photo is ~1 MB.

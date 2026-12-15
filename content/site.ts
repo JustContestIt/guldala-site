@@ -24,7 +24,8 @@ export const MAP = {
   embed: `https://yandex.kz/map-widget/v1/?ll=${ll}&z=15&pt=${ll},pm2rdm`,
 };
 
-// the client's PDF catalog with our logo on the photos, made once a season (Алиям 08.12.2026); a new season = a new file here
+// the PDF catalog: built from the CRM's numbered varieties around the client's own pages (app/guldala-catalog-2027.pdf,
+// Nikita 15.12.2026); a new season = a new template in assets/catalog, a new address here and in that folder's name
 export const CATALOG_PDF = "/guldala-catalog-2027.pdf";
 
 export const waLink = (text: string) =>

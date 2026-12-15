@@ -8,15 +8,15 @@ import type { StockStatus } from "@/lib/season";
 import { Icon } from "./icons";
 import { Photo } from "./Photo";
 import { PickStepper } from "./Picks";
-import { ColorDot, StockBadge } from "./ui";
+import { ColorDot, StockBadge, VarietyNo } from "./ui";
 
 // max: packs left for this variety's color × type (shared by every variety of that color); limit: the CRM's cap per order
 // for that line, in flowers (white, 09.12.2026); group: the slugs of that line's varieties, the CRM's own ones too;
-// photos: content/variety-photos.ts photosOf.
+// photos: content/variety-photos.ts photosOf; below: season.stockManyAbove, for «Осталось меньше N шт» on a tap.
 // Links go to the variety's page; the catalog catches a plain click and opens the variety in a window instead
-type Props = { v: Variety; status: StockStatus; max: number; limit?: number; pack: number; group: string[]; photos: StaticImageData[] };
+type Props = { v: Variety; status: StockStatus; max: number; limit?: number; pack: number; group: string[]; photos: StaticImageData[]; below?: number };
 
-export async function VarietyCard({ v, status, max, limit, pack, group, photos }: Props) {
+export async function VarietyCard({ v, status, max, limit, pack, group, photos, below }: Props) {
   const { lang, t, href } = await getDict();
   const page = href(`/tulpan/sorta/${v.slug}`);
   const [photo] = photos;
@@ -50,6 +50,7 @@ export async function VarietyCard({ v, status, max, limit, pack, group, photos }
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <h3 className="text-base leading-snug sm:text-lg">
           <Link href={page} className="hover:text-accent">
+            <VarietyNo n={v.no} />
             {v.name}
           </Link>
         </h3>
@@ -64,7 +65,7 @@ export async function VarietyCard({ v, status, max, limit, pack, group, photos }
             «В наличии» too: taken off 12.12, back by Nikita's word 13.12 */}
         <div className="mt-auto pt-3 sm:pt-4">
           <p className="mb-2">
-            <StockBadge status={status} t={t.stock} />
+            <StockBadge status={status} t={t.stock} below={below} id={`few-card-${v.slug}`} />
           </p>
           {status !== "none" && <PickStepper slug={v.slug} group={group} max={max} limit={limit} pack={pack} label={v.name} t={t.calc} />}
         </div>
@@ -74,7 +75,7 @@ export async function VarietyCard({ v, status, max, limit, pack, group, photos }
 }
 
 // One line of the catalog's list view; on a phone the stock and the stepper wrap to a second line
-export async function VarietyRow({ v, status, max, limit, pack, group, photos: [photo] }: Props) {
+export async function VarietyRow({ v, status, max, limit, pack, group, photos: [photo], below }: Props) {
   const { t, href } = await getDict();
   const page = href(`/tulpan/sorta/${v.slug}`);
   return (
@@ -85,6 +86,7 @@ export async function VarietyRow({ v, status, max, limit, pack, group, photos: [
       <div className="min-w-0 flex-1 basis-40">
         <h3 className="text-base leading-snug">
           <Link href={page} className="hover:text-accent">
+            <VarietyNo n={v.no} />
             {v.name}
           </Link>
         </h3>
@@ -94,7 +96,7 @@ export async function VarietyRow({ v, status, max, limit, pack, group, photos: [
       </div>
       {/* at the right edge, so the button stands in one place with or without a label beside it */}
       <div className="flex w-full items-center justify-between gap-3 sm:ml-auto sm:w-auto">
-        <StockBadge status={status} t={t.stock} />
+        <StockBadge status={status} t={t.stock} below={below} id={`few-row-${v.slug}`} />
         {status !== "none" && (
           <div className="ml-auto w-40 shrink-0">
             <PickStepper slug={v.slug} group={group} max={max} limit={limit} pack={pack} label={v.name} t={t.calc} />

@@ -7,7 +7,7 @@ import { Icon } from "@/components/icons";
 import { PhoneInput } from "@/components/PhoneInput";
 import { PickStepper, setPick, usePicks } from "@/components/Picks";
 import { PriceLadder } from "@/components/PriceLadder";
-import { ColorDot, Field, inputCls } from "@/components/ui";
+import { ColorDot, Field, inputCls, VarietyNo } from "@/components/ui";
 import { COLOR_HEX } from "@/content/colors";
 import type { Dict } from "@/content/dict/ru";
 import { waLink } from "@/content/site";
@@ -113,7 +113,10 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
                         <span className="row-span-2 size-16 rounded-xl sm:row-span-1" style={{ background: COLOR_HEX[v.color] }} />
                       )}
                       <div className="min-w-0">
-                        <p className="font-semibold">{v.name}</p>
+                        <p className="font-semibold">
+                          <VarietyNo n={v.no} />
+                          {v.name}
+                        </p>
                         <p className="mt-0.5 flex items-center gap-2 text-sm text-muted">
                           <ColorDot hex={COLOR_HEX[v.color]} /> {labels[s.productId]}
                         </p>

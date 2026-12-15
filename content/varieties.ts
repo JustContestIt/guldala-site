@@ -9,7 +9,11 @@ export type Variety = {
   shades: Shade[]; // the flower's own colors, main first; two of them = a two-tone variety
   type: TulipType;
   description: Record<Lang, string>;
+  no?: number; // the catalog number from the CRM (withStock): «09 Strong Love» on the site, in the PDF and the CRM (Nikita 15.12.2026)
 };
+
+// 9 → «09», as the PDF catalog writes it
+export const varietyNo = (n: number) => String(n).padStart(2, "0");
 
 // Season 2027 bulb order (../bulb-order-2027.md). Shades, type and descriptions: Haakman's props («красный/жёлтый») and photos,
 // checked 25.10.2026. The main shade is the stock line, by the client's list of 09.12.2026: cream apart from white; lilac,
@@ -26,7 +30,7 @@ const v = (slug: string, name: string, shades: Shade[], type: TulipType, ru: str
 
 export const VARIETIES: Variety[] = [
   v("strong-love", "Strong Love", ["red"], "classic", "Глубокий тёмно-красный бокал с атласным блеском, цветок 8–10 см на прочном стебле.", "Атлас жылтыры бар терең қою қызыл тостаған, гүлі 8–10 см, сабағы берік."),
-  v("first-star", "First Star", ["red"], "classic", "Малиново-красный, лепестки заострённые, бутон плотно сомкнут.", "Таңқурай-қызыл, күлтелері үшкір, бүршігі тығыз жабық."),
+  v("first-star", "First Star", ["red"], "classic", "Алый, лепестки заострённые, бутон плотно сомкнут.", "Ал қызыл, күлтелері үшкір, бүршігі тығыз жабық."),
   v("body-builder", "Body Builder", ["red", "yellow"], "classic", "Красный бокал с жёлто-оранжевой каймой по краю лепестков.", "Күлте шетінде сары-қызғылт сары жиегі бар қызыл тостаған."),
   v("hennie-van-der-most", "Hennie van der Most", ["red", "yellow"], "classic", "Красный с широкой золотисто-жёлтой каймой, бутон вытянутый.", "Кең алтын-сары жиекті қызыл гүл, бүршігі созылыңқы."),
   v("roman-empire", "Roman Empire", ["red", "white"], "classic", "Ярко-красный с кремово-белым «пламенем» по краю лепестков.", "Күлте шетінде кілегей-ақ «жалыны» бар ашық қызыл гүл."),
@@ -73,7 +77,9 @@ export const slugOf = (name: string) =>
 // bulbs can be bought and grown within a season). Such a variety is sold at once, in the line's color and type and from
 // its stock, with a swatch for a photo; its photos and description come when it is written above under the same slug.
 // A name already above stays where this file puts it, whatever line the CRM lists it in.
-export function withStock(stock: { color: ColorId; type: TulipType; varieties?: string[] }[]): Variety[] {
+// Each gets the number of the product that names it (a product is one variety since 12.12.2026); none = no number shown.
+// shortcut: a product off sale is not in `stock`, so its variety shows without a number; take `catalog` too if that matters
+export function withStock(stock: { color: ColorId; type: TulipType; varieties?: string[]; number?: number | null }[]): Variety[] {
   const seen = new Set(VARIETIES.map((v) => v.slug));
   const extra: Variety[] = [];
   for (const s of stock)
@@ -83,7 +89,8 @@ export function withStock(stock: { color: ColorId; type: TulipType; varieties?: 
       seen.add(slug);
       extra.push({ slug, name: name.slice(0, 60), color: s.color, shades: [s.color], type: s.type, description: { ru: "", kz: "" } });
     }
-  return extra.length ? [...VARIETIES, ...extra] : VARIETIES;
+  const no = (slug: string) => stock.find((s) => s.number && s.varieties?.some((n) => slugOf(n) === slug))?.number ?? undefined;
+  return [...VARIETIES, ...extra].map((v) => ({ ...v, no: no(v.slug) }));
 }
 
 type Line = { color: ColorId; type: TulipType; varieties?: string[] };

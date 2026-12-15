@@ -4,11 +4,11 @@ import { Catalog, type CatalogItem } from "@/components/Catalog";
 import { Faq } from "@/components/Faq";
 import { Icon } from "@/components/icons";
 import { OrderBar } from "@/components/Picks";
-import { SectionTitle } from "@/components/ui";
+import { SectionTitle, VarietyNo } from "@/components/ui";
 import { VarietyCard, VarietyRow } from "@/components/VarietyCard";
 import { VarietyInfo, VarietyPhotos } from "@/components/VarietyInfo";
 import { CATALOG_PDF } from "@/content/site";
-import { groupOf, lineOf, withStock } from "@/content/varieties";
+import { groupOf, lineOf, varietyNo, withStock } from "@/content/varieties";
 import { photosOf } from "@/content/variety-photos";
 import { getDict, pageMeta } from "@/lib/dict";
 import { isToken } from "@/lib/orders";
@@ -79,14 +79,15 @@ async function Varieties({ searchParams, ...slots }: { searchParams: PageProps<"
   const all = withStock(stock); // with the varieties the seller added on the CRM's Склад
   const items: CatalogItem[] = all.map((v) => {
     const line = lineOf(v, stock);
-    const p = { v, status: line?.status ?? "none", max: line?.maxPacks ?? 0, limit: limitOf(line, season.packSize), pack: season.packSize, group: groupOf(v, all, stock) };
+    const p = { v, status: line?.status ?? "none", max: line?.maxPacks ?? 0, limit: limitOf(line, season.packSize), pack: season.packSize, group: groupOf(v, all, stock), below: season.stockManyAbove };
     const photos = photosOf(v.slug);
     const [shade] = v.shades;
     const twoTone = v.shades.length > 1;
     return {
       slug: v.slug,
       name: v.name,
-      text: `${v.name} ${t.colors[shade]} ${t.types[v.type]} ${twoTone ? t.sorta.ui.twoTone : ""}`.toLowerCase(),
+      // «09» finds Strong Love: clients may write the number from the PDF (Nikita 15.12.2026)
+      text: `${v.no ? varietyNo(v.no) : ""} ${v.name} ${t.colors[shade]} ${t.types[v.type]} ${twoTone ? t.sorta.ui.twoTone : ""}`.toLowerCase(),
       color: shade,
       type: v.type,
       inStock: p.status !== "none",
@@ -96,7 +97,10 @@ async function Varieties({ searchParams, ...slots }: { searchParams: PageProps<"
       detail: (
         <>
           <VarietyPhotos v={v} photos={photos} ratio="1/1" sizes="(min-width: 640px) 512px, 100vw" />
-          <h2 className="mt-5 text-2xl">{v.name}</h2>
+          <h2 className="mt-5 text-2xl">
+            <VarietyNo n={v.no} />
+            {v.name}
+          </h2>
           <VarietyInfo {...p} {...tagPrice(priceGrid, day, v.type, season.doublePrice)} />
         </>
       ),

@@ -20,7 +20,8 @@ import { getDict, pageMeta } from "@/lib/dict";
 
 // Photos per kind, in the order of t.bouquets.kinds. All are generated pictures (11.12.2026): the client allowed them until
 // they buy the packaging and shoot real bouquets (Алиям, 08.12 and 10.12.2026). box-2, box-4 and bag-4 follow the bouquets
-// in the greenhouse video from the chat.
+// in the greenhouse video from the chat. 15.12.2026 (Nikita): bouquets are tulips only, no greenery, and only colours the
+// catalog has: banner, bag-1, bag-3 and box-2 re-made from themselves (eucalyptus, gypsophila, peach and flamed tulips out).
 // shortcut: the photos live in the code and a developer swaps them; the client's admin panel for them is a task of its own
 const KINDS = [
   [wrap1, wrap2, wrap3],

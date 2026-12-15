@@ -6,7 +6,7 @@ import { Icon } from "@/components/icons";
 import { GreenhouseMap } from "@/components/GreenhouseMap";
 import { ClearPicks } from "@/components/Picks";
 import { ShareButton } from "@/components/ShareButton";
-import { ButtonLink } from "@/components/ui";
+import { ButtonLink, VarietyNo } from "@/components/ui";
 import { waLink } from "@/content/site";
 import { getDict } from "@/lib/dict";
 import { tenge, time } from "@/lib/format";
@@ -43,7 +43,13 @@ async function Order({ params, searchParams }: Pick<PageProps<"/[lang]/o/[token]
   if (!order) notFound();
   const { t, lang, href } = await getDict();
   // «вторая часть оплаты — до 15 февраля» (call 14.12.2026): the day is the season's; no CRM answer, the line says «при получении»
-  const due = (await cachedSeason().catch(() => null))?.season.balanceDue?.split("-").reverse().join(".") ?? null;
+  const crm = await cachedSeason().catch(() => null);
+  const due = crm?.season.balanceDue?.split("-").reverse().join(".") ?? null;
+  // a product is one variety since 12.12.2026: the line says «09 Strong Love», as the PDF catalog and the warehouse do
+  const variety = (productId: string) => {
+    const s = crm?.stock.find((x) => x.productId === productId);
+    return s?.varieties?.length === 1 ? s : undefined;
+  };
   const status = t.statuses[order.status];
   // the manager issued the Kaspi invoice (10.12.2026) and it waits for their «Оплачено»; a card payment waits for the bank's callback
   const awaiting = order.status === "confirmed" && !!order.invoice;
@@ -127,7 +133,10 @@ async function Order({ params, searchParams }: Pick<PageProps<"/[lang]/o/[token]
         <ul className="mt-3 divide-y divide-line text-sm">
           {order.items.map((l) => (
             <li key={l.productId} className="flex justify-between gap-4 py-2">
-              <span>{t.product(l.color, l.type)} · {l.stems} × {tenge(l.pricePerStem)}</span>
+              <span>
+                <VarietyNo n={variety(l.productId)?.number ?? undefined} />
+                {variety(l.productId)?.varieties?.[0] ?? t.product(l.color, l.type)} · {l.stems} × {tenge(l.pricePerStem)}
+              </span>
               <span className="font-semibold tabular-nums">{tenge(l.sum)}</span>
             </li>
           ))}
