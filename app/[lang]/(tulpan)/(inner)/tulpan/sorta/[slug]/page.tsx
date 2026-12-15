@@ -78,7 +78,8 @@ async function VarietyBody({ slug }: { slug: string }) {
 
       <div className="mt-4 grid gap-8 lg:grid-cols-[1.3fr_1fr]">
         <div className="self-start">
-          <VarietyPhotos v={v} photos={photosOf(v.slug)} priority ratio="1/1" sizes="(min-width: 1024px) 55vw, 100vw" className="max-sm:aspect-[4/3]!" />
+          {/* square on a phone too: 4:3 cut the top and bottom off the close-up covers (Nikita 15.12.2026) */}
+          <VarietyPhotos v={v} photos={photosOf(v.slug)} priority ratio="1/1" sizes="(min-width: 1024px) 55vw, 100vw" />
         </div>
 
         <div className="self-start lg:sticky lg:top-24">
