@@ -2,7 +2,7 @@
 
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
 import { PhoneInput } from "@/components/PhoneInput";
 import { PickStepper, setPick, usePicks } from "@/components/Picks";
@@ -38,7 +38,8 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
   const picks = usePicks();
   const [date, setDate] = useState("");
   // the client picks the prepayment, the smallest one first: a fixed 40 % put some off (client 17.12.2026)
-  const [pct, setPct] = useState(data.season.prepayments[0]);
+  const pcts = data.season.prepayments; // 20…100 by 10: the CRM's season steps
+  const [pct, setPct] = useState(pcts[0]);
   const [slot, setSlot] = useState("");
   const [legal, setLegal] = useState<"person" | "legal">("person"); // «физ. лицо» by default (call 14.12.2026)
   const [kaspiOther, setKaspiOther] = useState(false); // who pays by Kaspi isn't always who writes in WhatsApp (client sheet 03.12.2026)
@@ -161,37 +162,54 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
         {/* nothing is paid on the site (10.12.2026): the manager confirms the booking and issues the Kaspi invoice for the picked % */}
         <section className="rounded-2xl border border-line p-5" aria-labelledby="pay-title">
           <h2 id="pay-title" className="text-lg">{t.prepayTitle}</h2>
-          {/* one row like a segmented switch: a grid of 9 boxes read as clumsy, three rows of them on a phone (Nikita 17.12.2026) */}
-          <div className="mt-3 grid gap-2 text-sm">
-            <p id="pct-title" className="font-medium">
+          {/* a slider with the % large and the sums beside it: Nikita chose it over a row of nine numbers (17.12.2026) */}
+          <div className="mt-4 rounded-2xl bg-surface p-4 sm:p-5">
+            <p id="pct-title" className="text-sm font-medium text-muted">
               {t.prepayPct}
             </p>
-            <div role="radiogroup" aria-labelledby="pct-title" className="grid grid-flow-col auto-cols-fr rounded-full bg-surface p-1">
-              {data.season.prepayments.map((p) => (
-                <label
-                  key={p}
-                  className={`flex h-10 cursor-pointer items-center justify-center rounded-full text-[13px] font-semibold whitespace-nowrap tabular-nums transition-colors min-[360px]:text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/40 ${
-                    p === pct ? "bg-accent text-white shadow-sm" : "text-muted hover:bg-white hover:text-ink"
-                  }`}
-                >
-                  <input type="radio" name="pct" value={p} checked={p === pct} onChange={() => setPct(p)} className="sr-only" />
-                  {p}
-                  {/* the sign doesn't fit nine times on a phone: there the heading and the line below say it */}
-                  <span className="sr-only sm:not-sr-only">&nbsp;%</span>
-                </label>
+            {/* the sums go under the % as a whole when the line is too narrow for both (Kazakh on a small phone) */}
+            <div className="mt-1.5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+              <p aria-hidden="true" className="font-display text-4xl leading-none font-extrabold whitespace-nowrap text-accent-dark tabular-nums">
+                {pct}&nbsp;%
+              </p>
+              {q.total > 0 && (
+                <dl className="ml-auto grid gap-1 text-right text-sm whitespace-nowrap tabular-nums">
+                  <div>
+                    <dt className="inline text-muted">{t.prepayWord} </dt>
+                    <dd className="inline font-semibold">{tenge(q.prepayment)}</dd>
+                  </div>
+                  <div>
+                    <dt className="inline text-muted">{t.restWord} </dt>
+                    <dd className="inline font-semibold">{tenge(q.remainder)}</dd>
+                  </div>
+                </dl>
+              )}
+            </div>
+            <input
+              type="range"
+              name="pct"
+              min={pcts[0]}
+              max={pcts.at(-1)}
+              step={pcts[1] - pcts[0] || 1}
+              value={pct}
+              onChange={(e) => setPct(Number(e.target.value))}
+              aria-labelledby="pct-title"
+              aria-valuetext={`${pct} %`}
+              className="range mt-4 w-full"
+              style={{ "--p": (pct - pcts[0]) / (pcts.at(-1)! - pcts[0] || 1) } as CSSProperties}
+            />
+            {/* the steps under the track, centred on the thumb's stops (the track's ends are half a thumb in): a tap sets one */}
+            <div aria-hidden="true" className="flex h-7 justify-between px-3.5">
+              {pcts.map((p, i) => (
+                <button key={p} type="button" tabIndex={-1} onClick={() => setPct(p)} className={`relative w-0 ${i % 2 ? "max-[359px]:invisible" : ""}`}>
+                  <span
+                    className={`absolute top-0 left-1/2 -translate-x-1/2 px-1 py-1 text-xs whitespace-nowrap tabular-nums ${p === pct ? "font-bold text-accent-dark" : "text-muted"}`}
+                  >
+                    {p}
+                  </span>
+                </button>
               ))}
             </div>
-            {q.total > 0 && (
-              <p className="text-muted tabular-nums">
-                <span className="whitespace-nowrap">
-                  {t.prepayWord} <span className="font-semibold text-ink">{tenge(q.prepayment)}</span>
-                </span>{" "}
-                ·{" "}
-                <span className="whitespace-nowrap">
-                  {t.restWord} <span className="font-semibold text-ink">{tenge(q.remainder)}</span>
-                </span>
-              </p>
-            )}
           </div>
           <p className="mt-3 text-sm text-muted">
             {t.bookHint}
