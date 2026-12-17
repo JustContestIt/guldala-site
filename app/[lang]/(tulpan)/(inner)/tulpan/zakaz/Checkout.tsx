@@ -161,22 +161,38 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
         {/* nothing is paid on the site (10.12.2026): the manager confirms the booking and issues the Kaspi invoice for the picked % */}
         <section className="rounded-2xl border border-line p-5" aria-labelledby="pay-title">
           <h2 id="pay-title" className="text-lg">{t.prepayTitle}</h2>
-          <fieldset className="mt-3 grid gap-1.5 text-sm">
-            <legend className="mb-1.5 font-medium">{t.prepayPct}</legend>
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-9">
+          {/* one row like a segmented switch: a grid of 9 boxes read as clumsy, three rows of them on a phone (Nikita 17.12.2026) */}
+          <div className="mt-3 grid gap-2 text-sm">
+            <p id="pct-title" className="font-medium">
+              {t.prepayPct}
+            </p>
+            <div role="radiogroup" aria-labelledby="pct-title" className="grid grid-flow-col auto-cols-fr rounded-full bg-surface p-1">
               {data.season.prepayments.map((p) => (
                 <label
                   key={p}
-                  className={`flex min-h-11 cursor-pointer items-center justify-center rounded-xl border font-semibold whitespace-nowrap tabular-nums has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/40 ${
-                    p === pct ? "border-accent bg-accent text-white" : "border-line bg-white hover:bg-mint"
+                  className={`flex h-10 cursor-pointer items-center justify-center rounded-full text-[13px] font-semibold whitespace-nowrap tabular-nums transition-colors min-[360px]:text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/40 ${
+                    p === pct ? "bg-accent text-white shadow-sm" : "text-muted hover:bg-white hover:text-ink"
                   }`}
                 >
                   <input type="radio" name="pct" value={p} checked={p === pct} onChange={() => setPct(p)} className="sr-only" />
-                  {p} %
+                  {p}
+                  {/* the sign doesn't fit nine times on a phone: there the heading and the line below say it */}
+                  <span className="sr-only sm:not-sr-only">&nbsp;%</span>
                 </label>
               ))}
             </div>
-          </fieldset>
+            {q.total > 0 && (
+              <p className="text-muted tabular-nums">
+                <span className="whitespace-nowrap">
+                  {t.prepayWord} <span className="font-semibold text-ink">{tenge(q.prepayment)}</span>
+                </span>{" "}
+                ·{" "}
+                <span className="whitespace-nowrap">
+                  {t.restWord} <span className="font-semibold text-ink">{tenge(q.remainder)}</span>
+                </span>
+              </p>
+            )}
+          </div>
           <p className="mt-3 text-sm text-muted">
             {t.bookHint}
             {due && ` ${fmt(t.restBy, { date: due })}`}

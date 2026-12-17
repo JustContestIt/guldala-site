@@ -313,7 +313,9 @@ export const ru = {
     h1: "Оформление заказа",
     lead: "Проверьте состав, выберите день вывоза и оставьте контакты. Платить на сайте не нужно.",
     prepayTitle: "Оплата",
-    prepayPct: "Размер предоплаты", // the client picks it (client 17.12.2026)
+    prepayPct: "Размер предоплаты, %", // the client picks it (client 17.12.2026)
+    prepayWord: "Предоплата",
+    restWord: "остаток",
     prepay: "Предоплата {pct} %",
     rest: "Остаток",
     bookHint:
