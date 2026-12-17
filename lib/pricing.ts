@@ -1,7 +1,5 @@
 import type { TulipType } from "../content/colors";
-import type { PrepayDiscount, PrepaymentPct, PriceRow } from "./season";
-
-export const PREPAYMENTS: PrepaymentPct[] = [40, 60, 80, 100];
+import type { PrepayDiscount, PriceRow } from "./season";
 
 // Calendar day in Almaty as YYYY-MM-DD, so price periods switch at local midnight
 export function almatyDay(d: Date): string {

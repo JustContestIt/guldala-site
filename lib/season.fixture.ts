@@ -11,7 +11,7 @@ export const ID = {
 
 
 export const season: SeasonCurrent = {
-  season: { id: "2027", name: "Сезон 8 марта 2027", saleOpen: true, peakDate: "2027-03-08", pickupFrom: "2027-03-01", pickupTo: "2027-03-08", peakHoursFrom: "2027-03-05", packSize: 30, minStems: 120, discount: { pct: 10, minDays: 30 }, negotiableFrom: 3_000 },
+  season: { id: "2027", name: "Сезон 8 марта 2027", saleOpen: true, peakDate: "2027-03-08", pickupFrom: "2027-03-01", pickupTo: "2027-03-08", peakHoursFrom: "2027-03-05", packSize: 30, minStems: 120, discount: { pct: 10, minDays: 30 }, negotiableFrom: 3_000, prepayments: [20, 30, 40, 50, 60, 70, 80, 90, 100] },
   asOf: "2026-10-21T07:00:00.000Z",
   priceGrid: [
     { periodEnd: "2026-11-30", minStems: 120, pricePerStem: 100 },

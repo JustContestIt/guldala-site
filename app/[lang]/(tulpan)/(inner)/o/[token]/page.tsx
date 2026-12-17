@@ -107,18 +107,6 @@ async function Order({ params, searchParams }: Pick<PageProps<"/[lang]/o/[token]
         </section>
       )}
 
-      {order.status === "confirmed" && !order.invoice && order.holdUntil && order.options.length > 0 && (
-        <section className={`mt-6 ${box}`}>
-          <h2 className="text-lg">{t.order.optionsTitle(order.holdUntil)}</h2>
-          <ul className="mt-2 grid gap-1 text-sm tabular-nums">
-            {order.options.map((x) => (
-              <li key={x.pct}>{t.order.option(x.pct, tenge(x.prepayment), tenge(x.total))}</li>
-            ))}
-          </ul>
-          <p className="mt-2 text-sm text-muted">{t.order.optionsNote}</p>
-        </section>
-      )}
-
       {order.invoice?.provider === "kaspi" && !awaiting && (
         <section className={`mt-6 ${box}`}>
           <h2 className="text-lg">{t.order.payNow}</h2>

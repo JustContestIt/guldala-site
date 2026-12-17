@@ -15,7 +15,7 @@ import { groupOf, lineOf as productOf, withStock, type Variety } from "@/content
 import { num, tenge } from "@/lib/format";
 import { fmt, type Lang } from "@/lib/i18n";
 import { limitOf, linesFromPicks, quote, serializePicks, slotsFor } from "@/lib/order";
-import { almatyDay, bandsOn, PREPAYMENTS } from "@/lib/pricing";
+import { almatyDay, bandsOn } from "@/lib/pricing";
 import type { SeasonCurrent } from "@/lib/season";
 import { submitOrder } from "./actions";
 
@@ -37,6 +37,8 @@ type Props = {
 export function Checkout({ lang, data, t, labels, catalogHref, client, prefillToken, discount, pickupNote, photos }: Props) {
   const picks = usePicks();
   const [date, setDate] = useState("");
+  // the client picks the prepayment, the smallest one first: a fixed 40 % put some off (client 17.12.2026)
+  const [pct, setPct] = useState(data.season.prepayments[0]);
   const [slot, setSlot] = useState("");
   const [legal, setLegal] = useState<"person" | "legal">("person"); // «физ. лицо» by default (call 14.12.2026)
   const [kaspiOther, setKaspiOther] = useState(false); // who pays by Kaspi isn't always who writes in WhatsApp (client sheet 03.12.2026)
@@ -71,9 +73,6 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
     startTransition(() => action(fd));
   };
 
-  // the order goes without payment (10.12.2026): the client names the % to the bot or the manager after the confirmation,
-  // until then it is priced at the smallest prepayment
-  const pct = PREPAYMENTS[0];
   const day = almatyDay(new Date(data.asOf));
   const all = withStock(data.stock); // with the varieties the seller added on the CRM's Склад
   const lineOf = (v: Variety) => productOf(v, data.stock);
@@ -159,10 +158,26 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
           )}
         </section>
 
-        {/* nothing is paid on the site (10.12.2026): the manager confirms the booking and issues the Kaspi invoice */}
+        {/* nothing is paid on the site (10.12.2026): the manager confirms the booking and issues the Kaspi invoice for the picked % */}
         <section className="rounded-2xl border border-line p-5" aria-labelledby="pay-title">
           <h2 id="pay-title" className="text-lg">{t.prepayTitle}</h2>
-          <p className="mt-2 text-sm text-muted">
+          <fieldset className="mt-3 grid gap-1.5 text-sm">
+            <legend className="mb-1.5 font-medium">{t.prepayPct}</legend>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-9">
+              {data.season.prepayments.map((p) => (
+                <label
+                  key={p}
+                  className={`flex min-h-11 cursor-pointer items-center justify-center rounded-xl border font-semibold whitespace-nowrap tabular-nums has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/40 ${
+                    p === pct ? "border-accent bg-accent text-white" : "border-line bg-white hover:bg-mint"
+                  }`}
+                >
+                  <input type="radio" name="pct" value={p} checked={p === pct} onChange={() => setPct(p)} className="sr-only" />
+                  {p} %
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <p className="mt-3 text-sm text-muted">
             {t.bookHint}
             {due && ` ${fmt(t.restBy, { date: due })}`}
           </p>
@@ -290,6 +305,14 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
             <dt className="text-sm">{fmt(t.flowers, { n: q.stems })}</dt>
             <dd className="font-semibold tabular-nums">{tenge(q.subtotal)}</dd>
           </div>
+          <div className="flex items-baseline justify-between gap-3">
+            <dt className="text-sm">{fmt(t.prepay, { pct })}</dt>
+            <dd className="font-semibold tabular-nums">{tenge(q.prepayment)}</dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-3">
+            <dt className="text-sm">{t.rest}</dt>
+            <dd className="font-semibold tabular-nums">{tenge(q.remainder)}</dd>
+          </div>
         </dl>
         {q.lines.some((l) => l.type === "classic" || !data.season.doublePrice) && (
           <PriceLadder bands={bandsOn(data.priceGrid, almatyDay(new Date(data.asOf)))} neg={data.season.negotiableFrom ?? 0} pack={data.season.packSize} stems={q.stems} t={t.ladder} className="mt-4" />
@@ -305,7 +328,7 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
           ) : q.negotiable ? (
             <span className="text-warn">{fmt(t.negotiable, { n: num(data.season.negotiableFrom) })}</span>
           ) : q.white ? (
-            <span className="text-warn">{fmt(t.whiteOver, { pct: q.white.pct, n: num(q.white.stems), all: num(q.stems) })}</span>
+            <span className="text-warn">{fmt(t.whiteOver, { every: q.white.every, stems: num(q.white.every * data.season.packSize), n: q.white.packs, max: q.white.max })}</span>
           ) : null}
         </p>
 
@@ -317,7 +340,7 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
                 <li key={e}>
                   {e === "stock"
                     ? fmt(t.errors.stock, { labels: (state.overStock ?? []).map((id) => labels[id]).join(", ") })
-                    : fmt(t.errors[e], { min: data.season.minStems, pct: data.season.whiteMaxPct ?? 0 })}
+                    : fmt(t.errors[e], { min: data.season.minStems, every: data.season.whiteEvery ?? 0 })}
                 </li>
               ))}
             </ul>

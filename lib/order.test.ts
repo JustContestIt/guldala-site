@@ -79,10 +79,12 @@ describe("order quote", () => {
     expect(quote(season, [{ productId: ID.red, packs: 4 }], 100, DAY).closed).toBe(false);
   });
 
-  it("stops white above the CRM's share of the order (call 14.12.2026), counts nothing when there is no share", () => {
-    const tenPct = { ...season, season: { ...season.season, whiteMaxPct: 10 } };
-    expect(quote(tenPct, [{ productId: ID.white, packs: 1 }, { productId: ID.red, packs: 4 }], 100, DAY).white).toEqual({ stems: 30, pct: 10 });
-    expect(quote(tenPct, [{ productId: ID.white, packs: 1 }, { productId: ID.red, packs: 9 }], 100, DAY).white).toBeNull(); // 30 of 300
+  it("lets 1 white pack in per 7 packs of the order (client 17.12.2026), counts nothing when there is no limit", () => {
+    const seven = { ...season, season: { ...season.season, whiteEvery: 7 } };
+    expect(quote(seven, [{ productId: ID.white, packs: 1 }, { productId: ID.red, packs: 5 }], 100, DAY).white).toEqual({ packs: 1, max: 0, every: 7 });
+    expect(quote(seven, [{ productId: ID.white, packs: 1 }, { productId: ID.red, packs: 6 }], 100, DAY).white).toBeNull(); // 7 packs: 1 white
+    expect(quote(seven, [{ productId: ID.white, packs: 2 }, { productId: ID.red, packs: 11 }], 100, DAY).white).toEqual({ packs: 2, max: 1, every: 7 });
+    expect(quote(seven, [{ productId: ID.white, packs: 7 }], 100, DAY).white).toEqual({ packs: 7, max: 1, every: 7 }); // whites alone
     expect(quote(season, [{ productId: ID.white, packs: 4 }], 100, DAY).white).toBeNull();
   });
 

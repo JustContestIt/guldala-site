@@ -1,7 +1,7 @@
 import type { ColorId, TulipType } from "../content/colors";
 import { lineOf, varietyNo } from "../content/varieties";
 import { discounted, prepayDiscount, priceOf, pricePerStem } from "./pricing";
-import type { PrepaymentPct, SeasonCurrent, StockItem } from "./season";
+import type { SeasonCurrent, StockItem } from "./season";
 
 export type OrderLine = { productId: string; packs: number };
 export type QuoteLine = OrderLine & { color: ColorId; type: TulipType; stems: number; pricePerStem: number; sum: number };
@@ -19,7 +19,7 @@ export type Quote = {
   overStock: string[];
   unknown: string[];
   closed: boolean;
-  white: { stems: number; pct: number } | null; // white over the CRM's share of the order (10 %, call 14.12.2026): no order online
+  white: { packs: number; max: number; every: number } | null; // white over 1 pack per `every` packs of the order (client 17.12.2026): no order online
 };
 
 export const prepaymentAmount = (total: number, pct: number) => Math.ceil((total * pct) / 100);
@@ -27,7 +27,7 @@ export const prepaymentAmount = (total: number, pct: number) => Math.ceil((total
 export function quote(
   season: Pick<SeasonCurrent, "season" | "priceGrid" | "stock">, // the pack and the minimum are the CRM's (min_order_scope = total)
   order: OrderLine[],
-  pct: PrepaymentPct,
+  pct: number,
   day: string,
   pickupDate: string | null = null, // the 100 % discount needs it; none yet, no discount
 ): Quote {
@@ -78,15 +78,16 @@ export function quote(
     overStock,
     unknown,
     closed,
-    white: whiteOver(known, season.season.whiteMaxPct ?? 0),
+    white: whiteOver(known, season.season.whiteEvery ?? 0),
   };
 }
 
-// white flowers above pct % of all the order's flowers → how many, else null; the CRM refuses such an order the same way
-function whiteOver(lines: { color: string; stems: number }[], pct: number) {
-  const white = lines.filter((l) => l.color === "white").reduce((a, l) => a + l.stems, 0);
-  const all = lines.reduce((a, l) => a + l.stems, 0);
-  return pct > 0 && white * 100 > all * pct ? { stems: white, pct } : null;
+// white packs above 1 per `every` packs of the whole order → how many and how many may be, else null; the CRM refuses
+// such an order the same way (crm lib/settings.ts whiteOver)
+function whiteOver(lines: { color: string; packs: number }[], every: number) {
+  const white = lines.filter((l) => l.color === "white").reduce((a, l) => a + l.packs, 0);
+  const max = Math.floor(lines.reduce((a, l) => a + l.packs, 0) / every);
+  return every > 0 && white > max ? { packs: white, max, every } : null;
 }
 
 // «Не больше N шт. в одном заказе» for a line the CRM limits, in flowers; undefined = no limit to tell about

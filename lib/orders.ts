@@ -1,6 +1,5 @@
 import { crmGet, crmPost } from "./crm";
 import type { QuoteLine } from "./order";
-import type { PrepaymentPct } from "./season";
 
 export type OrderStatus = "new" | "confirmed" | "prepaid" | "ready" | "issued" | "expired" | "cancelled";
 
@@ -9,7 +8,7 @@ export type PublicOrder = {
   orderNumber: string;
   status: OrderStatus;
   holdUntil: string | null;
-  prepaymentPct: PrepaymentPct;
+  prepaymentPct: number;
   prepayOff?: number; // the item prices are this % off for a 100 % prepayment (review 12.11.2026, Ц4)
   items: QuoteLine[];
   storageFee: number; // the fridge until pickup, already in total
@@ -20,8 +19,6 @@ export type PublicOrder = {
   // an awaited payment: Tatiana's Kaspi invoice, or a card payment the client started here (online)
   invoice: { provider: "kaspi" | "online"; amount: number; expiresAt: string | null } | null;
   payOnline?: number; // the card button's sum: the prepayment still due, then the balance; 0 / none = no button
-  // a booking (confirmed, no invoice): the order at every prepayment by the prices held until holdUntil; [] otherwise
-  options: { pct: PrepaymentPct; total: number; prepayment: number }[];
   pickup: { date: string; slot: string; method: "self" | "delivery"; storage: boolean };
   events: { at: string; type: string }[]; // created / confirmed / invoice / paid / an order status
   asOf: string;

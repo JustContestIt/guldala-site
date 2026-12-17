@@ -3,7 +3,6 @@ import { connection } from "next/server";
 import type { ColorId, TulipType } from "../content/colors";
 import { crmGet } from "./crm";
 
-export type PrepaymentPct = 40 | 60 | 80 | 100;
 export type PrepayDiscount = { pct: number; minDays: number };
 export type StockStatus = "many" | "few" | "none";
 
@@ -45,7 +44,8 @@ export type SeasonCurrent = {
     onlinePay?: boolean; // the CRM has a bank for cards: «pay now» = the card button on the order page, not a Kaspi invoice
     negotiableFrom: number; // from this many flowers the price is agreed with Tatiana, no order online; 0 = never
     doublePrice?: number; // a double (peony-like) tulip costs this at any order size; 0 or none = by priceGrid like a classic
-    whiteMaxPct?: number; // white is at most this % of an order's flowers; 0 or none = no limit (call 14.12.2026)
+    whiteEvery?: number; // one pack of white per this many packs of the order, whites counted in it; 0 or none = no limit (client 17.12.2026)
+    prepayments: number[]; // the prepayment % the client picks from at checkout, smallest first: the CRM's season steps, 20…100 (client 17.12.2026)
     balanceDue?: string | null; // YYYY-MM-DD the rest after the prepayment is paid by, none = at pickup (call 14.12.2026)
     stockManyAbove?: number; // «В наличии» above this many free flowers; «Ограниченное количество» says «меньше N шт» on a tap (15.12.2026)
   };

@@ -8,7 +8,7 @@ import { num, tenge } from "@/lib/format";
 import { fmt } from "@/lib/i18n";
 import { Icon } from "./icons";
 import { linesFromPicks, quote, type Picks } from "@/lib/order";
-import { almatyDay, PREPAYMENTS } from "@/lib/pricing";
+import { almatyDay } from "@/lib/pricing";
 import type { SeasonCurrent } from "@/lib/season";
 
 // The order a visitor assembles in the catalog (variety slug → packs), kept in localStorage across pages and visits
@@ -252,15 +252,15 @@ export function OrderBar({
   }, [token]);
   const { lines } = linesFromPicks(picks, withStock(data.stock), data.stock);
   if (!lines.length) return null;
-  // the full price, no «от»: the 100 % discount shows at the checkout once the date allows it (review 12.11.2026, Ц3)
-  const q = quote(data, lines, PREPAYMENTS[0], almatyDay(new Date(data.asOf)));
+  // the full price, no «от»: the 100 % discount shows at the checkout once the % and the date allow it (review 12.11.2026, Ц3)
+  const q = quote(data, lines, 0, almatyDay(new Date(data.asOf)));
   const warn = q.white || q.missingStems || q.negotiable;
   const sum = (
     <>
       <p className="font-semibold">{fmt(t.packs, { n: q.stems / data.season.packSize, stems: q.stems })}</p>
       <p className={inline ? (warn ? "text-[#ffd98a]" : "text-white/75") : warn ? "text-warn lg:text-[#ffd98a]" : "text-muted lg:text-white/75"}>
         {q.white
-          ? fmt(t.white, { pct: q.white.pct })
+          ? fmt(t.white, { every: q.white.every })
           : q.missingStems
           ? fmt(t.toMin, { n: q.missingStems, min: data.season.minStems })
           : q.negotiable

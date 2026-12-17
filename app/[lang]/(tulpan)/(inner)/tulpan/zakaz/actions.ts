@@ -9,11 +9,11 @@ import { crmPost } from "@/lib/crm";
 import { tenge } from "@/lib/format";
 import { isLang, localHref } from "@/lib/i18n";
 import { linesFromPicks, parsePicks, quote, slotsFor } from "@/lib/order";
-import { almatyDay, PREPAYMENTS } from "@/lib/pricing";
+import { almatyDay } from "@/lib/pricing";
 import { cachedSeason } from "@/lib/season";
 import { isEmail, normalizePhone, text } from "@/lib/validate";
 
-export type OrderError = "items" | "stock" | "closed" | "min" | "negotiable" | "date" | "slot" | "name" | "phone" | "kaspi" | "email" | "org" | "white" | "send";
+export type OrderError = "items" | "stock" | "closed" | "min" | "negotiable" | "pct" | "date" | "slot" | "name" | "phone" | "kaspi" | "email" | "org" | "white" | "send";
 // message: the CRM's own refusal text (Russian), shown as is
 export type OrderState = { errors: OrderError[]; overStock?: string[]; waText?: string; message?: string } | null;
 
@@ -21,9 +21,9 @@ export type OrderState = { errors: OrderError[]; overStock?: string[]; waText?: 
 export async function submitOrder(_: OrderState, fd: FormData): Promise<OrderState> {
   if (text(fd.get("website"))) return null; // honeypot: bots fill every field
   const lang = isLang(text(fd.get("lang"))) ? (text(fd.get("lang")) as "ru" | "kz") : "ru";
-  // nothing is paid on the site (10.12.2026): a request for the manager to confirm, priced at the smallest prepayment;
-  // the client names the % later and the manager issues the Kaspi invoice
-  const pct = PREPAYMENTS[0];
+  // nothing is paid on the site (10.12.2026): a request for the manager to confirm at the % the client picked (client 17.12.2026);
+  // the manager issues the Kaspi invoice for it
+  const pct = Number(text(fd.get("pct"), 3));
   const picks = parsePicks(text(fd.get("picks"), 2000));
   if (!picks) return { errors: ["items"] };
 
@@ -53,8 +53,9 @@ export async function submitOrder(_: OrderState, fd: FormData): Promise<OrderSta
   if (q.closed) errors.push("closed");
   if (q.overStock.length) errors.push("stock");
   if (q.missingStems > 0) errors.push("min");
-  if (q.negotiable) errors.push("negotiable");
-  if (q.white) errors.push("white"); // at most 10 % white (call 14.12.2026), the CRM refuses it too // from negotiableFrom on the price is agreed with Tatiana (27.11.2026)
+  if (q.negotiable) errors.push("negotiable"); // from negotiableFrom on the price is agreed with Tatiana (27.11.2026)
+  if (q.white) errors.push("white"); // 1 white pack per 7 (client 17.12.2026), the CRM refuses it too
+  if (!season.prepayments.includes(pct)) errors.push("pct");
   const slots = slotsFor(season, date, day);
   if (!slots.length) errors.push("date");
   else if (!slots.includes(slot)) errors.push("slot");
