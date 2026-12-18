@@ -209,7 +209,7 @@ export function Catalog({ items, counts, shows, t, colors, types, head, pdf, ord
         {/* Plain sticky under the sticky header: same height stuck or not, so nothing jumps while scrolling. It comes first on
             the page and keeps its left end free: that is where «Назад» floats (components/BackButton.tsx), in line with it */}
         <div className="sticky top-16 z-20 order-first -mx-4 border-b border-line bg-surface px-4 sm:-mx-6 sm:px-6 lg:hidden">
-          <div className="flex min-h-15 items-center gap-2 pl-13 sm:gap-3 sm:pl-14">
+          <div className="flex h-15 items-center gap-2 pl-13 sm:gap-3 sm:pl-14">
             <button
               type="button"
               onClick={openFilters}
@@ -222,7 +222,8 @@ export function Catalog({ items, counts, shows, t, colors, types, head, pdf, ord
           </div>
         </div>
 
-        <div className="flex items-center gap-2 max-lg:py-2 sm:gap-3 lg:col-start-2 lg:row-start-1">
+        {/* Pinned too: under the bar on a phone (header 4rem + bar 3.75rem + its border), under the header on a wide screen */}
+        <div className="sticky top-[calc(7.75rem+1px)] z-20 flex items-center gap-2 border-b border-line bg-surface py-2 max-lg:-mx-4 max-lg:px-4 sm:gap-3 max-lg:sm:-mx-6 max-lg:sm:px-6 lg:top-16 lg:col-start-2 lg:row-start-1">
           {tabs}
           <div className="ml-auto flex shrink-0 items-center gap-2">
             {pdf}
@@ -240,7 +241,7 @@ export function Catalog({ items, counts, shows, t, colors, types, head, pdf, ord
           </div>
         </aside>
 
-        <div ref={list} className="scroll-mt-32 pt-3 lg:col-start-2 lg:row-start-2 lg:scroll-mt-20 lg:pt-0">
+        <div ref={list} className="scroll-mt-48 pt-3 lg:col-start-2 lg:row-start-2 lg:scroll-mt-32 lg:pt-0">
           {shown.length ? (
             SHADES.map((c) => {
               const group = shown.filter((x) => x.color === c);
