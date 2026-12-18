@@ -152,6 +152,8 @@ export const ru = {
     ],
     priceFrom: "Цена за тюльпан",
     priceFromValue: (p: string) => `от ${p}`,
+    // the link preview of the home page (Алиям 18.12.2026: variant C), the price and the variety count come in from the data
+    og: { eyebrow: "К 8 Марта", title: "Тюльпаны оптом", note: "теплица в Бесагаше · счёт Kaspi" },
     minTitle: "Минимальный заказ",
     minValue: (n: number) => `${n} шт.`,
     ctaSorts: "Выбрать сорта",

@@ -2,6 +2,9 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
+import type { Shade } from "@/content/colors";
+import { VARIETY_PHOTOS } from "@/content/variety-photos";
+import { VARIETIES } from "@/content/varieties";
 import { photoHeight } from "./photo-band";
 
 export const ogSize = { width: 1200, height: 630 };
@@ -9,6 +12,9 @@ export const ogType = "image/jpeg";
 
 // The first photo of a variety on disk (assets/varieties/<slug>_N.jpg, see content/variety-photos.ts)
 export const varietyPhoto = (slug: string) => `assets/varieties/${slug}_1.jpg`;
+
+// One variety per color, the same picks as the home color tiles: the first with a photo
+export const byColor = (colors: Shade[]) => colors.map((c) => varietyPhoto(VARIETIES.find((v) => v.shades[0] === c && VARIETY_PHOTOS[v.slug])!.slug));
 
 const PHOTO_W = 600;
 
@@ -24,10 +30,11 @@ export const fromRoot = (path: string) => join(/* turbopackIgnore: true */ proce
 
 // Link preview: the text on the brand green at left, our photos at right (four make a 2×2 grid), no photos = text only.
 // Sent as JPEG: WhatsApp drops previews heavier than ~300 KB and a PNG with a photo is ~1 MB.
-// Golos covers Latin, Russian and Kazakh letters (Manrope has no ә ғ қ ң ұ)
-export async function ogCard(eyebrow: string, title: string, photos: string[] = [], brand = "Guldala") {
+// Golos covers Latin, Russian and Kazakh letters (Manrope has no ә ғ қ ң ұ); latin-ext has ₸.
+// `price` goes under the title in yellow, `note` under it in small type (home, Алиям 18.12.2026: variant C)
+export async function ogCard(eyebrow: string, title: string, photos: string[] = [], { brand = "Guldala", price = "", note = "" } = {}) {
   // one family name per subset: satori keeps only the first file of a repeated name
-  const subsets = ["latin", "cyrillic", "cyrillic-ext"];
+  const subsets = ["latin", "latin-ext", "cyrillic", "cyrillic-ext"];
   const fonts = await Promise.all(
     subsets.map(async (s) => ({ name: `Golos-${s}`, data: await readFile(fromRoot(`assets/golos-800-${s}.woff`)), weight: 800 as const, style: "normal" as const })),
   );
@@ -56,6 +63,8 @@ export async function ogCard(eyebrow: string, title: string, photos: string[] = 
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", fontSize: 28, color: "#9FD0B5" }}>{eyebrow}</div>
             <div style={{ display: "flex", marginTop: 18, fontSize: images.length ? 58 : 72, lineHeight: 1.08, letterSpacing: -1 }}>{title}</div>
+            {price && <div style={{ display: "flex", marginTop: 6, fontSize: 58, lineHeight: 1.08, letterSpacing: -1, color: "#FFD27A" }}>{price}</div>}
+            {note && <div style={{ display: "flex", marginTop: 22, fontSize: 26, lineHeight: 1.3, color: "#D6E6DC" }}>{note}</div>}
           </div>
         </div>
         {images.length > 0 && (
