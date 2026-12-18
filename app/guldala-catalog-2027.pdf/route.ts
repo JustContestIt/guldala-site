@@ -31,6 +31,7 @@ export async function GET() {
     }
   }
   return new Response(pdf as BodyInit, {
-    headers: { "Content-Type": "application/pdf", "Cache-Control": "public, max-age=300" },
+    // attachment: a phone's browser ignores the links' `download` and opened the PDF in its viewer, not as a file (client 18.12.2026)
+    headers: { "Content-Type": "application/pdf", "Content-Disposition": 'attachment; filename="Guldala Catalog 2027.pdf"', "Cache-Control": "public, max-age=300" },
   });
 }

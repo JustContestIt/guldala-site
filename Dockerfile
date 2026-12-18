@@ -9,7 +9,8 @@ COPY . .
 ARG SITE_URL
 ENV SITE_URL=$SITE_URL
 # next/font downloads Google Fonts here, so the build needs network access
-RUN npm run build
+# the site's mark burned into every photo of this copy (not into git's): see scripts/watermark.mjs
+RUN node scripts/watermark.mjs . && npm run build
 
 FROM node:22-alpine
 WORKDIR /app

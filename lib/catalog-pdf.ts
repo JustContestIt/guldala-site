@@ -31,18 +31,16 @@ function spaced(page: PDFPage, text: string, x: number, y: number, font: PDFFont
 }
 const spacedWidth = (text: string, font: PDFFont, size: number, spacing: number) => font.widthOfTextAtSize(text, size) + spacing * (text.length - 1);
 
-// A cover cut to the template's 4:5, the site's watermark in its corner, rounded corners on the page's paper
-async function photo(slug: string, mark: Buffer) {
+// A cover cut to the template's 4:5, rounded corners on the page's paper. The site's mark is in the photo's file, in that
+// part's corner (scripts/watermark.mjs, run by the Dockerfile)
+async function photo(slug: string) {
   const file = fromRoot(varietyPhoto(slug));
   if (!existsSync(file)) return null;
   const r = Math.round(4 * PX);
   const mask = Buffer.from(`<svg width="690" height="870"><rect width="690" height="870" rx="${r}" ry="${r}"/></svg>`);
   const cut = await sharp(file)
     .resize(690, 870, { fit: "cover" })
-    .composite([
-      { input: mark, left: 690 - 160 - 24, top: 870 - 160 - 24 },
-      { input: mask, blend: "dest-in" },
-    ])
+    .composite([{ input: mask, blend: "dest-in" }])
     .png()
     .toBuffer();
   // a second pass: sharp flattens before it composites, whatever the order of the calls
@@ -57,13 +55,6 @@ export async function catalogPdf(entries: CatalogEntry[]): Promise<Uint8Array> {
     read("assets/catalog/Montserrat-SemiBold.ttf"),
     read("assets/catalog/Montserrat-Bold.ttf"),
   ]);
-  // the site's watermark at 75 %, as on the site's photos
-  const mark = await sharp(fromRoot("assets/watermark.png"))
-    .resize(160)
-    .composite([{ input: Buffer.from([0, 0, 0, 191]), raw: { width: 1, height: 1, channels: 4 }, tile: true, blend: "dest-in" }])
-    .png()
-    .toBuffer();
-
   const template = await PDFDocument.load(tpl);
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
@@ -80,7 +71,7 @@ export async function catalogPdf(entries: CatalogEntry[]): Promise<Uint8Array> {
   const images = new Map(
     await Promise.all(
       entries.map(async (e) => {
-        const jpg = await photo(e.slug, mark);
+        const jpg = await photo(e.slug);
         // a copy: pdf-lib reads a JPEG's bytes from the start of its ArrayBuffer, a Node Buffer may sit further in (production build)
         return [e.slug, jpg && (await doc.embedJpg(new Uint8Array(jpg)))] as const;
       }),

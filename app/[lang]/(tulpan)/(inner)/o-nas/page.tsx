@@ -77,7 +77,7 @@ export default async function AboutPage() {
           the clip from the chat cut to its square picture; nothing loads until the visitor presses play */}
       <section className="mt-16">
         <SectionTitle title={t.about.videoTitle} />
-        <video controls playsInline preload="none" poster="/video/teplitsa.jpg" aria-label={t.about.videoTitle} className="aspect-square w-full max-w-xl rounded-2xl bg-night">
+        <video controls playsInline preload="none" controlsList="nodownload" poster="/video/teplitsa.jpg" aria-label={t.about.videoTitle} className="aspect-square w-full max-w-xl rounded-2xl bg-night">
           <source src="/video/teplitsa.mp4" type="video/mp4" />
         </video>
       </section>
