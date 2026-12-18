@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
+import { photoHeight } from "./photo-band";
 
 export const ogSize = { width: 1200, height: 630 };
 export const ogType = "image/jpeg";
@@ -10,6 +11,14 @@ export const ogType = "image/jpeg";
 export const varietyPhoto = (slug: string) => `assets/varieties/${slug}_1.jpg`;
 
 const PHOTO_W = 600;
+
+// the site's watermark at 75 %, as on the site's photos
+export const siteMark = (size: number) =>
+  sharp(fromRoot("assets/watermark.png"))
+    .resize(size)
+    .composite([{ input: Buffer.from([0, 0, 0, 191]), raw: { width: 1, height: 1, channels: 4 }, tile: true, blend: "dest-in" }])
+    .png()
+    .toBuffer();
 // not traced: a dynamic path would pull the whole project into the standalone build; the Dockerfile copies assets/ itself
 export const fromRoot = (path: string) => join(/* turbopackIgnore: true */ process.cwd(), path);
 
@@ -23,8 +32,21 @@ export async function ogCard(eyebrow: string, title: string, photos: string[] = 
     subsets.map(async (s) => ({ name: `Golos-${s}`, data: await readFile(fromRoot(`assets/golos-800-${s}.woff`)), weight: 800 as const, style: "normal" as const })),
   );
   const [w, h] = photos.length > 1 ? [PHOTO_W / 2, ogSize.height / 2] : [PHOTO_W, ogSize.height];
+  // a preview is a picture anyone can save from a chat (client 18.12.2026): the photo without the file's strip (lib/photo-band.ts),
+  // the site's mark in its corner as on the page
+  const size = Math.round(w * 0.2);
+  const mark = photos.length ? await siteMark(size) : null;
   const images = await Promise.all(
-    photos.map(async (p) => `data:image/jpeg;base64,${(await sharp(fromRoot(p)).resize(w, h).jpeg({ quality: 90 }).toBuffer()).toString("base64")}`),
+    photos.map(async (p) => {
+      const { width = 0, height = 0 } = await sharp(fromRoot(p)).metadata();
+      const jpg = await sharp(fromRoot(p))
+        .extract({ left: 0, top: 0, width, height: photoHeight(height) })
+        .resize(w, h)
+        .composite([{ input: mark!, left: w - size - 20, top: h - size - 20 }])
+        .jpeg({ quality: 90 })
+        .toBuffer();
+      return `data:image/jpeg;base64,${jpg.toString("base64")}`;
+    }),
   );
   const png = await new ImageResponse(
     (

@@ -11,7 +11,8 @@ import { COLOR_HEX } from "@/content/colors";
 import { ru } from "@/content/dict/ru";
 import { varietyNo } from "@/content/varieties";
 import { CAPTION, CONTACTS, H, IMG, layout, LINE, LINE1, NAME_W, SEAL, wrapWords, type CatalogEntry } from "./catalog-layout";
-import { fromRoot, varietyPhoto } from "./og";
+import { fromRoot, siteMark, varietyPhoto } from "./og";
+import { photoHeight } from "./photo-band";
 
 export type { CatalogEntry };
 
@@ -31,16 +32,20 @@ function spaced(page: PDFPage, text: string, x: number, y: number, font: PDFFont
 }
 const spacedWidth = (text: string, font: PDFFont, size: number, spacing: number) => font.widthOfTextAtSize(text, size) + spacing * (text.length - 1);
 
-// A cover cut to the template's 4:5, rounded corners on the page's paper. The site's mark is in the photo's file, in that
-// part's corner (scripts/watermark.mjs, run by the Dockerfile)
-async function photo(slug: string) {
+// A cover cut to the template's 4:5, the site's watermark in its corner, rounded corners on the page's paper
+async function photo(slug: string, mark: Buffer) {
   const file = fromRoot(varietyPhoto(slug));
   if (!existsSync(file)) return null;
   const r = Math.round(4 * PX);
   const mask = Buffer.from(`<svg width="690" height="870"><rect width="690" height="870" rx="${r}" ry="${r}"/></svg>`);
+  const { width = 0, height = 0 } = await sharp(file).metadata();
   const cut = await sharp(file)
+    .extract({ left: 0, top: 0, width, height: photoHeight(height) }) // without the file's strip with the mark (lib/photo-band.ts)
     .resize(690, 870, { fit: "cover" })
-    .composite([{ input: mask, blend: "dest-in" }])
+    .composite([
+      { input: mark, left: 690 - 160 - 24, top: 870 - 160 - 24 },
+      { input: mask, blend: "dest-in" },
+    ])
     .png()
     .toBuffer();
   // a second pass: sharp flattens before it composites, whatever the order of the calls
@@ -55,6 +60,8 @@ export async function catalogPdf(entries: CatalogEntry[]): Promise<Uint8Array> {
     read("assets/catalog/Montserrat-SemiBold.ttf"),
     read("assets/catalog/Montserrat-Bold.ttf"),
   ]);
+  const mark = await siteMark(160);
+
   const template = await PDFDocument.load(tpl);
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
@@ -71,7 +78,7 @@ export async function catalogPdf(entries: CatalogEntry[]): Promise<Uint8Array> {
   const images = new Map(
     await Promise.all(
       entries.map(async (e) => {
-        const jpg = await photo(e.slug);
+        const jpg = await photo(e.slug, mark);
         // a copy: pdf-lib reads a JPEG's bytes from the start of its ArrayBuffer, a Node Buffer may sit further in (production build)
         return [e.slug, jpg && (await doc.embedJpg(new Uint8Array(jpg)))] as const;
       }),

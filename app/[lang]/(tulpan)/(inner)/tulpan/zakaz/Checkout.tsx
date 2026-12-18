@@ -15,6 +15,7 @@ import { groupOf, lineOf as productOf, withStock, type Variety } from "@/content
 import { num, tenge } from "@/lib/format";
 import { fmt, type Lang } from "@/lib/i18n";
 import { limitOf, linesFromPicks, quote, serializePicks, slotsFor } from "@/lib/order";
+import { banded } from "@/lib/photo-band";
 import { almatyDay, bandsOn } from "@/lib/pricing";
 import type { SeasonCurrent } from "@/lib/season";
 import { submitOrder } from "./actions";
@@ -108,7 +109,10 @@ export function Checkout({ lang, data, t, labels, catalogHref, client, prefillTo
                   return (
                     <li key={v.slug} className="grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 py-3 sm:grid-cols-[4rem_minmax(0,1fr)_auto]">
                       {photos[v.slug] ? (
-                        <Image src={photos[v.slug]!} alt="" sizes="64px" className="row-span-2 size-16 rounded-xl object-cover sm:row-span-1" />
+                        // the box clips the file's strip with the mark (lib/photo-band.ts)
+                        <span className="row-span-2 size-16 overflow-hidden rounded-xl sm:row-span-1">
+                          <Image src={photos[v.slug]!} alt="" sizes="64px" className="block w-full object-cover" style={banded()} />
+                        </span>
                       ) : (
                         <span className="row-span-2 size-16 rounded-xl sm:row-span-1" style={{ background: COLOR_HEX[v.color] }} />
                       )}

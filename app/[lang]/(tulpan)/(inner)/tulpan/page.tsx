@@ -66,7 +66,10 @@ async function TulpanBody() {
           src={rows}
           priority
           sizes="(max-width: 639px) 200vw, 100vw"
-          className="[grid-area:1/1] min-h-[clamp(420px,56svh,600px)] rounded-none [&_img]:object-[50%_60%] max-sm:[&_img]:origin-[50%_87%] max-sm:[&_img]:scale-200"
+          position={[50, 60]}
+          origin={[50, 87]}
+          // the class zooms the page's watermark the same way as the photo, as before; the photo's own origin is the prop
+          className="[grid-area:1/1] min-h-[clamp(420px,56svh,600px)] rounded-none max-sm:[&_img]:origin-[50%_87%] max-sm:[&_img]:scale-200"
         />
         <div className="relative [grid-area:1/1] self-end">
           {/* up to xl the card stays clear of «Назад», which floats over the photo's corner */}

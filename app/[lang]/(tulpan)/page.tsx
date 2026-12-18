@@ -79,7 +79,8 @@ async function HomeBody() {
           phone={{ src: greenhousePhone, sizes: "200vw" }}
           priority
           sizes="100vw"
-          className="absolute! inset-0 rounded-none [&_img]:object-[30%_50%]"
+          position={[30, 50]}
+          className="absolute! inset-0 rounded-none"
         />
         {/* the section is the first screen under the header, the card stands at its bottom and fits whole (09.12.2026: on a
             1366×657 laptop and a small phone it was cut off). Lighter since the same day (Nikita: too much text on a phone, air
@@ -233,7 +234,7 @@ async function HomeBody() {
       <section className="bg-surface py-12 md:py-16">
         <div className="shell">
           <SectionTitle title={t.home.whereTitle} lead={t.home.whereLead} />
-          <Photo label={t.photos.greenhouse} src={rows} ratio="3/2" className="sm:aspect-[2/1]! [&_img]:object-[50%_60%]" />
+          <Photo label={t.photos.greenhouse} src={rows} ratio="3/2" position={[50, 60]} className="sm:aspect-[2/1]!" />
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <div className="rounded-2xl bg-white p-6">
               <h3 className="text-lg">{t.home.qualityTitle}</h3>

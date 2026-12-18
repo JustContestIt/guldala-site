@@ -8,8 +8,10 @@ COPY . .
 # Static pages (sitemap, robots, canonical links) are rendered now, so they need the real address now
 ARG SITE_URL
 ENV SITE_URL=$SITE_URL
+# a strip with the site's mark under every photo of this copy (not of git's), 16 % of its height: scripts/watermark.mjs,
+# lib/photo-band.ts reads the same value to keep the strip out of sight on the pages
+ENV NEXT_PUBLIC_PHOTO_BAND=0.16
 # next/font downloads Google Fonts here, so the build needs network access
-# the site's mark burned into every photo of this copy (not into git's): see scripts/watermark.mjs
 RUN node scripts/watermark.mjs . && npm run build
 
 FROM node:22-alpine

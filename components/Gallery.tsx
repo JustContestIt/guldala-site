@@ -2,6 +2,7 @@
 
 import Image, { type StaticImageData } from "next/image";
 import { useRef, useState, type ReactNode } from "react";
+import { banded } from "@/lib/photo-band";
 import { Icon } from "./icons";
 
 const arrow =
@@ -63,7 +64,7 @@ export function Gallery({ slides, thumbs, label, t }: { slides: ReactNode[]; thu
                 className="block aspect-square w-full overflow-hidden rounded-xl opacity-70 ring-accent ring-offset-2 hover:opacity-100 aria-pressed:opacity-100 aria-pressed:ring-2"
               >
                 {/* the tap and a long-press go to the button, not the image: no casual "save image" */}
-                <Image src={p} alt="" sizes="80px" placeholder={p.blurDataURL ? "blur" : "empty"} className="pointer-events-none size-full object-cover" />
+                <Image src={p} alt="" sizes="80px" placeholder={p.blurDataURL ? "blur" : "empty"} className="pointer-events-none block w-full object-cover" style={banded()} />
               </button>
             </li>
           ))}

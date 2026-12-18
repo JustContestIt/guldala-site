@@ -1,5 +1,7 @@
 import Image, { getImageProps, type StaticImageData } from "next/image";
+import watermark from "@/assets/watermark.png";
 import { getDict } from "@/lib/dict";
+import { banded } from "@/lib/photo-band";
 
 // Photo slot: a real photo when `src` is given, otherwise a placeholder; every label is listed in content/PHOTO-BRIEF.md.
 // With a photo the label is its alt text
@@ -12,6 +14,8 @@ export async function Photo({
   ratio,
   swatch,
   dark,
+  position,
+  origin,
   className = "",
 }: {
   label: string;
@@ -22,6 +26,8 @@ export async function Photo({
   ratio?: "4/5" | "3/2" | "1/1";
   swatch?: string;
   dark?: boolean;
+  position?: [number, number]; // the photo's object-position in %, when not the centre
+  origin?: [number, number]; // its transform-origin in %, for a zoom set by className
   className?: string;
 }) {
   const { t } = await getDict();
@@ -39,6 +45,8 @@ export async function Photo({
         sizes={sizes}
         placeholder={src.blurDataURL ? "blur" : "empty"}
         className="object-cover"
+        // the file's strip with the mark falls below the box (lib/photo-band.ts)
+        style={banded(position, origin)}
       />
     );
     return (
@@ -51,10 +59,17 @@ export async function Photo({
         ) : (
           img
         )}
-        {/* an empty layer over the photo: a right-click, a long-press or a drag hits it, not the image, so no casual "save
-            image". The mark itself is in the photo's file since 18.12.2026 (scripts/watermark.mjs, run by the Dockerfile), so
-            a file that does get out carries it; `next dev` shows the photos clean */}
-        <span aria-hidden="true" className="absolute inset-0 select-none [-webkit-touch-callout:none]" />
+        {/* watermark over the whole photo: a right-click or long-press hits it, not the image, so no casual "save image". The
+            logo in the bottom-right corner as in the catalog PDF, off the flower (Nikita 07.12.2026); on a phone the hero's
+            card hides it there. A file that does get out has its own mark, on a strip under the photo (lib/photo-band.ts).
+            shortcut: the Tulpan logo on every photo, Botanica has only placeholders now; give it its own mark with its photos */}
+        <span aria-hidden="true" className="absolute inset-0 flex items-end justify-end p-3 select-none sm:p-4">
+          <Image
+            src={watermark}
+            alt=""
+            className="pointer-events-none h-auto w-[22%] max-w-24 opacity-75 drop-shadow-[0_1px_2px_rgb(0_0_0/0.45)]"
+          />
+        </span>
       </div>
     );
   }
