@@ -37,6 +37,15 @@ const update = (change: (f: Filters) => Partial<Filters>) => {
   history.replaceState(null, "", writeFilters({ ...cur, ...change(cur) }, location.search) || location.pathname);
 };
 
+// New filters or the other type show the list from its start, just under the pinned bars, not from where the longer list
+// was scrolled to; a page still at its top stays put. A wide screen has the title beside the tabs: its list starts at the
+// page's top (Tailwind's lg). Smooth (Nikita 19.12.2026), unless the system asks for less motion
+const toListStart = (el: HTMLElement | null) => {
+  const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  if (matchMedia("(min-width: 64rem)").matches) scrollTo({ top: 0, behavior });
+  else if (el && el.getBoundingClientRect().top < parseFloat(getComputedStyle(el).scrollMarginTop)) el.scrollIntoView({ behavior });
+};
+
 // Cards or rows: beside the title on a phone (Nikita 09.12.2026: in the sticky bar it left the search too narrow to read
 // what is typed), at the end of the tabs' row on a wide screen
 function ViewToggle({ t, className = "" }: { t: Pick<Dict["sorta"]["ui"], "view" | "grid" | "list">; className?: string }) {
@@ -89,17 +98,16 @@ export function Catalog({ items, counts, shows, t, colors, types, head, pdf, ord
     opened.current = location.search;
     sheet.current?.showModal();
   };
-  // New filters or the other type show the list from its start, just under the pinned bars, not from where the longer list
-  // was scrolled to; a page still at its top stays put. A wide screen has the title beside the tabs: its list starts at the
-  // page's top (Tailwind's lg)
-  const toListStart = () => {
-    const el = list.current;
-    if (matchMedia("(min-width: 64rem)").matches) scrollTo({ top: 0 });
-    else if (el && el.getBoundingClientRect().top < parseFloat(getComputedStyle(el).scrollMarginTop)) el.scrollIntoView();
-  };
   const filtersClosed = () => {
-    if (location.search !== opened.current) toListStart();
+    if (location.search !== opened.current) toListStart(list.current);
   };
+  // A tap on the other type scrolls once its list is on the page: started before, the swap under it made a phone jump back
+  // mid-way. Not on its own: with cacheComponents a page coming back from hidden (Activity) runs its Effects again
+  const typed = useRef(false);
+  useEffect(() => {
+    if (typed.current) toListStart(list.current);
+    typed.current = false;
+  }, [type]);
 
   // A plain click on a variety's link opens the window; with Ctrl/⌘ or Shift the browser still opens its page
   const click = (x: CatalogItem) => (e: MouseEvent) => {
@@ -123,8 +131,9 @@ export function Catalog({ items, counts, shows, t, colors, types, head, pdf, ord
           type="button"
           aria-pressed={type === k}
           onClick={() => {
+            if (k === type) return toListStart(list.current);
+            typed.current = true;
             update(() => ({ type: k }));
-            toListStart();
           }}
           className="group inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-[13px] font-semibold whitespace-nowrap text-muted transition-colors hover:text-ink aria-pressed:bg-accent aria-pressed:text-white sm:gap-2 sm:px-5 sm:text-[15px] lg:flex-none"
         >
