@@ -89,9 +89,16 @@ export function Catalog({ items, counts, shows, t, colors, types, head, pdf, ord
     opened.current = location.search;
     sheet.current?.showModal();
   };
-  // New filters show the list from its start, not from where the longer list was scrolled to
+  // New filters or the other type show the list from its start, just under the pinned bars, not from where the longer list
+  // was scrolled to; a page still at its top stays put. A wide screen has the title beside the tabs: its list starts at the
+  // page's top (Tailwind's lg)
+  const toListStart = () => {
+    const el = list.current;
+    if (matchMedia("(min-width: 64rem)").matches) scrollTo({ top: 0 });
+    else if (el && el.getBoundingClientRect().top < parseFloat(getComputedStyle(el).scrollMarginTop)) el.scrollIntoView();
+  };
   const filtersClosed = () => {
-    if (location.search !== opened.current && (list.current?.getBoundingClientRect().top ?? 0) < 0) list.current?.scrollIntoView();
+    if (location.search !== opened.current) toListStart();
   };
 
   // A plain click on a variety's link opens the window; with Ctrl/⌘ or Shift the browser still opens its page
@@ -115,7 +122,10 @@ export function Catalog({ items, counts, shows, t, colors, types, head, pdf, ord
           key={k}
           type="button"
           aria-pressed={type === k}
-          onClick={() => update(() => ({ type: k }))}
+          onClick={() => {
+            update(() => ({ type: k }));
+            toListStart();
+          }}
           className="group inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-[13px] font-semibold whitespace-nowrap text-muted transition-colors hover:text-ink aria-pressed:bg-accent aria-pressed:text-white sm:gap-2 sm:px-5 sm:text-[15px] lg:flex-none"
         >
           <span className="truncate">{types[k]}</span>
